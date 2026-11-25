@@ -5,6 +5,7 @@ import { Card } from '@dhis2-chap/ui';
 import {
     Button,
     ButtonStrip,
+    Help,
     IconArrowRightMulti16,
     InputField,
     NoticeBox,
@@ -138,7 +139,9 @@ const NewPredictionFormFields = ({
                                 </ButtonStrip>
                             </div>
 
-                            {isSubmitting && <p role="status">{progress}</p>}
+                            <div role="status">
+                                {isSubmitting && <Help>{progress}</Help>}
+                            </div>
 
                             {!!error && (
                                 <ChapErrorNotice

@@ -40,7 +40,7 @@ export const useCreatePrediction = ({
 
     const {
         mutate: createPrediction,
-        isLoading,
+        isPending,
         error,
     } = useMutation<JobResponse, ApiError, ModelExecutionFormValues>({
         mutationFn: async (formData: ModelExecutionFormValues) => {
@@ -70,7 +70,7 @@ export const useCreatePrediction = ({
                 type: 'prediction',
             };
 
-            setProgress(i18n.t('Starting prediction in Chap'));
+            setProgress(i18n.t('Sending data to Chap'));
             return PredictionSetupsService.runPredictionSetupV1CrudPredictionSetupsPredictionSetupIdRunPost(
                 predictionSetupId,
                 predictionRequest,
@@ -91,7 +91,7 @@ export const useCreatePrediction = ({
     return {
         createPrediction,
         importSummary: error ? getImportSummaryFromApiError(error, dataHash) : null,
-        isSubmitting: isLoading,
+        isSubmitting: isPending,
         progress,
         error,
     };

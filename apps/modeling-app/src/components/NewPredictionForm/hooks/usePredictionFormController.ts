@@ -67,7 +67,7 @@ export const usePredictionFormController = ({
 
     const handleSubmit = (data: NewPredictionFormValues) => {
         const resolvedPeriod = resolveSelectedPeriod(data);
-        if (!resolvedPeriod || isSubmitting) {
+        if (!resolvedPeriod) {
             return;
         }
 

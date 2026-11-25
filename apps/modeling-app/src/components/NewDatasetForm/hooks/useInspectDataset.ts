@@ -26,7 +26,7 @@ export const useInspectDataset = (periodSettings: Dhis2PeriodSettings, onProgres
         },
         mutationFn: async (formData) => {
             const { request, orgUnitNames, periods } = await prepareDataset(formData, dataEngine, periodSettings, supportsColumnar, queryClient, onProgress);
-            onProgress?.(i18n.t('Checking data in Chap'));
+            onProgress?.(i18n.t('Sending data to Chap'));
             const response = await DatasetsService.makeDatasetV1AnalyticsMakeDatasetPost(request, true);
             return {
                 ...(response as unknown as ImportSummaryCorrected),

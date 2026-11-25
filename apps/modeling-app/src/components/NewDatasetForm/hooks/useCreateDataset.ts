@@ -32,7 +32,7 @@ export const useCreateDataset = (periodSettings: Dhis2PeriodSettings, onProgress
         },
         mutationFn: async (formData) => {
             const { request, orgUnitNames } = await prepareDataset(formData, dataEngine, periodSettings, supportsColumnar, queryClient, onProgress);
-            onProgress?.(i18n.t('Creating dataset in Chap'));
+            onProgress?.(i18n.t('Sending data to Chap'));
             try {
                 const response = await DatasetsService.makeDatasetV1AnalyticsMakeDatasetPost(request);
                 setSummary({ ...(response as unknown as ImportSummaryCorrected), orgUnitNames });
@@ -49,10 +49,11 @@ export const useCreateDataset = (periodSettings: Dhis2PeriodSettings, onProgress
             }
         },
         onSuccess: (id) => {
-            queryClient.removeQueries({ queryKey: ['new-backtest-data'] });
             setJobId(id);
             queryClient.invalidateQueries({ queryKey: ['jobs'] });
         },
+        // Also after a failure, so a retry fetches what has been corrected in DHIS2 since.
+        onSettled: () => queryClient.removeQueries({ queryKey: ['new-backtest-data'] }),
     });
 
     const job = useQuery({

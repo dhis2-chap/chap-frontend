@@ -6,6 +6,7 @@ import { Card } from '@dhis2-chap/ui';
 import {
     Button,
     ButtonStrip,
+    Help,
     IconArrowRightMulti16,
     NoticeBox,
     SingleSelectField,
@@ -193,7 +194,9 @@ export const NewDatasetForm = () => {
                                 </div>
                             </form>
 
-                            {(isSubmitting || inspection.isLoading) && <p role="status">{progress}</p>}
+                            <div role="status">
+                                {(isSubmitting || inspection.isLoading) && <Help>{progress}</Help>}
+                            </div>
 
                             {!!inspection.error && (
                                 <ChapErrorNotice
