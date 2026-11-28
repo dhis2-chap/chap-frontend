@@ -1192,7 +1192,7 @@ msgid "Save a dataset first, then return here to run models in a benchmark."
 msgstr "请先保存数据集，然后返回此处在基准测试中运行模型。"
 
 msgid "Save a dataset first, then return here to run an evaluation."
-msgstr ""
+msgstr "请先保存数据集，然后返回此处进行评估。"
 
 msgid "How benchmarks work"
 msgstr "基准测试的工作原理"
@@ -2409,19 +2409,19 @@ msgid "Signal probability is required"
 msgstr "需要信号概率"
 
 msgid "Quantile low is required"
-msgstr ""
+msgstr "必须为分位数下限"
 
 msgid "Quantile high is required"
-msgstr ""
+msgstr "必须达到分位数上限"
 
 msgid "Median is required"
-msgstr ""
+msgstr "必须填写中位数"
 
 msgid "Quantile mid low is required"
-msgstr ""
+msgstr "需要分位数的中位数和下位数"
 
 msgid "Quantile mid high is required"
-msgstr ""
+msgstr "需要分位数的中点和上点"
 
 msgid "Outbreak indicator is required"
 msgstr "必须提供疫情指标"
@@ -2656,7 +2656,7 @@ msgid "Copy template"
 msgstr "复制模板"
 
 msgid "Incompatible versions"
-msgstr ""
+msgstr "版本不兼容"
 
 msgid ""
 "The version of the Modeling App is not compatible with the backend (Chap "
@@ -2674,10 +2674,10 @@ msgid "Compare evaluations to assess model, co-variates and data performance."
 msgstr "比较评估结果，以评估模型、共变数和数据性能。"
 
 msgid "Back to evaluation details"
-msgstr ""
+msgstr "返回评估详情"
 
 msgid "Back to evaluation"
-msgstr ""
+msgstr "返回评估"
 
 msgid "Select base evaluation"
 msgstr "选择基准评估"

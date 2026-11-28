@@ -1599,8 +1599,8 @@ msgstr "Configuration de prédiction non valide"
 
 msgid "No activity yet. Run a prediction to see job status and logs here."
 msgstr ""
-"Aucune activité pour le moment. Lancez une prédiction pour voir ici le "
-"statut et l'historique des tâches."
+"Aucune activité pour le moment. Lancez une prédiction pour voir le statut et"
+" l'historique des tâches ici."
 
 msgid "Activity view"
 msgstr "Vue de l'activité"
@@ -1657,7 +1657,7 @@ msgid "Better than {{baseline}}"
 msgstr "Meilleur que {{baseline}}"
 
 msgid "Worse than {{baseline}}"
-msgstr "Moins bon que {{baseline}}"
+msgstr "Pire que {{baseline}}"
 
 msgid "{{count}} forecasts scored"
 msgid_plural "{{count}} forecasts scored"
