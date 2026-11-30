@@ -6,7 +6,6 @@ import { Card } from '@dhis2-chap/ui';
 import {
     Button,
     ButtonStrip,
-    IconArrowRightMulti16,
     NoticeBox,
     SingleSelectField,
     SingleSelectOption,
@@ -208,7 +207,6 @@ export const NewDatasetForm = ({ onCreated, prefillColumns = false }: Props) => 
                                         <Button
                                             primary
                                             type="submit"
-                                            icon={<IconArrowRightMulti16 />}
                                             loading={isSubmitting}
                                             disabled={isBusy || isSettingsLoading || !!settingsError || isMissingTarget}
                                             dataTest="dataset-create-button"

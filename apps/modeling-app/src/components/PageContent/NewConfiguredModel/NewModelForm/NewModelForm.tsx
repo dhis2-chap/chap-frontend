@@ -1,4 +1,4 @@
-import { Button, ButtonStrip, IconArrowRightMulti16 } from '@dhis2/ui';
+import { Button, ButtonStrip } from '@dhis2/ui';
 import i18n from '@dhis2/d2-i18n';
 import { ConfiguredModelDB, ModelTemplateRead } from '@dhis2-chap/ui';
 import { FormProvider, Resolver, useForm } from 'react-hook-form';
@@ -81,10 +81,8 @@ export const NewModelFormView = ({
                         primary
                         loading={isSubmitting || isCreating}
                         disabled={isSubmitting || isCreating}
-                        style={{ display: 'flex', alignItems: 'center', gap: 4 }}
                     >
-                        <p>{i18n.t('Save')}</p>
-                        <IconArrowRightMulti16 />
+                        {i18n.t('Save')}
                     </Button>
                 </ButtonStrip>
             </form>

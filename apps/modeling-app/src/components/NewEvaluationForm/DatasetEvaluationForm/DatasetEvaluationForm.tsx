@@ -3,7 +3,6 @@ import {
     Button,
     ButtonStrip,
     CircularLoader,
-    IconArrowRightMulti16,
     NoticeBox,
     SingleSelectField,
     SingleSelectOption,
@@ -274,7 +273,6 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
                                 <Button
                                     primary
                                     type="submit"
-                                    icon={<IconArrowRightMulti16 />}
                                     loading={createEvaluation.isLoading}
                                     disabled={!canSubmit || createEvaluation.isLoading}
                                 >
