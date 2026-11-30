@@ -23,7 +23,8 @@ export const DatasetOriginFilter = ({ datasets, dense = true }: Props) => {
                 clearable
                 clearText={i18n.t('Clear')}
                 selected={origin}
-                placeholder={i18n.t('Origin')}
+                // A prefix stays in view next to the chosen origin, which a placeholder does not.
+                prefix={i18n.t('Dataset origin')}
                 onChange={({ selected }) => setOrigin(selected as DatasetOrigin | undefined)}
             >
                 <MenuItem label={i18n.t('Created manually')} value="manual" />

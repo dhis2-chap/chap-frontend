@@ -197,7 +197,7 @@ export const ChooseModelPage = () => {
                     <div>
                         <h3 className={styles.title}>{i18n.t('Signals (optional)')}</h3>
                         <p className={styles.description}>
-                            {i18n.t('A signal policy turns each prediction into signals, such as an outbreak alert, for someone to review before they are released.')}
+                            {i18n.t('A signal policy sets the rules for when a prediction should raise a signal. Each signal is reviewed before anything is released, such as an outbreak alert.')}
                         </p>
                     </div>
                     <div className={styles.field}>
