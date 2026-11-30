@@ -107,7 +107,7 @@ export const Sidebar = ({
                         {isBenchmarksAvailable && (
                             <SidebarNavLink to="/evaluate/benchmarks" label={i18n.t('Benchmarks')} />
                         )}
-                        <SidebarNavLink to="/predictions" label={i18n.t('Predictions')} />
+                        <SidebarNavLink to="/predictions" label={i18n.t('Prediction setups')} />
                         <SidebarParent
                             label={i18n.t('All tools')}
                             links={[
