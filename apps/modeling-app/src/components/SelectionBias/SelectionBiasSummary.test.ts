@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { BacktestSpecificationRead, MetricInfo, SelectionBias } from '@dhis2-chap/ui';
@@ -6,6 +6,9 @@ import { SelectionBiasSummary } from './SelectionBiasSummary';
 import { useSelectionBias } from './useSelectionBias';
 
 vi.mock('./useSelectionBias', () => ({ useSelectionBias: vi.fn() }));
+vi.mock('@dhis2/ui', () => ({
+    Tag: ({ children }: { children: ReactNode }) => createElement('span', null, children),
+}));
 
 const metric = { id: 'crps_log1p', displayName: 'CRPS (log)', comparisonOp: 'skill_ratio' } as MetricInfo;
 const specification = {
@@ -65,7 +68,7 @@ it('has no bias to report when the same model comes out best in every draw', () 
 
 it('gives the reason when Chap Core cannot estimate it', () => {
     query({ error: { status: 422, body: { detail: 'Too few split points (7)' } } });
-    expect(text(render())).toContain('Selection bias Not estimated: Too few split points (7)');
+    expect(text(render())).toContain('Selection bias Experimental Not estimated: Too few split points (7)');
 });
 
 it('renders nothing until there is an estimate, and does not count a model evaluated twice as two', () => {

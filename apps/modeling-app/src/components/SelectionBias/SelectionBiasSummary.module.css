@@ -4,6 +4,13 @@
     gap: var(--spacers-dp8);
 }
 
+.heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacers-dp8);
+}
+
 .title {
     margin: 0;
     font-size: 16px;

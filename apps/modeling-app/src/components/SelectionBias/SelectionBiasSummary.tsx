@@ -1,5 +1,6 @@
 import cx from 'classnames';
 import i18n from '@dhis2/d2-i18n';
+import { Tag } from '@dhis2/ui';
 import type { BacktestSpecificationRead, MetricInfo } from '@dhis2-chap/ui';
 import { getChapErrorMessage } from '../../utils/chapErrors';
 import { getConfiguredModelName } from '../../utils/configuredModelName';
@@ -28,7 +29,12 @@ export const SelectionBiasSummary = ({ specification, metric, getModelName }: Pr
     const modelCount = new Set(specification.backtests.map(run => run.configuredModel?.id ?? run.modelId)).size;
     // Chap Core compares with its default metric when the one the models are ranked by cannot be compared with a baseline.
     const bias = useSelectionBias(specification.id, metric?.comparisonOp ? metric.id : undefined, modelCount);
-    const title = <h3 className={styles.title}>{i18n.t('Selection bias')}</h3>;
+    const title = (
+        <div className={styles.heading}>
+            <h3 className={styles.title}>{i18n.t('Selection bias')}</h3>
+            <Tag neutral>{i18n.t('Experimental')}</Tag>
+        </div>
+    );
 
     if (bias.error) {
         return (
