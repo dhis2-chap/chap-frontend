@@ -198,7 +198,7 @@ export const EvaluatePage = () => {
                 <div>
                     <h3 className={styles.title}>{i18n.t('Evaluation setup')}</h3>
                     <p className={styles.description}>
-                        {i18n.t('Chap hides the most recent periods of your data, lets each model predict them, and scores the predictions against what actually happened. The setup says how far ahead and how many times. Results can only be compared within one setup, so each setup has results of its own.')}
+                        {i18n.t('Chap tests each model by hiding recent periods of your data and scoring how well the model predicts them. The settings decide how many periods ahead it predicts and how many times the test is repeated (splits). Only models tested with the same settings can be compared, so each set of settings has its own results.')}
                     </p>
                 </div>
                 {datasetSpecifications.length > 0 && (
