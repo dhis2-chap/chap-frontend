@@ -31,7 +31,7 @@ export type ModelChoice = {
     tuningUnavailable?: string;
     /** The hyperparameters tuning searches over. */
     tunedOptions: string[];
-    /** How many configurations tuning tries. */
+    /** How many configurations tuning tries; not a number while the field is empty, which stands for the default. */
     trials: number;
     /** Whether tuning also evaluates the default configuration, which the setup has no result for yet. */
     comparesWithDefault: boolean;
@@ -47,10 +47,9 @@ type Props = {
     onRemove: (templateName: string) => void;
 };
 
-const toTrials = (value?: string) => {
-    const trials = Math.round(Number(value));
-    return Number.isFinite(trials) ? Math.min(Math.max(trials, 1), MAX_TRIALS) : DEFAULT_TRIALS;
-};
+const toTrials = (value?: string) => (value ? Math.min(Math.max(Math.round(Number(value)), 1), MAX_TRIALS) : NaN);
+
+export const getTrials = (choice: ModelChoice) => choice.trials || DEFAULT_TRIALS;
 
 /** Each chosen modeling package with the configuration that makes it the configured model to evaluate. */
 export const ModelConfigurations = ({ choices, disabled, onChange, onTrialsChange, onCustomise, onRemove }: Props) => {
@@ -119,7 +118,7 @@ export const ModelConfigurations = ({ choices, disabled, onChange, onTrialsChang
                                         min="1"
                                         max={String(MAX_TRIALS)}
                                         label={i18n.t('Configurations to try')}
-                                        value={String(choice.trials)}
+                                        value={Number.isFinite(choice.trials) ? String(choice.trials) : ''}
                                         disabled={disabled}
                                         onChange={({ value }) => onTrialsChange(choice.templateName, toTrials(value))}
                                         dataTest={`guided-tuning-trials-${dataTestKey}`}
@@ -128,9 +127,7 @@ export const ModelConfigurations = ({ choices, disabled, onChange, onTrialsChang
                                 <div className={styles.tuningText}>
                                     <span><Tag neutral>{i18n.t('Experimental')}</Tag></span>
                                     <p className={styles.muted}>
-                                        {choice.tunedOptions.length
-                                            ? i18n.t('Chap tries {{trials}} configurations with different values of {{options}}. It scores each on the periods the evaluation trains on and evaluates the best one as a new configured model. Each one is a full training run, so more take longer.', { trials: choice.trials, options: choice.tunedOptions.join(', ') })
-                                            : i18n.t('Chap tries {{trials}} configurations. It scores each on the periods the evaluation trains on and evaluates the best one as a new configured model. Each one is a full training run, so more take longer.', { trials: choice.trials })}
+                                        {i18n.t('Chap tries {{trials}} configurations with different values of {{options}}. It scores each on the periods the evaluation trains on and evaluates the best one as a new configured model. Each one is a full training run, so more take longer.', { trials: getTrials(choice), options: choice.tunedOptions.join(', ') })}
                                         {choice.comparesWithDefault && ` ${i18n.t('The default configuration is evaluated as well, so you can see what tuning adds.')}`}
                                     </p>
                                 </div>

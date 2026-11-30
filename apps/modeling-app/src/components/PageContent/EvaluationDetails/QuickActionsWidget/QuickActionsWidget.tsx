@@ -16,12 +16,14 @@ import styles from './QuickActionsWidget.module.css';
 type Props = {
     evaluationId: number;
     datasetId: number;
+    specificationId: number;
     predictionSetupId?: number;
 };
 
 export const QuickActionsWidget = ({
     evaluationId,
     datasetId,
+    specificationId,
     predictionSetupId,
 }: Props) => {
     const navigate = useNavigate();
@@ -46,10 +48,9 @@ export const QuickActionsWidget = ({
         setCopyModalIsOpen(true);
     };
 
+    // The evaluation can belong to an earlier evaluation setup of its data than the one the guided setup opens on.
     const handleContinueInGuidedSetup = () => {
-        navigate(predictionSetupId
-            ? `/guided/predict?datasetId=${datasetId}`
-            : `/guided/model?datasetId=${datasetId}&evaluationId=${evaluationId}`);
+        navigate(`/guided/model?datasetId=${datasetId}&specificationId=${specificationId}&evaluationId=${evaluationId}`);
     };
 
     const handlePredict = () => {
@@ -121,7 +122,7 @@ export const QuickActionsWidget = ({
                         >
                             {i18n.t('Create new based on...')}
                         </Button>
-                        {isGuidedSetupAvailable && (
+                        {isGuidedSetupAvailable && !predictionSetupId && (
                             <Button
                                 onClick={handleContinueInGuidedSetup}
                                 dataTest="quick-action-guided-setup"

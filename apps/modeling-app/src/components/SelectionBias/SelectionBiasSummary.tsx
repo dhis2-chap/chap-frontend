@@ -49,8 +49,6 @@ export const SelectionBiasSummary = ({ specification, metric, getModelName }: Pr
     const best = data.candidates.find(candidate => candidate.backtestId === data.selectedBacktestId);
     const otherPicks = data.nDrawsScored - (best?.nDrawsPicked ?? 0);
     const draws = data.nDrawsScored.toLocaleString();
-    const [nearest] = data.horizonDistances;
-    const farthest = data.horizonDistances[data.horizonDistances.length - 1];
 
     return (
         <section className={styles.summary} data-test="selection-bias">
@@ -91,10 +89,8 @@ export const SelectionBiasSummary = ({ specification, metric, getModelName }: Pr
                                 colon: ':',
                                 draws,
                             }),
-                    nearest !== farthest && i18n.t('Scored on forecasts {{nearest}} to {{farthest}} periods ahead.', { nearest, farthest }),
-                    data.gapSplits > 0 && i18n.t('A split left out of a draw only counts when it forecasts no period that a drawn split also forecasts.'),
                     i18n.t('The estimate is rough.'),
-                ].filter(Boolean).join(' ')}
+                ].join(' ')}
             </p>
         </section>
     );

@@ -94,8 +94,12 @@ export const NewDatasetForm = ({ onCreated, prefillColumns = false }: Props) => 
     const checkData = methods.handleSubmit(data => inspection.mutate(withTarget(data), {
         onSuccess: result => setShownSummary({ title: i18n.t('Data check'), summary: result }),
     }));
+    const reportedDatasetId = useRef<number>();
     useEffect(() => {
-        if (hasSucceeded && datasetId != null) onCreated?.(datasetId);
+        // Once for each dataset, whatever the page passes as onCreated from one render to the next.
+        if (!hasSucceeded || datasetId == null || reportedDatasetId.current === datasetId) return;
+        reportedDatasetId.current = datasetId;
+        onCreated?.(datasetId);
     }, [hasSucceeded, datasetId, onCreated]);
     const hasPrefilled = useRef(false);
     useEffect(() => {

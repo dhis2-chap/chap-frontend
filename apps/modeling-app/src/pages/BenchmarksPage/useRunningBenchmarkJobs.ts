@@ -55,5 +55,5 @@ const useBenchmarkJobs = (isMatch: (job: JobDescription) => boolean, datasetId?:
 
 export const useRunningBenchmarkJobs = () => useBenchmarkJobs(isRunningEvaluation);
 
-/** Evaluation jobs that failed, for one dataset. */
-export const useFailedBenchmarkJobs = (datasetId?: number) => useBenchmarkJobs(isFailedEvaluation, datasetId);
+/** Evaluation jobs that failed, for one dataset; none while the dataset is not known. */
+export const useFailedBenchmarkJobs = (datasetId?: number) => useBenchmarkJobs(job => datasetId != null && isFailedEvaluation(job), datasetId);

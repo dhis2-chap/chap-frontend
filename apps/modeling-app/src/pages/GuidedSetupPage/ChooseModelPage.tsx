@@ -108,7 +108,7 @@ export const ChooseModelPage = () => {
                         <div>
                             <h3 className={styles.title}>{selectedRun ? i18n.t('The configured model to use') : i18n.t('Choose the configured model to use')}</h3>
                             <p className={styles.description}>
-                                {i18n.t('Each row is a configured model you evaluated. The one you choose makes your predictions. Every prediction trains it on your newest data, and that trained model makes the forecast. Nothing runs until you start a prediction.')}
+                                {i18n.t('Each row is a configured model you evaluated. The one you choose makes your predictions. Nothing runs until you start a prediction.')}
                             </p>
                         </div>
                         <div className={styles.actions}>

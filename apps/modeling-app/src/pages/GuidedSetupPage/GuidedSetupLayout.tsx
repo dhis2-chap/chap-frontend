@@ -10,7 +10,7 @@ import styles from './GuidedSetupPage.module.css';
 
 export const GuidedSetupLayout = () => {
     const progress = useGuidedProgress();
-    const { pathname } = useLocation();
+    const { pathname, search } = useLocation();
     const step = GUIDED_STEPS.find(item => pathname.endsWith(`/${item}`));
     const isOverview = /^\/guided\/?$/.test(pathname);
 
@@ -40,8 +40,8 @@ export const GuidedSetupLayout = () => {
                 // Open on the step that is waiting.
                 progress.isSpecificationLoading ? <CircularLoader /> : <Navigate to={progress.pathTo(progress.current)} replace />
             ) : !progress.isSpecificationLoading && GUIDED_STEPS.indexOf(step) > GUIDED_STEPS.indexOf(progress.current) ? (
-                // Never open a step whose earlier steps are not done.
-                <Navigate to={progress.pathTo(progress.current)} replace />
+                // Never open a step whose earlier steps are not done. Data that is gone keeps its id, so the first step can say so.
+                <Navigate to={progress.isDatasetMissing ? `/guided/data${search}` : progress.pathTo(progress.current)} replace />
             ) : (
                 <>
                     {progress.importedDatasets.length > 0 && (

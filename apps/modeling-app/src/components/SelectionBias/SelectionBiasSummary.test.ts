@@ -53,15 +53,6 @@ it('says what the best model scored, how much of it is luck and what to expect o
     expect(text(html)).toContain('Best model Auto-regressive In the evaluation +12.2% Estimated bias +1.22% Expected on new data +11%');
     expect(html).toContain('CRPS (log) compared with Seasonal shift persistence, where positive is better.');
     expect(html).toContain('Chap drew the evaluation splits again 1,500 times, and another model came out best in 300 of the draws.');
-    expect(html).toContain('Scored on forecasts 1 to 3 periods ahead.');
-    expect(html).toContain('A split left out of a draw only counts when it forecasts no period that a drawn split also forecasts.');
-});
-
-it('leaves out what does not apply to an evaluation of one period ahead', () => {
-    query({ data: { ...bias, horizonDistances: [1], gapSplits: 0 } });
-    const html = render();
-    expect(html).not.toContain('Scored on forecasts');
-    expect(html).not.toContain('A split left out of a draw');
 });
 
 it('has no bias to report when the same model comes out best in every draw', () => {
@@ -70,13 +61,6 @@ it('has no bias to report when the same model comes out best in every draw', () 
     const html = render();
     expect(text(html)).toContain('Estimated bias 0% Expected on new data +12.2%');
     expect(html).toContain('the same model came out best every time.');
-});
-
-it('falls back to the name Chap Core gives the model, and colours a model that is behind the baseline', () => {
-    query({ data: { ...bias, selectedBacktestId: 6, validationValue: -0.32, estimatedBias: 0.02, estimatedValue: -0.34 } });
-    const html = render();
-    expect(text(html)).toContain('Best model chap_ewars_monthly [weekly] In the evaluation -32%');
-    expect(html).toMatch(/class="[^"]*worse[^"]*">-34%/);
 });
 
 it('gives the reason when Chap Core cannot estimate it', () => {

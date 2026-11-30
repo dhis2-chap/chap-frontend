@@ -28,7 +28,7 @@ import { SpecificationParameters } from '../BenchmarksPage/SpecificationParamete
 import { CustomConfigurationModal } from './CustomConfigurationModal';
 import { EvaluationSettingsForm } from './EvaluationSettingsForm';
 import { FailedRunsNotice } from './FailedRunsNotice';
-import { type ConfigurationChoice, DEFAULT_TRIALS, type ModelChoice, ModelConfigurations, TUNE } from './ModelConfigurations';
+import { type ConfigurationChoice, DEFAULT_TRIALS, getTrials, type ModelChoice, ModelConfigurations, TUNE } from './ModelConfigurations';
 import { StepNav } from './StepNav';
 import { useGuided } from './useGuidedProgress';
 import styles from './GuidedSetupPage.module.css';
@@ -165,7 +165,7 @@ export const EvaluatePage = () => {
                     backtestSpecificationId: specificationId,
                     // Tuned with the covariates the default configuration comes with.
                     additionalContinuousCovariates: defaultModel?.additionalContinuousCovariates ?? [],
-                    nTrials: choice.trials,
+                    nTrials: getTrials(choice),
                 });
             }));
             const failed = tunedChoices.filter((_, index) => tuning[index].status === 'rejected');
@@ -173,8 +173,8 @@ export const EvaluatePage = () => {
                 // What could not start stays chosen, so it can be tried again without starting the rest twice.
                 setChoices(Object.fromEntries(failed.map(choice => [choice.templateName, TUNE])));
                 setEditedParameters(undefined);
-                // A new evaluation is the newest, which the step follows.
-                if (startsNewEvaluation) selectSpecification(undefined);
+                // Follow the setup the models were filed under: a new one, or an earlier one with the same settings.
+                if (startsNewEvaluation) selectSpecification(specificationId);
                 await Promise.all([
                     queryClient.invalidateQueries({ queryKey: ['jobs'] }),
                     queryClient.invalidateQueries({ queryKey: ['backtest-specifications'] }),
