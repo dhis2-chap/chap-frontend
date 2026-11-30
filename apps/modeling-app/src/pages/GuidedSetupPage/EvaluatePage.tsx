@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
-import { Button, CircularLoader, NoticeBox, Radio, Tag } from '@dhis2/ui';
+import { Button, ButtonStrip, CircularLoader, NoticeBox, Radio, Tag } from '@dhis2/ui';
 import { ApiError, BacktestSpecificationSummary, BacktestsService, Card, LeaderboardBacktestRead, MakeBacktestsRequest, ModelSpecRead, ModelTemplateRole } from '@dhis2-chap/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router-dom';
@@ -347,7 +347,7 @@ export const EvaluatePage = () => {
                                 title={tunedChoices.length && !selectedModels.length ? i18n.t('Could not start tuning') : i18n.t('Could not start the evaluation')}
                             />
                         )}
-                        <div>
+                        <ButtonStrip end>
                             <Button
                                 primary
                                 loading={start.isLoading}
@@ -359,7 +359,7 @@ export const EvaluatePage = () => {
                                     ? i18n.t('Evaluate {{count}} models', { count: evaluationCount, defaultValue: 'Evaluate {{count}} model', defaultValue_plural: 'Evaluate {{count}} models' })
                                     : i18n.t('Evaluate models')}
                             </Button>
-                        </div>
+                        </ButtonStrip>
                     </>
                 )}
             </Card>
