@@ -222,6 +222,7 @@ export const EvaluatePage = () => {
                                                 {index === 0 && <span className={styles.muted}>{` · ${i18n.t('newest')}`}</span>}
                                             </span>
                                             <span className={styles.muted}>{countModels(item)}</span>
+                                            <span className={styles.itemSettings}><SpecificationParameters specification={item} /></span>
                                         </span>
                                     )}
                                 />
@@ -239,6 +240,7 @@ export const EvaluatePage = () => {
                                             <span className={styles.itemLabel}>
                                                 <span className={styles.itemName}>{`${i18n.t('New setup')} · ${describeSetup(editedParameters)}`}</span>
                                                 <span className={styles.muted}>{i18n.t('Not evaluated yet. The models you evaluate next get results of their own.')}</span>
+                                                <span className={styles.itemSettings}><SpecificationParameters specification={editedParameters} /></span>
                                             </span>
                                         )}
                                     />
@@ -260,7 +262,8 @@ export const EvaluatePage = () => {
                     />
                 ) : (
                     <div className={styles.settings}>
-                        <SpecificationParameters specification={parameters} />
+                        {/* Each evaluation setup in the list has its settings with it; before the first one there are only these to show. */}
+                        {!datasetSpecifications.length && <SpecificationParameters specification={parameters} />}
                         <Button small secondary disabled={start.isLoading} onClick={() => setSettingsDraft(pickParameters(parameters))} dataTest="guided-evaluation-settings">
                             {specification ? i18n.t('New evaluation setup') : i18n.t('Change settings')}
                         </Button>

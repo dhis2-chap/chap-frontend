@@ -161,6 +161,12 @@ a.stepperLink:hover {
     color: var(--colors-grey900);
 }
 
+/* The settings of an evaluation setup, under its name in the list. */
+.itemSettings {
+    display: block;
+    margin-block-start: var(--spacers-dp4);
+}
+
 .modelRow {
     display: flex;
     align-items: center;
