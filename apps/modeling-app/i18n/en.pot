@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-11-30T12:01:41.757Z\n"
-"PO-Revision-Date: 2026-11-30T12:01:41.757Z\n"
+"POT-Creation-Date: 2026-11-30T12:27:16.154Z\n"
+"PO-Revision-Date: 2026-11-30T12:27:16.155Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -3617,8 +3617,8 @@ msgstr ""
 "This can take a while. You can leave this page; the results will be here "
 "when you come back."
 
-msgid "View progress"
-msgstr "View progress"
+msgid "View progress on the jobs page"
+msgstr "View progress on the jobs page"
 
 msgid "Results for {{setup}}"
 msgstr "Results for {{setup}}"
@@ -3629,8 +3629,8 @@ msgstr "No results yet"
 msgid "No model has finished. See what happened, then evaluate the models again."
 msgstr "No model has finished. See what happened, then evaluate the models again."
 
-msgid "View jobs"
-msgstr "View jobs"
+msgid "Open the jobs page"
+msgstr "Open the jobs page"
 
 msgid "Continue to choose a model"
 msgstr "Continue to choose a model"
@@ -3878,6 +3878,9 @@ msgstr "Active jobs"
 msgid "View and manage currently running jobs and their status."
 msgstr "View and manage currently running jobs and their status."
 
+msgid "Back to guided setup"
+msgstr "Back to guided setup"
+
 msgid "Manage configured models available in your system."
 msgstr "Manage configured models available in your system."
 
@@ -3902,9 +3905,6 @@ msgstr "Create a new evaluation to assess the performance of a model"
 
 msgid "Create a prediction run for this setup."
 msgstr "Create a prediction run for this setup."
-
-msgid "Back to guided setup"
-msgstr "Back to guided setup"
 
 msgid "Back to prediction setup"
 msgstr "Back to prediction setup"

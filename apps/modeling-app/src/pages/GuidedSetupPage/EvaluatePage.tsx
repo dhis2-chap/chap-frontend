@@ -3,7 +3,7 @@ import i18n from '@dhis2/d2-i18n';
 import { Button, CircularLoader, NoticeBox, Radio, Tag } from '@dhis2/ui';
 import { ApiError, BacktestSpecificationSummary, BacktestsService, Card, LeaderboardBacktestRead, MakeBacktestsRequest, ModelSpecRead, ModelTemplateRole } from '@dhis2-chap/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ChapErrorNotice } from '../../components/ChapErrorNotice';
 import { ModelHealthNotice } from '../../components/ModelHealth/ModelHealth';
 import { sortByReadiness } from '../../components/ModelExecutionForm/Sections/ModelSelector/ModelSelectionModal/ModelSelectionModal';
@@ -64,6 +64,7 @@ const countModels = (item: BacktestSpecificationSummary) => (
 );
 
 export const EvaluatePage = () => {
+    const location = useLocation();
     const queryClient = useQueryClient();
     const { dataset, specification, datasetSpecifications, selectSpecification, runs, runningJobs, failedRuns, pathTo } = useGuided();
     const { models, isLoading, error } = useModels();
@@ -135,6 +136,8 @@ export const EvaluatePage = () => {
         ? getMinimumEvaluationPeriods(dataset?.periodType, { nPeriods, nSplits, stride })
         : undefined;
     const isTooShort = periodCount != null && !!requiredPeriodCount && periodCount < requiredPeriodCount;
+    // The jobs page is outside the guided setup, so it gets a way back to this evaluation setup.
+    const jobsPath = `/jobs?returnTo=${encodeURIComponent(location.pathname + location.search)}`;
     const settingsPath = `/evaluate/benchmarks/new?datasetId=${dataset?.id}&origin=all`;
 
     const start = useMutation<unknown, ApiError | Error>({
@@ -375,7 +378,7 @@ export const EvaluatePage = () => {
                             <span className={styles.muted}>
                                 {i18n.t('This can take a while. You can leave this page; the results will be here when you come back.')}
                             </span>
-                            <Link className={styles.link} to="/jobs">{i18n.t('View progress')}</Link>
+                            <Link className={styles.link} to={jobsPath}>{i18n.t('View progress on the jobs page')}</Link>
                         </div>
                     )}
                     {runs.length > 0 ? (
@@ -385,7 +388,7 @@ export const EvaluatePage = () => {
                         <NoticeBox warning title={i18n.t('No results yet')}>
                             {i18n.t('No model has finished. See what happened, then evaluate the models again.')}
                             {' '}
-                            <Link className={styles.link} to="/jobs">{i18n.t('View jobs')}</Link>
+                            <Link className={styles.link} to={jobsPath}>{i18n.t('Open the jobs page')}</Link>
                         </NoticeBox>
                     )}
                     <FailedRunsNotice failedRuns={failedRuns} />
