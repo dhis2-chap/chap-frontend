@@ -239,11 +239,12 @@ a.stepperLink:hover {
     margin-block-end: var(--spacers-dp12);
 }
 
+/* The button has a row of its own, so it is not read as one more of the settings above it. */
 .settings {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--spacers-dp8) var(--spacers-dp12);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacers-dp12);
 }
 
 .row {
