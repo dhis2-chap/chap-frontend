@@ -27,7 +27,7 @@ export const EvaluationSettingsForm = ({ periodType, initialValues, onApply, onC
     return (
         <FormProvider {...methods}>
             <div className={styles.settingsForm}>
-                <BacktestParameterFields periodType={periodType} initialValues={initialValues} />
+                <BacktestParameterFields periodType={periodType} initialValues={initialValues} hideLegend />
                 <ButtonStrip>
                     <Button small primary onClick={() => methods.handleSubmit(values => onApply(values.backtestParameters))()} dataTest="guided-apply-settings">
                         {i18n.t('Use these settings')}

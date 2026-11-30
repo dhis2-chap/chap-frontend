@@ -14,9 +14,11 @@ type Props = {
     disabled?: boolean;
     /** Values to start from instead of Chap Core's defaults, such as those of an evaluation being changed. */
     initialValues?: BacktestParameters;
+    /** Leaves out the heading, where the page already says what the fields are. */
+    hideLegend?: boolean;
 };
 
-export const BacktestParameterFields = ({ periodType, disabled, initialValues }: Props) => {
+export const BacktestParameterFields = ({ periodType, disabled, initialValues, hideLegend }: Props) => {
     const { control, resetField } = useFormContext<{ backtestParameters: BacktestParameters }>();
     const [nSplits, providerId] = useWatch({ control, name: ['backtestParameters.nSplits', 'backtestParameters.futureWeatherProvider'] });
     const parameters = useBacktestParameters(periodType);
@@ -38,7 +40,7 @@ export const BacktestParameterFields = ({ periodType, disabled, initialValues }:
 
     return (
         <fieldset className={styles.container}>
-            <legend className={styles.legend}>{i18n.t('Backtest parameters')}</legend>
+            {!hideLegend && <legend className={styles.legend}>{i18n.t('Backtest parameters')}</legend>}
             <div className={styles.counts}>
                 {counts.map(({ name, label, description, minimum }) => (
                     <Controller
