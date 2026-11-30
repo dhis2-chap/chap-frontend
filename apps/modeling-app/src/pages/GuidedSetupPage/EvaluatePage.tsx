@@ -398,6 +398,7 @@ export const EvaluatePage = () => {
                 <CustomConfigurationModal
                     modelTemplates={modelTemplates}
                     templateId={customising.templateId}
+                    modelingPackageName={customising.displayName}
                     onCreated={({ id }) => id != null && setChoices(previous => ({ ...previous, [customising.templateName]: id }))}
                     onClose={() => setCustomising(undefined)}
                 />

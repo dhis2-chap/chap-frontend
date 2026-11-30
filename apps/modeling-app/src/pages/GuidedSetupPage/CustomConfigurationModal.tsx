@@ -6,18 +6,20 @@ import { NewModelFormContainer } from '../../components/PageContent/NewConfigure
 type Props = {
     modelTemplates: ModelTemplateRead[];
     templateId: number;
+    /** The name the evaluation step gives the modeling package. */
+    modelingPackageName: string;
     onCreated: (model: ConfiguredModelDB) => void;
     onClose: () => void;
 };
 
-/** Makes a configured model with a configuration of the user's own, without leaving the evaluation step. */
-export const CustomConfigurationModal = ({ modelTemplates, templateId, onCreated, onClose }: Props) => (
+/** Makes a configured model of one modeling package with a configuration of the user's own, without leaving the evaluation step. */
+export const CustomConfigurationModal = ({ modelTemplates, templateId, modelingPackageName, onCreated, onClose }: Props) => (
     <Modal large onClose={onClose}>
-        <ModalTitle>{i18n.t('Set your own configuration')}</ModalTitle>
+        <ModalTitle>{i18n.t('Set your own configuration for {{modelingPackage}}', { modelingPackage: modelingPackageName })}</ModalTitle>
         <ModalContent>
             <NewModelFormContainer
                 modelTemplates={modelTemplates}
-                initialTemplateId={templateId}
+                templateId={templateId}
                 onCreated={(model) => {
                     onCreated(model);
                     onClose();

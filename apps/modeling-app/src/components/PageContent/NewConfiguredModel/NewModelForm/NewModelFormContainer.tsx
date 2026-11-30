@@ -10,14 +10,14 @@ import { Resolver } from 'react-hook-form';
 
 type Props = {
     modelTemplates: ModelTemplateRead[];
-    /** Starts with this template chosen, as when configuring one model from the guided setup. */
-    initialTemplateId?: number;
+    /** Configures this template only, as when configuring one modeling package from the guided setup. */
+    templateId?: number;
     /** Called with the new configured model instead of opening the models page. */
     onCreated?: (model: ConfiguredModelDB) => void;
 };
 
-export const NewModelFormContainer = ({ modelTemplates, initialTemplateId, onCreated }: Props) => {
-    const [selectedModelId, setSelectedModelId] = useState<string>(initialTemplateId != null ? String(initialTemplateId) : '');
+export const NewModelFormContainer = ({ modelTemplates, templateId, onCreated }: Props) => {
+    const [selectedModelId, setSelectedModelId] = useState<string>(templateId != null ? String(templateId) : '');
     const [modelValidationError, setModelValidationError] = useState<string | undefined>();
 
     const selectedModel = useMemo(
@@ -59,6 +59,7 @@ export const NewModelFormContainer = ({ modelTemplates, initialTemplateId, onCre
                 selectedModel={selectedModel}
                 onModelChange={handleModelChange}
                 validationText={modelValidationError}
+                isFixed={templateId != null}
             />
             {selectedModel && resolver && defaultValues && (
                 <NewModelFormView
