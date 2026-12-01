@@ -99,6 +99,8 @@ export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, n
         targetColumn: isTargetColumnAvailable ? targetColumn : '',
         maskedRanges: canMask ? data.maskedRanges : [],
     });
+    // Ranges use the dataset's period type and are hidden for other targets, so clear them then.
+    useEffect(() => methods.setValue('maskedRanges', []), [periodType, canMask, methods]);
     // A check describes the inputs it ran on, so clear it once they change.
     useEffect(() => {
         const subscription = methods.watch(() => inspection.reset());

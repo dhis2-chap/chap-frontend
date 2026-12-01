@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import { Button, IconAdd16, IconDelete16, InputField, NoticeBox } from '@dhis2/ui';
 import { Controller, useFieldArray, useFormContext, useWatch } from 'react-hook-form';
@@ -14,12 +13,9 @@ type Props = {
 
 export const MaskedRanges = ({ periodSettings }: Props) => {
     const { control, setValue, formState: { errors } } = useFormContext<DatasetFormValues>();
-    const { fields, append, remove, replace } = useFieldArray({ control, name: 'maskedRanges' });
+    const { fields, append, remove } = useFieldArray({ control, name: 'maskedRanges' });
     const [ranges, periodType] = useWatch({ control, name: ['maskedRanges', 'periodType'] });
     const fixedPeriodType = toDhis2FixedPeriodType(periodType);
-
-    // Ranges use the dataset's period type, so clear them when it changes.
-    useEffect(() => replace([]), [periodType, replace]);
 
     return (
         <section className={styles.section}>
