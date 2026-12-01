@@ -78,6 +78,7 @@ export const prepareBacktestData = async (
     }));
 
     const { analyticsResponse, orgUnitResponse, orgUnitIds, hash } = await fetchDhis2Data(
+        'new-backtest-data',
         dataItems,
         periods,
         formData.orgUnits.map(ou => ou.id),

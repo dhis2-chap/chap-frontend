@@ -3,7 +3,7 @@ import i18n from '@dhis2/d2-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDataEngine } from '@dhis2/app-runtime';
 import { ApiError, DatasetsService, JobsService } from '@dhis2-chap/ui';
-import { prepareDataset } from '../utils/prepareDataset';
+import { DATASET_DATA_KEY, prepareDataset } from '../utils/prepareDataset';
 import { getImportSummaryFromApiError } from '../../ModelExecutionForm/utils/importSummaryUtils';
 import type { ImportSummaryCorrected } from '../../ModelExecutionForm/types';
 import { type DatasetFormValues } from './useDatasetFormState';
@@ -53,7 +53,7 @@ export const useCreateDataset = (periodSettings: Dhis2PeriodSettings, onProgress
             queryClient.invalidateQueries({ queryKey: ['jobs'] });
         },
         // Also after a failure, so a retry fetches what has been corrected in DHIS2 since.
-        onSettled: () => queryClient.removeQueries({ queryKey: ['new-backtest-data'] }),
+        onSettled: () => queryClient.removeQueries({ queryKey: [DATASET_DATA_KEY] }),
     });
 
     const job = useQuery({

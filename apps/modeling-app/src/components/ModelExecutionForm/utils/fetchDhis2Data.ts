@@ -3,8 +3,9 @@ import type { QueryClient } from '@tanstack/react-query';
 import { generateBacktestDataHash } from './hashUtils';
 import { fetchAnalytics, fetchOrgUnits } from './queryUtils';
 
-/** Caches the DHIS2 data and locations of a selection, so an import right after its check does not fetch them again. */
+/** Caches the DHIS2 data and locations of a selection under `cacheKey`, so an import right after its check does not fetch them again. */
 export const fetchDhis2Data = async (
+    cacheKey: string,
     dataItems: string[],
     periods: string[],
     orgUnits: string[],
@@ -14,14 +15,14 @@ export const fetchDhis2Data = async (
 ) => {
     const hash = generateBacktestDataHash(dataItems, periods, orgUnits);
     const analyticsResponse = await queryClient.fetchQuery({
-        queryKey: ['new-backtest-data', 'analytics', hash],
+        queryKey: [cacheKey, 'analytics', hash],
         queryFn: () => fetchAnalytics(dataItems, periods, orgUnits, dataEngine, onProgress),
         staleTime: Infinity,
         retry: false,
     });
     const orgUnitIds = analyticsResponse.response.metaData.dimensions.ou;
     const orgUnitResponse = await queryClient.fetchQuery({
-        queryKey: ['new-backtest-data', 'org-units', hash],
+        queryKey: [cacheKey, 'org-units', hash],
         queryFn: () => fetchOrgUnits(orgUnitIds, dataEngine, onProgress),
         staleTime: Infinity,
         retry: false,

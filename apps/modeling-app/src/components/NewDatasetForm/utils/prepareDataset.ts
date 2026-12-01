@@ -38,6 +38,9 @@ const toObservationColumns = (observations: ObservationBase[], features: string[
     return columns;
 };
 
+/** Kept apart from predictions, so an import only reuses data its own form checked. */
+export const DATASET_DATA_KEY = 'new-dataset-data';
+
 export const prepareDataset = async (
     formData: DatasetFormValues,
     dataEngine: ReturnType<typeof useDataEngine>,
@@ -54,6 +57,7 @@ export const prepareDataset = async (
     }).map(period => period.id);
 
     const { analyticsResponse: { response }, orgUnitResponse: { geojson } } = await fetchDhis2Data(
+        DATASET_DATA_KEY,
         [...new Set(formData.columns.map(column => column.dataItem.id))],
         periods,
         formData.orgUnits.map(orgUnit => orgUnit.id),

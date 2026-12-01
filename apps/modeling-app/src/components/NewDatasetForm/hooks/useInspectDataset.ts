@@ -2,7 +2,7 @@ import i18n from '@dhis2/d2-i18n';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useDataEngine } from '@dhis2/app-runtime';
 import { ApiError, DatasetsService } from '@dhis2-chap/ui';
-import { prepareDataset } from '../utils/prepareDataset';
+import { DATASET_DATA_KEY, prepareDataset } from '../utils/prepareDataset';
 import type { ImportSummaryCorrected } from '../../ModelExecutionForm/types';
 import type { InputCompletenessData } from '../../InputCompleteness/InputCompletenessView';
 import { getInputVariables } from '../../InputCompleteness/inputCompleteness';
@@ -22,7 +22,7 @@ export const useInspectDataset = (periodSettings: Dhis2PeriodSettings, onProgres
     return useMutation<DatasetInspection, Error | ApiError, DatasetFormValues>({
         onMutate: () => {
             onProgress?.(i18n.t('Preparing data'));
-            queryClient.removeQueries({ queryKey: ['new-backtest-data'] });
+            queryClient.removeQueries({ queryKey: [DATASET_DATA_KEY] });
         },
         mutationFn: async (formData) => {
             const { request, orgUnitNames, periods } = await prepareDataset(formData, dataEngine, periodSettings, supportsColumnar, queryClient, onProgress);
