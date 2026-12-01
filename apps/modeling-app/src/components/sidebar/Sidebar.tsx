@@ -102,6 +102,7 @@ export const Sidebar = ({
             >
                 <Sidenav>
                     <SidenavItems>
+                        <SidebarNavLink to="/dashboard" label={i18n.t('Dashboard')} />
                         {(isVersionLoading || isBenchmarksAvailable) && (
                             <SidebarNavLink to="/guided" label={i18n.t('Guided setup (experimental)')} />
                         )}
@@ -112,7 +113,6 @@ export const Sidebar = ({
                         <SidebarParent
                             label={i18n.t('All tools')}
                             links={[
-                                { label: i18n.t('Dashboard'), to: '/dashboard' },
                                 { label: i18n.t('Datasets'), to: '/datasets' },
                                 { label: i18n.t('Evaluations'), to: '/evaluate' },
                                 { label: i18n.t('Compare'), to: '/evaluate/compare' },
