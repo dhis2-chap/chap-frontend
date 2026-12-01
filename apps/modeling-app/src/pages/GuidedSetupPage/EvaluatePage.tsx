@@ -59,8 +59,6 @@ export const EvaluatePage = () => {
     const parametersForm = useForm<z.infer<typeof parametersSchema>>({ resolver: zodResolver(parametersSchema), mode: 'onTouched' });
     const draftParameters = useWatch({ control: parametersForm.control, name: 'backtestParameters' });
     const parameters = savedParameters ?? draftParameters;
-    // Chap Core files an evaluation with the same parameters under the setup that has them, so a copy needs other ones.
-    const sameSetup = savedParameters || !draftParameters ? undefined : setups.find(setup => isSameParameters(pickParameters(setup), draftParameters));
     const { models: allModels = [], isLoading, error } = useModelsToEvaluate();
     const { modelTemplates } = useModelTemplates();
     const { isAvailable: canTune } = useIsFeatureAvailable(Features.HYPERPARAMETER_TUNING);
@@ -73,7 +71,14 @@ export const EvaluatePage = () => {
     const [unusable, setUnusable] = useState<{ name: string; missingColumns: string[] }>();
 
     const columns = dataset?.covariates ?? [];
-    const targetColumn = (specification ?? copySource)?.targetColumn ?? dataset?.targetColumn ?? (columns.includes('disease_cases') ? 'disease_cases' : undefined);
+    const source = specification ?? copySource;
+    const targetColumn = source?.targetColumn ?? dataset?.targetColumn ?? (columns.includes('disease_cases') ? 'disease_cases' : undefined);
+    // Chap Core runs a dataset's backtests against its saved target, so a setup made for another target, before Chap Core 2.6.0, cannot get new runs.
+    const hasTargetMismatch = !!dataset?.targetColumn && !!source && (source.targetColumn ?? 'disease_cases') !== dataset.targetColumn;
+    // Chap Core files an evaluation with the same parameters and target under the setup that has them, so a copy needs other ones.
+    const sameSetup = savedParameters || !draftParameters ? undefined : setups.find(setup => (
+        (setup.targetColumn ?? 'disease_cases') === targetColumn && isSameParameters(pickParameters(setup), draftParameters)
+    ));
     const compatibleModels = sortByReadiness(allModels.filter(model => (
         targetColumn && datasetSupportsModel(getBacktestColumns(columns, targetColumn), dataset?.periodType ?? '', model)
     )));
@@ -292,6 +297,15 @@ export const EvaluatePage = () => {
                                 })}
                             </NoticeBox>
                         )}
+                        {hasTargetMismatch && (
+                            <NoticeBox warning title={i18n.t('This setup predicts another column than its data')}>
+                                {i18n.t('The setup predicts {{setupTarget}}, but new evaluations of this data predict {{datasetTarget}}. Import the data again with {{setupTarget}} as what to predict.', {
+                                    setupTarget: source?.targetColumn ?? 'disease_cases',
+                                    datasetTarget: dataset.targetColumn,
+                                    interpolation: { escapeValue: false },
+                                })}
+                            </NoticeBox>
+                        )}
                         {selectedModels.map(model => <ModelHealthNotice key={model.id} model={model} />)}
                         <ForecastHorizonNotice validation={forecastHorizon} />
                         {start.error && (
@@ -305,7 +319,7 @@ export const EvaluatePage = () => {
                             <Button
                                 primary
                                 loading={start.isLoading}
-                                disabled={start.isLoading || !parameters || !!sameSetup || !evaluationCount || isTooShort || selectedModels.some(hasRevisionMismatch) || forecastHorizon.isBlocked}
+                                disabled={start.isLoading || !parameters || !!sameSetup || hasTargetMismatch || !evaluationCount || isTooShort || selectedModels.some(hasRevisionMismatch) || forecastHorizon.isBlocked}
                                 // A new setup's parameters are checked before its first evaluation saves them.
                                 onClick={() => (specification ? start.mutate(undefined) : parametersForm.handleSubmit(values => start.mutate(values.backtestParameters))())}
                                 dataTest="guided-start-evaluation"
