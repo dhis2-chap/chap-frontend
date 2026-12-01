@@ -137,7 +137,7 @@ export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics
                             <Button small secondary onClick={() => setExpanded(!expanded)}>
                                 {expanded
                                     ? i18n.t('Show fewer metrics')
-                                    : i18n.t('Show all {{count}} metrics', { count: visibleIds.length })}
+                                    : i18n.t('Show all metrics')}
                             </Button>
                         )}
                     </>

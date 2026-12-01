@@ -67,6 +67,8 @@ export const EvaluationDetailsComponent = ({ evaluationId }: Props) => {
             <div className={styles.rightColumn}>
                 <QuickActionsWidget
                     evaluationId={evaluationId}
+                    datasetId={backtest.datasetId}
+                    specificationId={backtest.specificationId}
                     predictionSetupId={predictionSetupId}
                 />
                 <EvaluationSummaryWidget

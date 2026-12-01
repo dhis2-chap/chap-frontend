@@ -6,7 +6,6 @@ import {
     Button,
     ButtonStrip,
     Help,
-    IconArrowRightMulti16,
     InputField,
     NoticeBox,
 } from '@dhis2/ui';
@@ -130,7 +129,6 @@ const NewPredictionFormFields = ({
                                         loading={isSubmitting}
                                         disabled={isSubmitting || hasRevisionMismatch(model)}
                                         onClick={handleStartPrediction}
-                                        icon={<IconArrowRightMulti16 />}
                                         primary
                                         dataTest="prediction-start-button"
                                     >

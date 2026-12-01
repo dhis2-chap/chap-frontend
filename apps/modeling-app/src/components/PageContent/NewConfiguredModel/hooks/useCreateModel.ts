@@ -17,7 +17,7 @@ export const useCreateModel = ({ onSuccess, onError }: UseCreateModelOptions = {
     const queryClient = useQueryClient();
 
     const { show: showSuccessAlert } = useAlert(
-        i18n.t('Model created successfully'),
+        i18n.t('Configuration saved'),
         { success: true },
     );
 

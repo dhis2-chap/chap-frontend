@@ -13,7 +13,7 @@ Evaluations use saved datasets. If you have not imported your data yet, follow [
 
 ### Step 1: Open New Evaluation
 
-Click **Evaluate** in the sidebar, then **New evaluation**.
+Open **All tools** in the sidebar, click **Evaluations**, then **New evaluation**.
 
 You can also open the **⋯** menu in a row on the **Datasets** page and choose **New evaluation**, which pre-selects that dataset. The same action is available after creating a dataset.
 
@@ -21,7 +21,7 @@ You can also open the **⋯** menu in a row on the **Datasets** page and choose 
 
 ### Step 2: Choose a Dataset
 
-Enter a descriptive **Name** for the evaluation, then select a **Dataset**. By default, the origin filter lists datasets created on the Datasets page. Change the filter to find datasets created by earlier evaluations or predictions.
+Enter a descriptive **Name** for the evaluation, then select a **Dataset**. The list offers the datasets imported on the Datasets page.
 
 **Target column** shows the column the models predict and are scored against.
 

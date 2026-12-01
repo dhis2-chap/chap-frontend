@@ -24,13 +24,3 @@
   margin-block-start: 12px;
   align-items: center;
 }
-
-.datasetRow {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--spacers-dp8);
-}
-
-.datasetField {
-  flex: 1;
-}

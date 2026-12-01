@@ -1,6 +1,7 @@
 import { MenuItem, SingleSelect } from '@dhis2/ui';
 import i18n from '@dhis2/d2-i18n';
 import { DataSetMeta } from '@dhis2-chap/ui';
+import { isImportedDataset } from '../../utils/isImportedDataset';
 import { useDatasetFilter } from './useDatasetFilter';
 import styles from '../BacktestsTable/BacktestsTableFilters/BacktestsTableFilters.module.css';
 
@@ -10,8 +11,8 @@ type Props = {
 
 export const DatasetFilter = ({ datasets }: Props) => {
     const { datasetId, setDatasetId } = useDatasetFilter();
-    // Only manually created datasets are offered. Backends without the flag leave it undefined, so those are kept.
-    const manualDatasets = datasets.filter(dataset => dataset.createdManually !== false);
+    // Offer manually created datasets, plus any dataset selected through a deep link.
+    const manualDatasets = datasets.filter(dataset => isImportedDataset(dataset) || String(dataset.id) === datasetId);
     const options = [...new Map(manualDatasets.map(dataset => [dataset.id, dataset])).values()]
         .sort((a, b) => a.name.localeCompare(b.name));
 
@@ -29,6 +30,9 @@ export const DatasetFilter = ({ datasets }: Props) => {
                 placeholder={i18n.t('Dataset')}
                 onChange={({ selected }) => setDatasetId(selected)}
             >
+                {datasetId && !options.some(dataset => String(dataset.id) === datasetId) && (
+                    <MenuItem label={i18n.t('Dataset {{id}}', { id: `#${datasetId}` })} value={datasetId} />
+                )}
                 {options.map(dataset => (
                     <MenuItem
                         key={dataset.id}
