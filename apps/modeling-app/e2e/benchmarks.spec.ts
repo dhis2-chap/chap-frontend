@@ -26,13 +26,14 @@ test('starts model runs from New benchmark and groups them by dataset and parame
     const start = page.getByRole('button', { name: 'Run benchmark', exact: true });
     await expect(start).toBeDisabled();
     await expect(page.getByText('Runs with the same dataset, target column and backtest parameters appear in the same benchmark.', { exact: false })).toBeVisible();
-    // The fixture's dataset counts as created by an evaluation only on some Chap versions.
+    // The list offers imported datasets. The fixture's dataset counts as one only on some Chap versions; on the others the form is opened with it.
     if (evaluation.dataset.createdManually === false) {
-        await page.getByText('Created manually', { exact: true }).click();
-        await page.getByText('Created by evaluations or predictions', { exact: true }).click();
+        await page.goto(`/#/evaluate/benchmarks/new?datasetId=${evaluation.datasetId}`);
+        await expect(page.locator('[data-test="evaluation-dataset-select"]')).toContainText(evaluation.dataset.name);
+    } else {
+        await page.locator('[data-test="evaluation-dataset-select"]').click();
+        await page.getByText(evaluation.dataset.name, { exact: true }).click();
     }
-    await page.locator('[data-test="evaluation-dataset-select"]').click();
-    await page.getByText(evaluation.dataset.name, { exact: true }).click();
     // Match the fixture's parameters so the backend reuses its benchmark.
     for (const [field, value] of Object.entries({ nPeriods: 3, nSplits: 10, stride: 1 })) {
         await page.locator(`[data-test="backtest-${field}"] input`).fill(String(value));
@@ -80,11 +81,10 @@ test('uses benchmark actions to view, add models, export scores and reuse the da
     const models = await readJson<ModelSpecRead[]>(await getChap(page, '/v1/crud/configured-models'), 'Load configured models');
     const modelDisplayName = models.find(({ id }) => id === model.id)?.displayName || model.name;
 
-    // The fixture now imports a saved dataset first; its origin flag depends on the Chap version.
+    // Every benchmark is listed, whatever made its data.
     await page.goto('/#/evaluate/benchmarks');
     await expect(page.getByRole('columnheader', { name: 'Model runs', exact: true })).toBeVisible();
-    await expect(page.getByRole('link', { name: evaluation.dataset.name, exact: true })).toHaveCount(specification.dataset.createdManually === false ? 0 : 1);
-    await page.goto('/#/evaluate/benchmarks?origin=all');
+    await expect(page.getByRole('link', { name: evaluation.dataset.name, exact: true })).toHaveCount(1);
     await expect(page.getByRole('columnheader').last()).toHaveText('Actions');
     const actions = page.locator(`[data-test="benchmark-actions-${specification.id}"]`);
     await actions.click();
@@ -98,7 +98,7 @@ test('uses benchmark actions to view, add models, export scores and reuse the da
     await expect(page).toHaveURL(`/#/evaluate/from-dataset?datasetId=${specification.dataset.id}`);
     await expect(page.locator('[data-test="evaluation-dataset-select"]')).toContainText(evaluation.dataset.name);
 
-    await page.goto('/#/evaluate/benchmarks?origin=all');
+    await page.goto('/#/evaluate/benchmarks');
     await actions.click();
     await page.getByRole('menuitem', { name: 'Add models', exact: true }).click();
     await expect(page).toHaveURL(`/#/evaluate/benchmarks/${specification.id}?addModels=true`);
@@ -164,12 +164,12 @@ test('uses benchmark actions to view, add models, export scores and reuse the da
     await page.locator(`[data-test="view-evaluation-${evaluation.id}"]`).click();
     await expect(page).toHaveURL(`/#/evaluate/${evaluation.id}`);
 
-    await page.goto('/#/evaluate/benchmarks?origin=all');
+    await page.goto('/#/evaluate/benchmarks');
     await actions.click();
     const overviewDownloadPromise = page.waitForEvent('download');
     await page.getByRole('menuitem', { name: 'Download CSV', exact: true }).click();
     const overviewDownload = await overviewDownloadPromise;
     expect(overviewDownload.suggestedFilename()).toBe(`benchmark-${specification.id}.csv`);
     expect(await readFile((await overviewDownload.path())!, 'utf8')).toBe(csv);
-    await expect(page).toHaveURL('/#/evaluate/benchmarks?origin=all');
+    await expect(page).toHaveURL('/#/evaluate/benchmarks');
 });

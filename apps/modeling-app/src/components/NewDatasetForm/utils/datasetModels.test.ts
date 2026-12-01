@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ModelSpecRead } from '@dhis2-chap/ui';
-import { datasetSupportsModel, getBacktestColumns, getModelSupport } from './datasetModels';
+import { datasetSupportsModel, getBacktestColumns, getModelSupport, getPrefillColumns } from './datasetModels';
 
 const model: ModelSpecRead = {
     id: 1,
@@ -65,5 +65,37 @@ describe('getModelSupport', () => {
 
     it('ignores archived models', () => {
         expect(getModelSupport(['disease_cases'], 'MONTH', [{ ...casesOnly, archived: true }]).supported).toEqual([]);
+    });
+});
+
+describe('getPrefillColumns', () => {
+    const withCovariates = (id: number, names: string[]): ModelSpecRead => ({
+        ...model,
+        id,
+        name: `model-${id}`,
+        covariates: names.map(name => ({ name, displayName: name, description: '' })),
+        additionalContinuousCovariates: [],
+    });
+
+    it('starts with the columns several models read and leaves out one that a single configuration reads', () => {
+        const models = [
+            withCovariates(1, ['rainfall']),
+            withCovariates(2, ['rainfall', 'mean_temperature']),
+            withCovariates(3, ['rainfall', 'mean_temperature']),
+            withCovariates(4, ['mean_temperature']),
+            { ...withCovariates(5, ['rainfall', 'mean_temperature']), additionalContinuousCovariates: ['test_new'] },
+        ];
+
+        expect(getPrefillColumns(getModelSupport([], 'MONTH', models)).sort()).toEqual(['disease_cases', 'mean_temperature', 'rainfall']);
+    });
+
+    it('starts with what every model reads where there are fewer than three', () => {
+        const models = [withCovariates(1, ['rainfall']), withCovariates(2, ['rainfall', 'humidity'])];
+
+        expect(getPrefillColumns(getModelSupport([], 'MONTH', models)).sort()).toEqual(['disease_cases', 'rainfall']);
+    });
+
+    it('has nothing to start with when no model fits the period type', () => {
+        expect(getPrefillColumns(getModelSupport([], 'WEEK', [model]))).toEqual([]);
     });
 });

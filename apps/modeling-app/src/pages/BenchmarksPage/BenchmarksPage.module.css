@@ -57,6 +57,14 @@
     font-weight: 500;
 }
 
+/* The model with what is said about it, such as that it is in use. */
+.modelName {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacers-dp4) var(--spacers-dp8);
+}
+
 .muted {
     display: block;
     margin-block-start: 2px;
@@ -88,6 +96,11 @@
     /* Offset the padding so highlighted numbers line up with the rest of the column. */
     margin-inline-start: calc(-1 * var(--spacers-dp4));
     border-radius: 3px;
+}
+
+/* A button in the column of cards, at its own width. */
+.backToGuided {
+    align-self: flex-start;
 }
 
 .best.bestBetter {

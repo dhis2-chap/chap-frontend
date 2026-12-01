@@ -1,17 +1,21 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import i18n from '@dhis2/d2-i18n';
 import type { BacktestRead, DataSetInfo } from '@dhis2-chap/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
-import { useBacktests } from '../../hooks/useBacktests';
+import type { BacktestParameters } from '../../components/NewEvaluationForm/hooks/backtestParameters';
 import { useDatasets } from '../../hooks/useDatasets';
 import { Features, useIsFeatureAvailable } from '../../hooks/useIsFeatureAvailable';
 import { getConfiguredModelName, isTunedConfiguration } from '../../utils/configuredModelName';
+import { isImportedDataset } from '../../utils/isImportedDataset';
 import { sortByCreatedDesc } from '../../utils/sortByCreated';
 import { getJobModelName, requestMatchesSpecification } from '../BenchmarksPage/benchmarkUtils';
+import { formatPeriodRange } from '../BenchmarksPage/SpecificationParameters';
 import { useBacktestSpecification, useBacktestSpecifications } from '../BenchmarksPage/useBacktestSpecification';
 import { useFailedBenchmarkJobs, useRunningBenchmarkJobs } from '../BenchmarksPage/useRunningBenchmarkJobs';
+import { pickParameters } from './guidedStatus';
 
-export const GUIDED_STEPS = ['data', 'evaluate', 'model', 'predict'] as const;
+export const GUIDED_STEPS = ['data', 'evaluate', 'model'] as const;
 export type GuidedStep = typeof GUIDED_STEPS[number];
 
 /** The configured model of a run: its modeling package and, unless it runs the defaults, its configuration. */
@@ -21,9 +25,17 @@ export const getRunModelName = (run: BacktestRead) => (
 
 const isSaved = (dataset: DataSetInfo): dataset is DataSetInfo & { id: number } => dataset.id != null;
 
+/** The period range and the number of locations of a setup's data. */
+export const describeDataset = (dataset: DataSetInfo & { id: number }) => [
+    formatPeriodRange(dataset),
+    i18n.t('{{count}} locations', { count: dataset.orgUnits?.length ?? 0, defaultValue: '{{count}} location', defaultValue_plural: '{{count}} locations' }),
+].join(' · ');
+
 /**
- * Where a dataset is on the way to predictions. Nothing is stored for it: the steps are read
- * from what exists in Chap for the dataset, so the setup picks up where anyone left off.
+ * Where a decision support setup is on the way to a prediction setup. A setup is one set of data with
+ * the backtest parameters its models are evaluated with: a backtest specification in Chap Core, which
+ * saves it with its first evaluation. Nothing is stored here: the steps are read from what exists in
+ * Chap, so a setup picks up where anyone left off.
  */
 export const useGuidedProgress = () => {
     const queryClient = useQueryClient();
@@ -32,20 +44,29 @@ export const useGuidedProgress = () => {
     const { isAvailable, isLoading: isVersionLoading } = useIsFeatureAvailable(Features.BENCHMARKS);
     const datasets = useDatasets();
     const specifications = useBacktestSpecifications(isAvailable);
-    const { backtests, isLoading: isBacktestsLoading, error: backtestsError } = useBacktests();
 
     const savedDatasets = sortByCreatedDesc((datasets.data ?? []).filter(isSaved));
-    const importedDatasets = savedDatasets.filter(dataset => dataset.createdManually !== false);
+    const importedDatasets = savedDatasets.filter(isImportedDataset);
     // A new setup starts from nothing; otherwise the newest imported data is picked up.
     const isNewSetup = !datasetId && searchParams.get('import') === 'true';
     const dataset = datasetId
         ? savedDatasets.find(item => String(item.id) === datasetId)
         : isNewSetup ? undefined : importedDatasets[0];
-    // Each evaluation of the data has its own settings, and only results with the same settings can be compared.
-    // The guided setup follows the one chosen on the evaluation step, or the newest.
+    // The setup named in the address. An address without one, as right after the import, opens the newest setup of the data.
     const datasetSpecifications = (specifications.data ?? []).filter(item => item.dataset.id === dataset?.id).sort((a, b) => b.id - a.id);
     const specificationId = searchParams.get('specificationId');
-    const latest = datasetSpecifications.find(item => String(item.id) === specificationId) ?? datasetSpecifications[0];
+    // A copy of a setup is not saved until its first evaluation, so its address names the setup it copies.
+    const copyOfId = searchParams.get('copyOf');
+    const copySource = datasetId && copyOfId ? datasetSpecifications.find(item => String(item.id) === copyOfId) : undefined;
+    const isCopy = !!copySource;
+    const latest = isCopy ? undefined : specificationId
+        ? datasetSpecifications.find(item => String(item.id) === specificationId)
+        : datasetSpecifications[0];
+    // A setup named in the address that this data does not have, such as one that was deleted.
+    const isSetupMissing = !!dataset && !isCopy && !latest && !!(specificationId || copyOfId);
+    // The backtest parameters of a saved setup. Those of a new one are chosen on the Evaluate step, a copy's starting from its source.
+    const parameters: BacktestParameters | undefined = latest ? pickParameters(latest) : undefined;
+    const copyParameters = useMemo(() => copySource && pickParameters(copySource), [copySource]);
     const details = useBacktestSpecification(latest?.id ?? NaN);
     // The query keeps the previous evaluation while the next one loads.
     const specification = details.data?.id === latest?.id ? details.data : undefined;
@@ -71,42 +92,49 @@ export const useGuidedProgress = () => {
         }
         return job.model_id != null ? run.configuredModel?.id === job.model_id : run.modelId === getJobModelName(job.name);
     }));
-    // A model chosen from an earlier evaluation keeps predicting when the data is evaluated again.
-    // The newest evaluation is read as well, since the list of all runs can lag behind the choice.
-    const chosenRuns = [...runs, ...(backtests ?? []).filter(run => run.datasetId === dataset?.id && !runs.some(item => item.id === run.id))]
-        .filter(run => run.predictionSetupId != null);
+    const chosenRuns = runs.filter(run => run.predictionSetupId != null);
     const predictionSetupIds = [...new Set(chosenRuns.map(run => run.predictionSetupId!))].sort((a, b) => b - a);
     const selectedId = dataset?.id;
-    // The chosen evaluation stays chosen between the steps of the same data.
-    const newestSpecificationId = datasetSpecifications[0]?.id;
-    const chosenSpecificationId = latest && latest.id !== newestSpecificationId ? latest.id : undefined;
-    const pathTo = useCallback((step: GuidedStep, id = selectedId) => {
-        if (id == null) return `/guided/${step}`;
-        return `/guided/${step}?datasetId=${id}${id === selectedId && chosenSpecificationId != null ? `&specificationId=${chosenSpecificationId}` : ''}`;
-    }, [selectedId, chosenSpecificationId]);
-    const selectSpecification = useCallback((id?: number) => setSearchParams((previous) => {
+    // The steps of a setup name it in their address, so they stay with it when the data gets another setup.
+    const selectedSetup = isCopy ? `&copyOf=${copySource.id}` : latest ? `&specificationId=${latest.id}` : '';
+    const pathTo = useCallback((step: GuidedStep, id = selectedId, specificationId?: number) => {
+        // A new setup has no data to name yet. Its address says it is new, or the step would open the newest setup instead.
+        if (id == null) return `/guided/${step}${isNewSetup ? '?import=true' : ''}`;
+        const setup = specificationId != null ? `&specificationId=${specificationId}` : id === selectedId ? selectedSetup : '';
+        return `/guided/${step}?datasetId=${id}${setup}`;
+    }, [selectedId, selectedSetup, isNewSetup]);
+    /** Opens another setup of the data in view: a saved one, or a copy of one (which the browser's back button leaves again). */
+    const selectSetup = useCallback(({ specificationId, copyOf }: { specificationId?: number; copyOf?: number }) => setSearchParams((previous) => {
         const next = new URLSearchParams(previous);
-        if (id == null || id === newestSpecificationId) next.delete('specificationId');
-        else next.set('specificationId', String(id));
-        next.delete('evaluationId');
+        next.delete('specificationId');
+        next.delete('copyOf');
+        if (specificationId != null) next.set('specificationId', String(specificationId));
+        if (copyOf != null) next.set('copyOf', String(copyOf));
         return next;
-    }, { replace: true }), [setSearchParams, newestSpecificationId]);
+    }, { replace: copyOf == null }), [setSearchParams]);
     // The furthest step that can be worked on.
-    const current: GuidedStep = !dataset ? 'data' : predictionSetupIds.length ? 'predict' : runs.length ? 'model' : 'evaluate';
+    const current: GuidedStep = !dataset ? 'data' : runs.length ? 'model' : 'evaluate';
 
     return {
         isAvailable,
         isVersionLoading,
-        isLoading: isVersionLoading || datasets.isLoading || specifications.isInitialLoading || isBacktestsLoading,
+        isLoading: isVersionLoading || datasets.isLoading || specifications.isInitialLoading,
         // The evaluation of the data in view is still being read. The steps after the first one are not known until it is.
         isSpecificationLoading: !!latest && !specification,
-        error: datasets.error ?? specifications.error ?? details.error ?? backtestsError,
+        // A refetch that fails keeps what was read before, so only what could not be read at all is an error.
+        error: (datasets.data ? null : datasets.error) ?? (specifications.data ? null : specifications.error) ?? (specification ? null : details.error),
         importedDatasets,
         dataset,
         isDatasetMissing: !!datasetId && !dataset,
+        isSetupMissing,
         specification,
-        datasetSpecifications,
-        selectSpecification,
+        // The saved setups of the data in view, newest first.
+        setups: datasetSpecifications,
+        // A copy of a setup that is not saved yet: the same data, with other backtest parameters.
+        copySource,
+        parameters,
+        copyParameters,
+        selectSetup,
         runs,
         runningJobs,
         failedRuns,

@@ -35,6 +35,8 @@ type Props = {
     models?: ModelSpecRead[];
     /** Models already evaluated on this data, marked so they are not picked twice by mistake. */
     evaluatedIds?: number[];
+    /** The list offers modeling packages, with one configured model standing for each, so the modal says packages instead of models. */
+    packages?: boolean;
     onClose: () => void;
 } & ({
     multiple?: false;
@@ -107,7 +109,7 @@ const PERIOD_TYPE_LABELS: Record<string, string> = {
     ANY: i18n.t('Any period'),
 };
 
-export const getReadiness = (model: ModelSpecRead): ReadinessConfig | undefined =>
+const getReadiness = (model: ModelSpecRead): ReadinessConfig | undefined =>
     model.authorAssessedStatus
         ? READINESS_BY_STATUS[model.authorAssessedStatus]
         : undefined;
@@ -154,7 +156,7 @@ const getSelectButtonLabel = (multiple: boolean, isSelected: boolean): string =>
 };
 
 export const ModelSelectionModal = (props: Props) => {
-    const { models, evaluatedIds = [], onClose, multiple } = props;
+    const { models, evaluatedIds = [], onClose, multiple, packages } = props;
     const [selectedIds, setSelectedIds] = useState<number[]>(() =>
         props.multiple ? props.selectedModels.map(model => model.id) : [],
     );
@@ -234,7 +236,7 @@ export const ModelSelectionModal = (props: Props) => {
 
     return (
         <Modal fluid onClose={handleModalClose}>
-            <ModalTitle>{multiple ? i18n.t('Select Models') : i18n.t('Select Model')}</ModalTitle>
+            <ModalTitle>{packages ? i18n.t('Select modeling packages') : multiple ? i18n.t('Select Models') : i18n.t('Select Model')}</ModalTitle>
             <ModalContent>
                 <div className={styles.stage}>
                     <div className={cn(styles.wrapper, { [styles.multiple]: multiple })}>
@@ -242,7 +244,7 @@ export const ModelSelectionModal = (props: Props) => {
                             <div className={styles.controls}>
                                 <Input
                                     dense
-                                    placeholder={i18n.t('Search models')}
+                                    placeholder={packages ? i18n.t('Search modeling packages') : i18n.t('Search models')}
                                     value={search}
                                     onChange={({ value }) => setSearch(value ?? '')}
                                 />
@@ -337,7 +339,7 @@ export const ModelSelectionModal = (props: Props) => {
                                     );
                                 })}
                                 {filteredModels.length === 0 && (
-                                    <li className={styles.noResults}>{i18n.t('No models found')}</li>
+                                    <li className={styles.noResults}>{packages ? i18n.t('No modeling packages found') : i18n.t('No models found')}</li>
                                 )}
                             </ul>
                         </aside>
@@ -448,7 +450,7 @@ export const ModelSelectionModal = (props: Props) => {
                                     </div>
                                 </>
                             ) : (
-                                <div className={styles.detailEmpty}>{i18n.t('Select a model to see details')}</div>
+                                <div className={styles.detailEmpty}>{packages ? i18n.t('Select a modeling package to see details') : i18n.t('Select a model to see details')}</div>
                             )}
                         </section>
                     </div>
@@ -463,7 +465,9 @@ export const ModelSelectionModal = (props: Props) => {
                             disabled={!selectedModels.length}
                             onClick={handleConfirmSelection}
                         >
-                            {i18n.t('Use selected models ({{count}})', { count: selectedModels.length })}
+                            {packages
+                                ? i18n.t('Use selected modeling packages ({{count}})', { count: selectedModels.length })
+                                : i18n.t('Use selected models ({{count}})', { count: selectedModels.length })}
                         </Button>
                     </ButtonStrip>
                 </ModalActions>

@@ -88,7 +88,7 @@ test.describe('saved dataset evaluations', () => {
         const alternative = await createModel('compatible');
         const incompatible = await createModel('incompatible', ['unavailable_e2e_covariate']);
 
-        await page.goto(`/#/evaluate/from-dataset?datasetId=${evaluation.datasetId}&origin=all`);
+        await page.goto(`/#/evaluate/from-dataset?datasetId=${evaluation.datasetId}`);
         const start = page.getByRole('button', { name: 'Start evaluation', exact: true });
         await expect(start).toBeDisabled();
         const modal = await selectModels(page, ['naive_model', alternative.name]);

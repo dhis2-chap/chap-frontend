@@ -18,6 +18,12 @@
     color: var(--colors-grey900);
 }
 
+.loading {
+    display: flex;
+    align-items: center;
+    gap: var(--spacers-dp8);
+}
+
 .stats {
     display: flex;
     flex-wrap: wrap;

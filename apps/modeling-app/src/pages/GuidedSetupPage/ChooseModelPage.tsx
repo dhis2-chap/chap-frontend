@@ -1,25 +1,25 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
-import { Button, NoticeBox, Radio, Tag } from '@dhis2/ui';
+import { Button, NoticeBox, Radio } from '@dhis2/ui';
 import { AlertPolicyRead, Card, LeaderboardBacktestRead } from '@dhis2-chap/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { getAlertLevelDisplay } from '../../components/BackendAlerts/alertLevelDisplay';
 import { AlertLevelTag } from '../../components/BackendAlerts/AlertLevelTag';
 import { CreateAlertPolicyModal } from '../../components/BackendAlerts/CreateAlertPolicyModal';
-import { referenceName } from '../../components/ModelComparisons/referenceModels';
 import { describeAlertLevel } from '../../components/BackendAlerts/describeAlertLevel';
 import { ChapErrorNotice } from '../../components/ChapErrorNotice';
 import { getDefaultMetricIds } from '../../components/PageContent/EvaluationDetails/EvaluationMetricsWidget/metricCatalog';
 import { useCreatePredictionSetup } from '../../components/PageContent/EvaluationDetails/QuickActionsWidget/hooks/useCreatePredictionSetup';
 import { ImportMappingFields, SetupNameField, SignalPolicyField, usePredictionSetupForm } from '../../components/PredictionSetup/MarkReadyForForecastingModal';
-import { SelectionBiasSummary } from '../../components/SelectionBias/SelectionBiasSummary';
 import { useAlertPolicies } from '../../hooks/useAlertPolicies';
 import { BACKTESTS_LIST_QUERY_KEY } from '../../hooks/useBacktests';
 import { useAlertPolicyDisplay } from '../../hooks/useAlertPolicyDisplay';
 import { buildQuantileTargetsFromForm } from '../../utils/predictionSetupImportMapping';
-import { getBestRunIds, getMetricIds, metricSortKey } from '../BenchmarksPage/benchmarkUtils';
-import { getBaselineComparison, ModelTrustCheck } from './ModelTrustCheck';
+import { BenchmarkRunsIndicator } from '../BenchmarksPage/BenchmarkRunsIndicator';
+import { BenchmarkTable } from '../BenchmarksPage/BenchmarkTable';
+import { getMetricIds } from '../BenchmarksPage/benchmarkUtils';
+import { ModelTrustCheck } from './ModelTrustCheck';
 import { StepNav } from './StepNav';
 import { getRunModelName, useGuided } from './useGuidedProgress';
 import styles from './GuidedSetupPage.module.css';
@@ -42,152 +42,102 @@ export const ChooseModelPage = () => {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const [searchParams, setSearchParams] = useSearchParams();
-    const { dataset, specification, runs, chosenRuns, pathTo } = useGuided();
+    const { dataset, specification, runs, runningJobs, chosenRuns, predictionSetupIds, pathTo } = useGuided();
+    // The guided setup ends with a prediction setup, and predictions are run from its own page. The newest one where the setup has several.
+    const predictionSetupPath = predictionSetupIds.length ? `/predictions/${predictionSetupIds[0]}` : undefined;
     const [isCreatingPolicy, setIsCreatingPolicy] = useState(false);
     const form = usePredictionSetupForm({ name: dataset?.name });
     const { createPredictionSetup, isCreating, error } = useCreatePredictionSetup();
     const { data: policies } = useAlertPolicies();
     const selectedPolicy = policies?.find(policy => String(policy.id) === form.watch('alert_policy_id'));
 
-    // Models are listed by the first metric of the modeling defaults, best first.
+    // The checks of the chosen model read the first metric of the modeling defaults.
     const metrics = specification?.metrics;
     const [metricId] = metrics ? getDefaultMetricIds(getMetricIds(runs, metrics), metrics) : [];
     const metric = metrics?.find(item => item.id === metricId);
-    const getScore = (run: LeaderboardBacktestRead) => {
-        const value = metric && run.aggregateMetrics[metric.id];
-        return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
-    };
-    const getRank = (run: LeaderboardBacktestRead) => {
-        const score = getScore(run);
-        return score === undefined ? Infinity : metricSortKey(score, metric);
-    };
-    const rankedRuns = [...runs].sort((a, b) => getRank(a) - getRank(b));
-    const bestRunIds = runs.length > 1 ? getBestRunIds(runs, metric) : new Set<number>();
     const selectedRun = runs.find(run => String(run.id) === searchParams.get('evaluationId') && run.predictionSetupId == null);
-    // The chosen model is the only one in view; without a choice, all of them are offered.
-    const visibleRuns = selectedRun ? [selectedRun] : rankedRuns;
-    const chooseAnother = () => setSearchParams((previous) => {
-        const next = new URLSearchParams(previous);
-        next.delete('evaluationId');
-        return next;
-    }, { replace: true });
+    const selectedRunId = selectedRun?.id;
+    // The choice is kept in the address, so it is still there after a look at an evaluation. A model in use is marked by the table and is not chosen again.
+    const chooseModel = useCallback((run: LeaderboardBacktestRead) => run.predictionSetupId == null && (
+        <Radio
+            dense
+            name="guided-choose-model"
+            value={String(run.id)}
+            label={i18n.t('Use this model')}
+            checked={selectedRunId === run.id}
+            disabled={isCreating}
+            onChange={() => setSearchParams((previous) => {
+                const next = new URLSearchParams(previous);
+                next.set('evaluationId', String(run.id));
+                return next;
+            }, { replace: true })}
+            dataTest={`guided-choose-model-${run.id}`}
+        />
+    ), [selectedRunId, isCreating, setSearchParams]);
 
     const confirm = form.handleSubmit(async (values) => {
         if (!selectedRun) return;
+        let predictionSetupId: number | undefined;
         try {
-            await createPredictionSetup({
+            ({ id: predictionSetupId } = await createPredictionSetup({
                 data: {
                     backtestId: selectedRun.id,
                     name: values.name,
                     quantileTargets: buildQuantileTargetsFromForm(values),
                     alertPolicyId: values.alert_policy_id ? Number(values.alert_policy_id) : null,
                 },
-            });
+            }));
         } catch {
             // The error is shown below the form.
             return;
         }
-        // The next step opens once the evaluation says which model is in use.
+        // The step shows the model as in use when it is opened again.
         await Promise.all([
             queryClient.invalidateQueries({ queryKey: ['backtest-specifications'] }),
             queryClient.invalidateQueries({ queryKey: [BACKTESTS_LIST_QUERY_KEY] }),
         ]);
-        navigate(pathTo('predict'));
+        navigate(`/predictions/${predictionSetupId}`);
     });
 
     return (
         <>
             {chosenRuns.length > 0 && (
-                <NoticeBox valid title={i18n.t('In use{{colon}} {{models}}', { colon: ':', models: chosenRuns.map(getRunModelName).join(', ') })}>
-                    <Link className={styles.link} to={pathTo('predict')}>{i18n.t('Go to predictions')}</Link>
+                <NoticeBox valid title={i18n.t('In use{{colon}} {{models}}', { colon: ':', models: chosenRuns.map(getRunModelName).join(', '), interpolation: { escapeValue: false } })}>
+                    {predictionSetupPath && <Link className={styles.link} to={predictionSetupPath}>{i18n.t('Open the prediction setup')}</Link>}
                 </NoticeBox>
             )}
             <form className={styles.form} onSubmit={confirm} noValidate>
-                <Card className={styles.card}>
-                    <div className={styles.sectionHeader}>
-                        <div>
-                            <h3 className={styles.title}>{selectedRun ? i18n.t('The configured model to use') : i18n.t('Choose the configured model to use')}</h3>
-                            <p className={styles.description}>
-                                {i18n.t('Each row is a configured model you evaluated. The one you choose makes your predictions. Nothing runs until you start a prediction.')}
-                            </p>
-                        </div>
-                        <div className={styles.actions}>
-                            {selectedRun && runs.length > 1 && (
-                                <Button small onClick={chooseAnother} disabled={isCreating} dataTest="guided-choose-another">
-                                    {i18n.t('Choose another model')}
+                {specification && (
+                    <Card className={styles.card}>
+                        {/* The whole table, so the choice is made with every score in view. The selection bias under it is about the best model, whichever one is chosen. */}
+                        <BenchmarkTable
+                            specification={specification}
+                            title={i18n.t('Choose the configured model to use')}
+                            // Models that are still being evaluated are not in the table yet.
+                            options={<BenchmarkRunsIndicator specification={specification} runningJobs={runningJobs} />}
+                            // The models to choose between come from the step before.
+                            actions={(
+                                <Button small onClick={() => navigate(pathTo('evaluate'))} disabled={isCreating} dataTest="guided-evaluate-more">
+                                    {i18n.t('Evaluate more modeling packages')}
                                 </Button>
                             )}
-                            {/* The models to choose between come from the step before. */}
-                            <Button small onClick={() => navigate(pathTo('evaluate'))} disabled={isCreating} dataTest="guided-evaluate-more">
-                                {i18n.t('Evaluate more modeling packages')}
-                            </Button>
-                        </div>
-                    </div>
-                    <ul className={styles.list}>
-                        {visibleRuns.map((run) => {
-                            const score = getScore(run);
-                            const isInUse = run.predictionSetupId != null;
-                            const { baseline, value: improvement } = specification ? getBaselineComparison(specification, run, metric) : { baseline: undefined, value: undefined };
-                            return (
-                                <li key={run.id} className={styles.listItem}>
-                                    <div className={styles.modelRow}>
-                                        <Radio
-                                            name="guided-choose-model"
-                                            value={String(run.id)}
-                                            checked={selectedRun?.id === run.id}
-                                            disabled={isInUse || isCreating}
-                                            onChange={() => setSearchParams((previous) => {
-                                                const next = new URLSearchParams(previous);
-                                                next.set('evaluationId', String(run.id));
-                                                return next;
-                                            }, { replace: true })}
-                                            dataTest={`guided-choose-model-${run.id}`}
-                                            label={(
-                                                <span className={styles.itemLabel}>
-                                                    <span className={styles.itemName}>{getRunModelName(run)}</span>
-                                                    {metric && score !== undefined && (
-                                                        <span className={styles.muted}>
-                                                            {`${metric.displayName} ${score.toLocaleString(undefined, { maximumSignificantDigits: 4 })}`}
-                                                        </span>
-                                                    )}
-                                                </span>
-                                            )}
-                                        />
-                                        <div className={styles.row}>
-                                            {improvement !== undefined && baseline && (
-                                                <span className={improvement > 0 ? styles.good : styles.warn}>
-                                                    {improvement > 0
-                                                        ? i18n.t('Better than {{baseline}}', { baseline: referenceName(baseline) })
-                                                        : i18n.t('Not better than {{baseline}}', { baseline: referenceName(baseline) })}
-                                                </span>
-                                            )}
-                                            {metric && bestRunIds.has(run.id) && <Tag>{i18n.t('Best {{metric}}', { metric: metric.displayName })}</Tag>}
-                                            {isInUse && <Tag positive>{i18n.t('In use')}</Tag>}
-                                            <Link className={styles.link} to={`/evaluate/${run.id}`}>{i18n.t('View evaluation')}</Link>
-                                        </div>
-                                    </div>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                    {/* About the best of the evaluated models, whichever one is chosen. */}
-                    {specification && (
-                        <SelectionBiasSummary
-                            specification={specification}
-                            metric={metric}
-                            getModelName={(backtestId) => {
-                                const run = runs.find(item => item.id === backtestId);
-                                return run && getRunModelName(run);
-                            }}
-                        />
-                    )}
-                </Card>
+                            rowAction={chooseModel}
+                            markInUse
+                            compareByDefault
+                            sortByBestByDefault
+                        >
+                            <p className={styles.muted}>
+                                {i18n.t('The configured model you choose makes the predictions of the prediction setup. Nothing runs until you start a prediction.')}
+                            </p>
+                        </BenchmarkTable>
+                    </Card>
+                )}
                 {specification && selectedRun && (
                     <Card className={styles.card}>
                         <div>
                             <h3 className={styles.title}>{i18n.t('Is it good enough?')}</h3>
                             <p className={styles.description}>
-                                {i18n.t('A few checks and a look at the forecasts of {{model}}. They describe the past; the next step keeps checking the model once it is in use.', { model: getRunModelName(selectedRun) })}
+                                {i18n.t('A few checks and a look at the forecasts of {{model}}. They describe the past; the prediction setup keeps checking the model once it is in use.', { model: getRunModelName(selectedRun), interpolation: { escapeValue: false } })}
                             </p>
                         </div>
                         <ModelTrustCheck key={selectedRun.id} specification={specification} run={selectedRun} metric={metric} />
@@ -197,7 +147,7 @@ export const ChooseModelPage = () => {
                     <div>
                         <h3 className={styles.title}>{i18n.t('Signals (optional)')}</h3>
                         <p className={styles.description}>
-                            {i18n.t('A signal policy sets the rules for when a prediction should raise a signal. Each signal is reviewed before anything is released, such as an outbreak alert.')}
+                            {i18n.t('A signal says that a prediction is high enough to act on, for example that an outbreak is likely. The signal policy sets how high that is. A person reviews every signal before it goes out.')}
                         </p>
                     </div>
                     <div className={styles.field}>
@@ -224,26 +174,31 @@ export const ChooseModelPage = () => {
                         <SetupNameField form={form} />
                     </div>
                 </Card>
-                {error && <ChapErrorNotice error={error} title={i18n.t('Could not set up predictions with the model')} />}
-                {!selectedRun && chosenRuns.length > 0 ? (
+                {error && <ChapErrorNotice error={error} title={i18n.t('Could not create the prediction setup')} />}
+                {!selectedRun && predictionSetupPath ? (
                     // A model is in use and no other one is chosen, so there is nothing to confirm.
-                    <StepNav back={pathTo('evaluate')} next={pathTo('predict')} nextLabel={i18n.t('Continue to predictions')} />
+                    <StepNav back={pathTo('evaluate')} next={predictionSetupPath} nextLabel={i18n.t('Open the prediction setup')} />
                 ) : (
                     // The button confirms everything on the step, so it sits below all of it and says so.
                     <StepNav
                         back={pathTo('evaluate')}
                         actionNote={selectedRun
-                            ? i18n.t('{{model}}, with the signals, DHIS2 output and name above', { model: getRunModelName(selectedRun) })
+                            ? i18n.t('{{model}}, with the signals, DHIS2 output and name above', { model: getRunModelName(selectedRun), interpolation: { escapeValue: false } })
                             : i18n.t('Choose a model first')}
                         action={(
                             <Button primary type="submit" loading={isCreating} disabled={!selectedRun || isCreating} dataTest="guided-choose-submit">
-                                {i18n.t('Use this model for predictions')}
+                                {i18n.t('Create prediction setup')}
                             </Button>
                         )}
                     />
                 )}
             </form>
-            {isCreatingPolicy && <CreateAlertPolicyModal onClose={() => setIsCreatingPolicy(false)} />}
+            {isCreatingPolicy && (
+                <CreateAlertPolicyModal
+                    onClose={() => setIsCreatingPolicy(false)}
+                    onCreated={policyId => form.setValue('alert_policy_id', String(policyId), { shouldDirty: true })}
+                />
+            )}
         </>
     );
 };

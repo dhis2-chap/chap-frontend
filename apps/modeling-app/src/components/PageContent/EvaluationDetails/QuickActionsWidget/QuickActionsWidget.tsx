@@ -10,6 +10,7 @@ import {
 } from '../../../PredictionSetup/MarkReadyForForecastingModal';
 import { buildQuantileTargetsFromForm } from '@/utils/predictionSetupImportMapping';
 import { Features, useIsFeatureAvailable } from '../../../../hooks/useIsFeatureAvailable';
+import { useGuidedReturnPath } from '../../../BackToGuidedSetup/BackToGuidedSetup';
 import { useCreatePredictionSetup } from './hooks/useCreatePredictionSetup';
 import styles from './QuickActionsWidget.module.css';
 
@@ -48,7 +49,9 @@ export const QuickActionsWidget = ({
         setCopyModalIsOpen(true);
     };
 
-    // The evaluation can belong to an earlier evaluation setup of its data than the one the guided setup opens on.
+    // Opened from the guided setup, the page already leads back to it at the top.
+    const isFromGuidedSetup = !!useGuidedReturnPath();
+    // The evaluation can belong to an earlier setup of its data than the one the guided setup opens on.
     const handleContinueInGuidedSetup = () => {
         navigate(`/guided/model?datasetId=${datasetId}&specificationId=${specificationId}&evaluationId=${evaluationId}`);
     };
@@ -122,7 +125,7 @@ export const QuickActionsWidget = ({
                         >
                             {i18n.t('Create new based on...')}
                         </Button>
-                        {isGuidedSetupAvailable && !predictionSetupId && (
+                        {isGuidedSetupAvailable && !predictionSetupId && !isFromGuidedSetup && (
                             <Button
                                 onClick={handleContinueInGuidedSetup}
                                 dataTest="quick-action-guided-setup"

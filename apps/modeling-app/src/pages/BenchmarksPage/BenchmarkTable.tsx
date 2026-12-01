@@ -1,13 +1,14 @@
 import { ReactNode, useMemo, useState } from 'react';
 import cx from 'classnames';
 import i18n from '@dhis2/d2-i18n';
-import { Button, Checkbox, DataTable, DataTableBody, DataTableCell, DataTableColumnHeader, DataTableHead, DataTableRow, MenuItem, NoticeBox, SingleSelect, Tooltip } from '@dhis2/ui';
+import { Button, Checkbox, DataTable, DataTableBody, DataTableCell, DataTableColumnHeader, DataTableHead, DataTableRow, MenuItem, NoticeBox, SingleSelect, Tag, Tooltip, colors } from '@dhis2/ui';
 import { LeaderboardBacktestRead, BacktestSpecificationRead, VisualizationsService } from '@dhis2-chap/ui';
-import { createColumnHelper, flexRender, getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
+import { createColumnHelper, flexRender, getCoreRowModel, getSortedRowModel, SortingState, useReactTable } from '@tanstack/react-table';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { saveAs } from 'file-saver';
 import { TableActionButton } from '../../components/TableActionButton';
+import { useGuidedReturnQuery } from '../../components/BackToGuidedSetup/BackToGuidedSetup';
 import { useModels } from '../../hooks/useModels';
 import { getConfiguredModelName, isTunedConfiguration } from '../../utils/configuredModelName';
 import { benchmarkCsv, getBestRunIds, getMetricIds, metricSortKey } from './benchmarkUtils';
@@ -33,10 +34,13 @@ type Props = {
     title?: string;
     /* Shown in each row before View evaluation. Keep it stable between renders. */
     rowAction?: (run: LeaderboardBacktestRead) => ReactNode;
+    /* Marks the runs a prediction setup uses: a tag by the model name and a coloured row. */
+    markInUse?: boolean;
     /* Starts with the scores compared with the default baseline. */
     compareByDefault?: boolean;
+    /* Starts sorted by the first score column, best first, instead of newest first. */
+    sortByBestByDefault?: boolean;
     /* Says below the table what to expect of the best model on new data. */
-    showSelectionBias?: boolean;
     children?: ReactNode;
 };
 
@@ -46,14 +50,15 @@ const finite = (value: number | null | undefined) => typeof value === 'number' &
 
 const ViewEvaluationButton = ({ evaluationId }: { evaluationId: number }) => {
     const navigate = useNavigate();
+    const returnQuery = useGuidedReturnQuery();
     return (
-        <TableActionButton dataTest={`view-evaluation-${evaluationId}`} onClick={() => navigate(`/evaluate/${evaluationId}`)}>
+        <TableActionButton dataTest={`view-evaluation-${evaluationId}`} onClick={() => navigate(`/evaluate/${evaluationId}${returnQuery}`)}>
             {i18n.t('View evaluation')}
         </TableActionButton>
     );
 };
 
-export const BenchmarkTable = ({ specification, options, actions, title, rowAction, compareByDefault = false, showSelectionBias = false, children }: Props) => {
+export const BenchmarkTable = ({ specification, options, actions, title, rowAction, markInUse = false, compareByDefault = false, sortByBestByDefault = false, children }: Props) => {
     const { backtests } = specification;
     const evaluationId = backtests[0]?.id;
     // Chap Core 2.6 lists the configured metrics with the specification; older versions need the catalog.
@@ -89,7 +94,12 @@ export const BenchmarkTable = ({ specification, options, actions, title, rowActi
         columnHelper.accessor('modelName', {
             id: 'model',
             header: i18n.t('Model'),
-            cell: info => <span className={styles.strong}>{info.getValue()}</span>,
+            cell: info => (
+                <span className={styles.modelName}>
+                    <span className={styles.strong}>{info.getValue()}</span>
+                    {markInUse && info.row.original.predictionSetupId != null && <Tag positive>{i18n.t('In use')}</Tag>}
+                </span>
+            ),
         }),
         ...metricIds.map((metricId) => {
             const metric = metrics?.find(item => item.id === metricId);
@@ -157,10 +167,18 @@ export const BenchmarkTable = ({ specification, options, actions, title, rowActi
                 </div>
             ),
         }),
-    ], [runs, metricIds, metrics, reference, rowAction]);
+    ], [runs, metricIds, metrics, reference, rowAction, markInUse]);
+    // The default sort follows the first score column until the user sorts, since the metrics can load after the first render.
+    const [userSorting, setUserSorting] = useState<SortingState>();
+    const defaultSortColumn = sortByBestByDefault && metricIds.length ? `metric:${metricIds[0]}` : undefined;
+    // The same array from one render to the next. The table takes a new array as a change of sorting, updates its own state and renders again, without end.
+    const defaultSorting = useMemo<SortingState>(() => (defaultSortColumn ? [{ id: defaultSortColumn, desc: false }] : []), [defaultSortColumn]);
+    const sorting = userSorting ?? defaultSorting;
     const table = useReactTable({
         data: runs,
         columns,
+        state: { sorting },
+        onSortingChange: updater => setUserSorting(typeof updater === 'function' ? updater(sorting) : updater),
         enableSortingRemoval: false,
         getRowId: run => String(run.id),
         getCoreRowModel: getCoreRowModel(),
@@ -208,7 +226,7 @@ export const BenchmarkTable = ({ specification, options, actions, title, rowActi
                     {actions}
                     {defaultMetricIds.length > 0 && defaultMetricIds.length < allMetricIds.length && (
                         <Button small onClick={() => setShowAllMetrics(!showAllMetrics)}>
-                            {showAllMetrics ? i18n.t('Show default metrics') : i18n.t('Show all {{count}} metrics', { count: allMetricIds.length })}
+                            {showAllMetrics ? i18n.t('Show default metrics') : i18n.t('Show all metrics')}
                         </Button>
                     )}
                     <Button
@@ -262,6 +280,8 @@ export const BenchmarkTable = ({ specification, options, actions, title, rowActi
                                         <DataTableCell
                                             key={cell.id}
                                             className={isMetricColumn(cell.column.id) ? styles.number : cell.column.id === 'model' ? styles.sticky : undefined}
+                                            // Green, as the tag by the name. Teal is for a row the user has selected.
+                                            backgroundColor={markInUse && row.original.predictionSetupId != null ? colors.green050 : undefined}
                                         >
                                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                         </DataTableCell>
@@ -272,14 +292,12 @@ export const BenchmarkTable = ({ specification, options, actions, title, rowActi
                     </DataTable>
                 </div>
             )}
-            {showSelectionBias && (
-                // By the first metric of the table, which is the one the models are ranked by elsewhere.
-                <SelectionBiasSummary
-                    specification={specification}
-                    metric={metrics?.find(item => item.id === defaultMetricIds[0])}
-                    getModelName={backtestId => runs.find(run => run.id === backtestId)?.modelName}
-                />
-            )}
+            {/* By the first metric of the table, which is the one the models are ranked by elsewhere. */}
+            <SelectionBiasSummary
+                specification={specification}
+                metric={metrics?.find(item => item.id === defaultMetricIds[0])}
+                getModelName={backtestId => runs.find(run => run.id === backtestId)?.modelName}
+            />
         </>
     );
 };

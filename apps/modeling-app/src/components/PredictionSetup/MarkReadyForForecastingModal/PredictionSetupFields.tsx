@@ -26,7 +26,7 @@ import styles from './MarkReadyForForecastingModal.module.css';
 
 const quantileFieldSchema = z.string();
 
-export const markReadyForForecastingSchema = z.object({
+const markReadyForForecastingSchema = z.object({
     name: z.string()
         .trim()
         .min(1, { message: i18n.t('Name is required') }),

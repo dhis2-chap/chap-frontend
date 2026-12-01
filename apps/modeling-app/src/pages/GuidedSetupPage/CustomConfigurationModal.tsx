@@ -15,7 +15,7 @@ type Props = {
 /** Makes a configured model of one modeling package with a configuration of the user's own, without leaving the evaluation step. */
 export const CustomConfigurationModal = ({ modelTemplates, templateId, modelingPackageName, onCreated, onClose }: Props) => (
     <Modal large onClose={onClose}>
-        <ModalTitle>{i18n.t('Set your own configuration for {{modelingPackage}}', { modelingPackage: modelingPackageName })}</ModalTitle>
+        <ModalTitle>{i18n.t('Set your own configuration for {{modelingPackage}}', { modelingPackage: modelingPackageName, interpolation: { escapeValue: false } })}</ModalTitle>
         <ModalContent>
             <NewModelFormContainer
                 modelTemplates={modelTemplates}

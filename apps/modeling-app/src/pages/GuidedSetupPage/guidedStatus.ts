@@ -1,4 +1,6 @@
+import i18n from '@dhis2/d2-i18n';
 import type { BacktestRead, BacktestSpecificationSummary, DataSetInfo } from '@dhis2-chap/ui';
+import type { BacktestParameters } from '../../components/NewEvaluationForm/hooks/backtestParameters';
 import type { GuidedStep } from './useGuidedProgress';
 
 /** How far below the expected share a model's range may catch the actual values and still pass. */
@@ -16,8 +18,27 @@ export const getCoverageStatus = (coverage: number, target: number): Status => {
 
 export type GuidedStage = 'notEvaluated' | 'evaluating' | 'readyToChoose' | 'inUse';
 
+const PARAMETER_KEYS = ['nPeriods', 'nSplits', 'stride', 'nRetrain', 'futureWeatherProvider'] as const;
+
+/** The backtest parameters of a setup, without the rest of what Chap Core keeps with them. */
+export const pickParameters = (parameters: Partial<BacktestParameters>) => (
+    Object.fromEntries(PARAMETER_KEYS.map(key => [key, parameters[key]])) as BacktestParameters
+);
+
+export const isSameParameters = (a: Partial<BacktestParameters>, b: Partial<BacktestParameters>) => (
+    PARAMETER_KEYS.every(key => a[key] === b[key])
+);
+
+/** Tells the setups of the same data apart by their main backtest parameters. */
+export const describeBacktestParameters = (parameters: Pick<Partial<BacktestSpecificationSummary>, 'nPeriods' | 'nSplits'>) => [
+    i18n.t('{{count}} forecast periods', { count: parameters.nPeriods, defaultValue: '{{count}} forecast period', defaultValue_plural: '{{count}} forecast periods' }),
+    i18n.t('{{count}} splits', { count: parameters.nSplits, defaultValue: '{{count}} split', defaultValue_plural: '{{count}} splits' }),
+].join(' · ');
+
 export type GuidedSetupSummary = {
     dataset: DataSetInfo & { id: number };
+    /** The backtest parameters of the setup. Data whose first model is still to be evaluated has none yet. */
+    specification?: BacktestSpecificationSummary;
     stage: GuidedStage;
     /** The step Continue opens. */
     step: GuidedStep;
@@ -27,22 +48,20 @@ export type GuidedSetupSummary = {
 };
 
 /**
- * Where each imported dataset is on the way to predictions. It reads the same things as the
- * steps do: the newest evaluation of the data, its models and which of them is in use.
+ * Where a setup is on the way to a prediction setup. It reads the same things as the steps do:
+ * the models evaluated with its backtest parameters and which of them is in use.
  */
 export const getGuidedSetupSummary = (
     dataset: DataSetInfo & { id: number },
-    specifications: BacktestSpecificationSummary[],
+    specification: BacktestSpecificationSummary | undefined,
     backtests: BacktestRead[],
     runningCount: number,
 ): GuidedSetupSummary => {
-    const latest = specifications.filter(item => item.dataset.id === dataset.id).sort((a, b) => b.id - a.id)[0];
-    const runs = latest ? backtests.filter(run => run.specificationId === latest.id) : [];
-    // A model chosen from an earlier evaluation keeps predicting when the data is evaluated again.
-    const chosenRuns = backtests.filter(run => run.datasetId === dataset.id && run.predictionSetupId != null);
+    const runs = specification ? backtests.filter(run => run.specificationId === specification.id) : [];
+    const chosenRuns = runs.filter(run => run.predictionSetupId != null);
     const stage: GuidedStage = chosenRuns.length
         ? 'inUse'
         : runs.length ? 'readyToChoose' : runningCount ? 'evaluating' : 'notEvaluated';
-    const step: GuidedStep = stage === 'inUse' ? 'predict' : stage === 'readyToChoose' ? 'model' : 'evaluate';
-    return { dataset, stage, step, runs, chosenRuns, runningCount };
+    const step: GuidedStep = runs.length ? 'model' : 'evaluate';
+    return { dataset, specification, stage, step, runs, chosenRuns, runningCount };
 };

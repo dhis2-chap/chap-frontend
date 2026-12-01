@@ -60,7 +60,7 @@ type Props = {
 };
 
 /** How far a model beats the specification's default baseline on a metric; positive is better, undefined when not compared. */
-export const getBaselineComparison = (specification: BacktestSpecificationRead, run: LeaderboardBacktestRead, metric?: MetricInfo) => {
+const getBaselineComparison = (specification: BacktestSpecificationRead, run: LeaderboardBacktestRead, metric?: MetricInfo) => {
     const baseline = getSelectedReference(getReferenceModels(specification), undefined, specification.defaultBaselineModel);
     return { baseline, value: metric && getComparisonValue(run, baseline, metric.id) };
 };
@@ -84,9 +84,9 @@ export const ModelTrustCheck = ({ specification, run, metric }: Props) => {
                         question={i18n.t('Does it beat a simple baseline?')}
                         status={improvement > 0 ? 'good' : 'bad'}
                         answer={improvement > 0
-                            ? i18n.t('Yes, {{amount}} better than {{baseline}}', { amount: isRatio ? percent(improvement) : improvement.toLocaleString(undefined, { maximumSignificantDigits: 3 }), baseline: referenceName(baseline) })
-                            : i18n.t('No, {{amount}} worse than {{baseline}}', { amount: isRatio ? percent(-improvement) : (-improvement).toLocaleString(undefined, { maximumSignificantDigits: 3 }), baseline: referenceName(baseline) })}
-                        explanation={i18n.t('Measured with {{metric}}. A baseline is a rule of thumb, such as repeating last year. A model that does not beat it adds little.', { metric: metric?.displayName })}
+                            ? i18n.t('Yes, {{amount}} better than {{baseline}}', { amount: isRatio ? percent(improvement) : improvement.toLocaleString(undefined, { maximumSignificantDigits: 3 }), baseline: referenceName(baseline), interpolation: { escapeValue: false } })
+                            : i18n.t('No, {{amount}} worse than {{baseline}}', { amount: isRatio ? percent(-improvement) : (-improvement).toLocaleString(undefined, { maximumSignificantDigits: 3 }), baseline: referenceName(baseline), interpolation: { escapeValue: false } })}
+                        explanation={i18n.t('Measured with {{metric}}. A baseline is a rule of thumb, such as repeating last year. A model that does not beat it adds little.', { metric: metric?.displayName, interpolation: { escapeValue: false } })}
                     >
                         {isRatio && (
                             <div className={styles.bar} aria-hidden>
@@ -116,8 +116,8 @@ export const ModelTrustCheck = ({ specification, run, metric }: Props) => {
                             </div>
                         )}
                     </Check>
-                ) : baseline && (
-                    // Chap Core evaluates the baselines in the background; older versions have none to compare with.
+                ) : baseline?.status === 'pending' && (
+                    // Chap Core evaluates the baselines in the background. One that failed, or a metric without a comparison, has nothing to wait for.
                     <Check
                         question={i18n.t('Does it beat a simple baseline?')}
                         answer={i18n.t('Not compared yet')}
@@ -133,7 +133,7 @@ export const ModelTrustCheck = ({ specification, run, metric }: Props) => {
                             caution: i18n.t('Partly, {{share}} of the actual values were inside its range', { share: percent(coverage) }),
                             bad: i18n.t('No, only {{share}} of the actual values were inside its range', { share: percent(coverage) }),
                         }[coverageStatus]}
-                        explanation={i18n.t('A model gives a range it expects {{target}} of the values to fall in. Fewer means it is too sure of itself, so its alerts can mislead.', { target: percent(coverageTarget) })}
+                        explanation={i18n.t('A model gives a range it expects {{target}} of the values to fall in. Fewer means it is too sure of itself, so its signals can mislead.', { target: percent(coverageTarget) })}
                     >
                         <div className={styles.bar} aria-hidden>
                             <div className={styles.barLabels}>

@@ -4,24 +4,24 @@ import { Card } from '@dhis2-chap/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { NewDatasetForm } from '../../components/NewDatasetForm';
-import { formatPeriodRange } from '../BenchmarksPage/SpecificationParameters';
 import { StepNav } from './StepNav';
-import { useGuided } from './useGuidedProgress';
+import { describeDataset, useGuided } from './useGuidedProgress';
 import styles from './GuidedSetupPage.module.css';
 
-/** A setup keeps the data it started with, so other data is reached through another setup. */
+/** A setup keeps the decision and the data it started with, so another decision or other data is another setup. */
 const OtherSetups = () => {
     const navigate = useNavigate();
     return (
         <div className={styles.actions}>
             <Button small onClick={() => navigate('/guided')} dataTest="guided-other-setups">{i18n.t('Open another setup')}</Button>
             <Button small onClick={() => navigate('/guided/data?import=true')} dataTest="guided-new-setup">
-                {i18n.t('Start a new setup with new data')}
+                {i18n.t('Start a new setup')}
             </Button>
         </div>
     );
 };
 
+/** The first step starts a setup with the decision it supports and the data for it. */
 export const DataPage = () => {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
@@ -29,38 +29,45 @@ export const DataPage = () => {
     const openEvaluation = async (datasetId: number) => {
         // The next step only opens for data the setup knows about.
         await queryClient.invalidateQueries({ queryKey: ['datasets'] });
-        navigate(pathTo('evaluate', datasetId));
+        // In place of the import form, so going back does not open an empty one.
+        navigate(pathTo('evaluate', datasetId), { replace: true });
     };
 
     if (isDatasetMissing) {
         return (
             <Card className={styles.card}>
                 <NoticeBox warning title={i18n.t('This data no longer exists')}>
-                    {i18n.t('Open another setup, or start a new one with new data.')}
+                    {i18n.t('Open another setup, or start a new one.')}
                 </NoticeBox>
                 <OtherSetups />
             </Card>
         );
     }
 
-    // A setup starts with importing its data.
+    // A setup starts with the decision it supports and the data for it.
     if (!dataset) {
         return (
             <>
                 <div className={styles.sectionHeader}>
                     <div>
-                        <h3 className={styles.title}>{i18n.t('Import data from DHIS2')}</h3>
+                        <h3 className={styles.title}>{i18n.t('What should the predictions help decide?')}</h3>
                         <p className={styles.description}>
-                            {i18n.t('Choose the disease cases you want to predict, and the climate and population data the models use.')}
+                            {i18n.t('Start with the decision, such as when to send alert signals for suspected malaria. Then import the disease cases to predict from DHIS2, with the climate and population data the models use.')}
                         </p>
                     </div>
                     {importedDatasets.length > 0 && (
                         <span className={styles.nowrap}>
-                            <Button small onClick={() => navigate('/guided')}>{i18n.t('Use data you have imported')}</Button>
+                            <Button small onClick={() => navigate('/guided')}>{i18n.t('Open another setup')}</Button>
                         </span>
                     )}
                 </div>
-                <NewDatasetForm onCreated={openEvaluation} prefillColumns />
+                <NewDatasetForm
+                    onCreated={openEvaluation}
+                    prefillColumns
+                    nameLabel={i18n.t('Decision to support')}
+                    namePlaceholder={i18n.t('Alert signals for suspected malaria')}
+                    submitLabel={i18n.t('Import data')}
+                />
             </>
         );
     }
@@ -71,9 +78,9 @@ export const DataPage = () => {
             <Card className={styles.card}>
                 <div className={styles.sectionHeader}>
                     <div>
-                        <h3 className={styles.title}>{i18n.t('Data of this setup')}</h3>
+                        <h3 className={styles.title}>{i18n.t('Decision and data of this setup')}</h3>
                         <p className={styles.description}>
-                            {i18n.t('A setup follows one set of data from evaluation to predictions. Other data has a setup of its own.')}
+                            {i18n.t('Another decision or other data has a setup of its own.')}
                         </p>
                     </div>
                     <OtherSetups />
@@ -82,15 +89,10 @@ export const DataPage = () => {
                     <div className={styles.listItem}>
                         <span className={styles.itemLabel}>
                             <span className={styles.itemName}>{dataset.name}</span>
-                            <span className={styles.muted}>
-                                {[
-                                    formatPeriodRange(dataset),
-                                    i18n.t('{{count}} locations', { count: dataset.orgUnits?.length ?? 0, defaultValue: '{{count}} location', defaultValue_plural: '{{count}} locations' }),
-                                ].join(' · ')}
-                            </span>
+                            <span className={styles.muted}>{describeDataset(dataset)}</span>
                             {columns.length > 0 && (
                                 <span className={styles.muted}>
-                                    {i18n.t('Columns{{colon}} {{columns}}', { colon: ':', columns: columns.join(', ') })}
+                                    {i18n.t('Columns{{colon}} {{columns}}', { colon: ':', columns: columns.join(', '), interpolation: { escapeValue: false } })}
                                 </span>
                             )}
                         </span>

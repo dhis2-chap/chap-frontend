@@ -28,7 +28,6 @@ import { GuidedSetupLayout } from './pages/GuidedSetupPage/GuidedSetupLayout';
 import { DataPage } from './pages/GuidedSetupPage/DataPage';
 import { EvaluatePage } from './pages/GuidedSetupPage/EvaluatePage';
 import { ChooseModelPage } from './pages/GuidedSetupPage/ChooseModelPage';
-import { PredictPage } from './pages/GuidedSetupPage/PredictPage';
 import { BenchmarksPage } from './pages/BenchmarksPage/BenchmarksPage';
 import { NewBenchmarkPage } from './pages/BenchmarksPage/NewBenchmarkPage';
 import { BenchmarkDetailsPage } from './pages/BenchmarksPage/BenchmarkDetailsPage';
@@ -112,11 +111,12 @@ const router = createHashRouter([
                         element: <GuidedSetupLayout />,
                         children: [
                             // The layout opens the step that is waiting.
-                            { index: true },
+                            { index: true, element: null },
                             { path: 'data', element: <DataPage /> },
                             { path: 'evaluate', element: <EvaluatePage /> },
                             { path: 'model', element: <ChooseModelPage /> },
-                            { path: 'predict', element: <PredictPage /> },
+                            // Any other address opens the step that is waiting too.
+                            { path: '*', element: null },
                         ],
                     },
                     {

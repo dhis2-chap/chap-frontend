@@ -51,7 +51,8 @@ const SidebarParent = ({
     const { pathname } = useLocation();
     const [toggled, setToggled] = useState<boolean>();
     // Closed until the user is on one of its pages, so the guided path stays in focus.
-    const isOpen = toggled ?? links.some(({ to }) => pathname.startsWith(to));
+    // Benchmarks has an entry of its own above the group, although its address is under Evaluations.
+    const isOpen = toggled ?? (!pathname.startsWith('/evaluate/benchmarks') && links.some(({ to }) => pathname.startsWith(to)));
 
     const handleOpen = () => {
         setToggled(!isOpen);

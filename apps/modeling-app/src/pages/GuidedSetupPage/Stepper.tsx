@@ -13,7 +13,7 @@ type Props = {
 export const Stepper = ({ progress, active }: Props) => {
     const { dataset, runs, runningJobs, chosenRuns, current, pathTo } = progress;
     const steps: { id: GuidedStep; title: string; summary?: string; isDone: boolean }[] = [
-        { id: 'data', title: i18n.t('Data'), summary: dataset?.name, isDone: !!dataset },
+        { id: 'data', title: i18n.t('Decision and data'), summary: dataset?.name, isDone: !!dataset },
         {
             id: 'evaluate',
             title: i18n.t('Evaluate'),
@@ -25,11 +25,10 @@ export const Stepper = ({ progress, active }: Props) => {
         },
         {
             id: 'model',
-            title: i18n.t('Choose model'),
+            title: i18n.t('Create prediction setup'),
             summary: chosenRuns.map(getRunModelName).join(', '),
             isDone: chosenRuns.length > 0,
         },
-        { id: 'predict', title: i18n.t('Predict'), isDone: false },
     ];
 
     return (

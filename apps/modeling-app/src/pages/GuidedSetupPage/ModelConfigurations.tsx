@@ -27,7 +27,7 @@ export type ModelChoice = {
     evaluatedIds: number[];
     /** For making a configuration of its own; unknown for models without a template. */
     templateId?: number;
-    /** Why the modeling package cannot be tuned; undefined when it can. */
+    /** Why the modeling package cannot be tuned, in a few words for the option; undefined when it can. */
     tuningUnavailable?: string;
     /** The hyperparameters tuning searches over. */
     tunedOptions: string[];
@@ -89,15 +89,15 @@ export const ModelConfigurations = ({ choices, disabled, onChange, onTrialsChang
                                             key={model.id}
                                             value={String(model.id)}
                                             label={choice.evaluatedIds.includes(model.id)
-                                                ? i18n.t('{{configuration}} (evaluated)', { configuration: getConfigurationName(model) })
+                                                ? i18n.t('{{configuration}} (evaluated)', { configuration: getConfigurationName(model), interpolation: { escapeValue: false } })
                                                 : getConfigurationName(model)}
                                         />
                                     ))}
                                     <SingleSelectOption
-                                        disabled={!!choice.tuningUnavailable}
                                         value={TUNE}
+                                        disabled={!!choice.tuningUnavailable}
                                         label={choice.tuningUnavailable
-                                            ? i18n.t('Tune automatically ({{reason}})', { reason: choice.tuningUnavailable })
+                                            ? i18n.t('Tune automatically ({{reason}})', { reason: choice.tuningUnavailable, interpolation: { escapeValue: false } })
                                             : i18n.t('Tune automatically (experimental)')}
                                     />
                                     {choice.templateId != null && (

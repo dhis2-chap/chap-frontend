@@ -21,12 +21,11 @@ type Props = {
     evaluatedIds?: number[];
     /** Leaves the chosen models to the page, which lists them its own way. */
     hideSelection?: boolean;
-    /** What is being chosen, where the page offers something more specific than models. */
-    label?: string;
-    selectLabel?: string;
+    /** The list offers modeling packages, with one configured model standing for each, so the picker says packages instead of models. */
+    packages?: boolean;
 };
 
-export const ModelsSelector = ({ models, selectedModels, disabled, disabledReason, openOnMount, onCancel, onChange, evaluatedIds, hideSelection, label, selectLabel }: Props) => {
+export const ModelsSelector = ({ models, selectedModels, disabled, disabledReason, openOnMount, onCancel, onChange, evaluatedIds, hideSelection, packages }: Props) => {
     const [isModalOpen, setIsModalOpen] = useState(() => !!openOnMount && models.length > 0 && !disabledReason && !disabled);
     const confirmed = useRef(false);
     const [infoModel, setInfoModel] = useState<ModelSpecRead>();
@@ -39,13 +38,13 @@ export const ModelsSelector = ({ models, selectedModels, disabled, disabledReaso
             onClick={() => setIsModalOpen(true)}
             dataTest="evaluation-model-select-button"
         >
-            {selectLabel ?? i18n.t('Select models')}
+            {packages ? i18n.t('Select modeling packages') : i18n.t('Select models')}
         </Button>
     );
 
     return (
         <div className={styles.container}>
-            <Label>{label ?? i18n.t('Models')}</Label>
+            <Label>{packages ? i18n.t('Modeling packages') : i18n.t('Models')}</Label>
             {hideSelection ? null : selectedModels.length ? (
                 <div className={styles.chips}>
                     {selectedModels.map(model => (
@@ -61,7 +60,7 @@ export const ModelsSelector = ({ models, selectedModels, disabled, disabledReaso
                     ))}
                 </div>
             ) : (
-                <p className={styles.mutedText}>{i18n.t('No models selected')}</p>
+                <p className={styles.mutedText}>{packages ? i18n.t('No modeling packages selected') : i18n.t('No models selected')}</p>
             )}
             {disabledReason ? (
                 <Tooltip content={disabledReason}>{selectButton}</Tooltip>
@@ -70,6 +69,7 @@ export const ModelsSelector = ({ models, selectedModels, disabled, disabledReaso
             {isModalOpen && (
                 <ModelSelectionModal
                     multiple
+                    packages={packages}
                     models={models}
                     evaluatedIds={evaluatedIds}
                     selectedModels={selectedModels}

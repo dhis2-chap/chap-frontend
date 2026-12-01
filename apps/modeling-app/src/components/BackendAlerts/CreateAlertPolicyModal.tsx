@@ -107,7 +107,13 @@ const toAlertLevel = (level: LevelValues): AlertLevel => ({
             },
 });
 
-export const CreateAlertPolicyModal = ({ onClose }: { onClose: () => void }) => {
+type Props = {
+    onClose: () => void;
+    /** Called with the new policy, for a page that picks it right away. */
+    onCreated?: (policyId: number) => void;
+};
+
+export const CreateAlertPolicyModal = ({ onClose, onCreated }: Props) => {
     const create = useCreateAlertPolicy();
     const saveDisplay = useSaveAlertPolicyDisplay();
     const { show: showCreated } = useAlert(i18n.t('Signal policy created'), { success: true });
@@ -146,6 +152,7 @@ export const CreateAlertPolicyModal = ({ onClose }: { onClose: () => void }) => 
                 display: Object.fromEntries(values.levels.map(level => [level.name.trim(), { color: level.color }])),
             });
             showCreated();
+            onCreated?.(policyId);
             onClose();
         } catch {
             // Mutation errors are rendered below; keep the form available for retry.

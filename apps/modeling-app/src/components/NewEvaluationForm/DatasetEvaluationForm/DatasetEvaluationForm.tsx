@@ -19,8 +19,7 @@ import { NavigationConfirmModal } from '../../NavigationConfirmModal';
 import { NameInput } from '../../ModelExecutionForm/Sections/NameInput';
 import { ChapErrorNotice } from '../../ChapErrorNotice';
 import { useDatasets } from '@/hooks/useDatasets';
-import { useModels } from '@/hooks/useModels';
-import { DatasetOriginFilter, matchesOrigin, useDatasetOriginFilter } from '../../DatasetOriginFilter';
+import { useModelsToEvaluate } from '@/hooks/useModelsToEvaluate';
 import { datasetSupportsModel, getBacktestColumns } from '../../NewDatasetForm/utils/datasetModels';
 import { BacktestParameterFields } from '../BacktestParameterFields';
 import { ForecastHorizonNotice } from '../ForecastHorizonNotice';
@@ -28,6 +27,7 @@ import { useForecastHorizonValidation } from '../hooks/useForecastHorizonValidat
 import { backtestParametersSchema } from '../hooks/backtestParameters';
 import { getLegacyBacktestParameters, getMinimumEvaluationPeriods } from '../hooks/backtestDefaults';
 import { countPeriods } from '@/utils/periods';
+import { isImportedDataset } from '@/utils/isImportedDataset';
 import { ModelsSelector } from './ModelsSelector';
 import { fetchRunnableModel } from '@/hooks/modelsQuery';
 import { hasRevisionMismatch } from '@/utils/modelHealth';
@@ -52,7 +52,7 @@ type Props = {
 
 export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, benchmarkContext = false }: Props) => {
     const datasets = useDatasets();
-    const { models, isLoading: isModelsLoading, error: modelsError } = useModels();
+    const { models, isLoading: isModelsLoading, error: modelsError } = useModelsToEvaluate();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { isAvailable: isMultiModelAvailable, isLoading: isVersionLoading } = useIsFeatureAvailable(Features.MULTI_MODEL_BACKTESTS);
@@ -66,11 +66,11 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
         control: methods.control,
         name: ['datasetId', 'targetColumn', 'modelNames', 'backtestParameters'],
     });
-    const { origin } = useDatasetOriginFilter();
 
     const dataset = datasets.data?.find(item => String(item.id) === datasetId);
     const savedDatasets = datasets.data?.filter(item => item.id != null) ?? [];
-    const datasetOptions = savedDatasets.filter(item => matchesOrigin(item, origin) || item === dataset);
+    // The datasets people imported, and the one the form was opened with.
+    const datasetOptions = savedDatasets.filter(item => isImportedDataset(item) || item === dataset);
     const periodCount = countPeriods(dataset?.firstPeriod, dataset?.lastPeriod);
     const effectiveParameters = backtestParameters ?? getLegacyBacktestParameters(dataset?.periodType);
     const requiredPeriodCount = getMinimumEvaluationPeriods(dataset?.periodType, effectiveParameters);
@@ -182,23 +182,22 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
                     >
                         {benchmarkContext && (
                             <NoticeBox title={i18n.t('How benchmarks work')}>
-                                {i18n.t('Runs with the same dataset, target column and backtest parameters appear in the same benchmark. The run name labels your model runs; it does not create a separate benchmark.')}
+                                {i18n.t('Runs with the same dataset, target column and backtest parameters appear in the same benchmark. The job name labels your model runs; it does not create a separate benchmark.')}
                             </NoticeBox>
                         )}
                         <NameInput
                             disabled={createEvaluation.isLoading}
-                            label={benchmarkContext ? i18n.t('Run name') : undefined}
+                            label={benchmarkContext ? i18n.t('Job name') : undefined}
                             placeholder={benchmarkContext ? i18n.t('Benchmark model runs') : undefined}
                         />
 
-                        <div className={styles.datasetRow}>
+                        <div>
                             <SingleSelectField
-                                className={styles.datasetField}
                                 label={i18n.t('Dataset')}
                                 selected={datasetId}
                                 disabled={createEvaluation.isLoading}
                                 dataTest="evaluation-dataset-select"
-                                helpText={datasetOptions.length ? undefined : i18n.t('No datasets match the origin filter')}
+                                helpText={datasetOptions.length ? undefined : i18n.t('No imported datasets yet')}
                                 onChange={({ selected }) => {
                                     methods.setValue('datasetId', selected, { shouldDirty: true });
                                     methods.setValue('targetColumn', '', { shouldDirty: true });
@@ -211,7 +210,6 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
                                     <SingleSelectOption key={item.id} value={String(item.id)} label={item.name} />
                                 ))}
                             </SingleSelectField>
-                            <DatasetOriginFilter datasets={savedDatasets} dense={false} />
                         </div>
 
                         {(isTargetColumnAvailable || datasetTargetColumn) && (

@@ -1,6 +1,6 @@
 import cx from 'classnames';
 import i18n from '@dhis2/d2-i18n';
-import { Tag } from '@dhis2/ui';
+import { CircularLoader, Tag } from '@dhis2/ui';
 import type { BacktestSpecificationRead, MetricInfo } from '@dhis2-chap/ui';
 import { getChapErrorMessage } from '../../utils/chapErrors';
 import { getConfiguredModelName } from '../../utils/configuredModelName';
@@ -22,7 +22,7 @@ type Props = {
  * What to expect of the best model of an evaluation on new data. The model with the best score
  * always looks a little better than it is, more so the more models were tried. The numbers are
  * about that one model, the best one; the other models of the evaluation have none.
- * Renders nothing while there is nothing to pick between or Chap Core cannot estimate it.
+ * Renders nothing where there is nothing to pick between or Chap Core is too old to estimate it.
  */
 export const SelectionBiasSummary = ({ specification, metric, getModelName }: Props) => {
     // Evaluating a model again does not add a model to pick between.
@@ -41,8 +41,20 @@ export const SelectionBiasSummary = ({ specification, metric, getModelName }: Pr
             <section className={styles.summary} data-test="selection-bias">
                 {title}
                 <p className={styles.caption}>
-                    {i18n.t('Not estimated{{colon}} {{reason}}', { colon: ':', reason: getChapErrorMessage(bias.error) })}
+                    {i18n.t('Not estimated{{colon}} {{reason}}', { colon: ':', reason: getChapErrorMessage(bias.error), interpolation: { escapeValue: false } })}
                 </p>
+            </section>
+        );
+    }
+    // Chap Core draws the splits thousands of times, which takes a moment.
+    if (bias.isInitialLoading) {
+        return (
+            <section className={styles.summary} data-test="selection-bias">
+                {title}
+                <div className={styles.loading}>
+                    <CircularLoader extrasmall />
+                    <span className={styles.caption}>{i18n.t('Estimating the selection bias…')}</span>
+                </div>
             </section>
         );
     }
@@ -84,6 +96,7 @@ export const SelectionBiasSummary = ({ specification, metric, getModelName }: Pr
                     i18n.t('{{metric}} compared with {{baseline}}, where positive is better.', {
                         metric: comparedMetric?.displayName ?? data.metricId,
                         baseline: baseline ? referenceName(baseline) : data.baselineModel,
+                        interpolation: { escapeValue: false },
                     }),
                     otherPicks > 0
                         ? i18n.t('The bias is how much of the lead of the best model is expected to be luck{{colon}} Chap drew the evaluation splits again {{draws}} times, and another model came out best in {{others}} of the draws.', {

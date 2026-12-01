@@ -85,11 +85,73 @@ a.stepperLink:hover {
     background-color: var(--colors-green600);
 }
 
-.backLink {
-    display: inline-block;
+.back {
     margin-block-end: var(--spacers-dp8);
-    font-size: 14px;
-    color: var(--colors-blue700);
+}
+
+/* The name of the setup in view, above its steps. */
+.setupHeader {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacers-dp4) var(--spacers-dp12);
+    margin-block-end: var(--spacers-dp12);
+}
+
+/* The steps of a setup as a picture: boxes in a row, each pointing at the next. */
+.flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--spacers-dp24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.flowStep {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp8);
+    padding: var(--spacers-dp12) var(--spacers-dp16);
+    border: 1px solid var(--colors-grey300);
+    border-radius: var(--spacers-dp4);
+    background-color: var(--colors-grey050);
+}
+
+/* The arrow to the next step sits in the gap between the two boxes. */
+.flowStep:not(:last-child)::after {
+    content: '\2192';
+    position: absolute;
+    inset-block-start: var(--spacers-dp12);
+    inset-inline-end: calc(-1 * var(--spacers-dp24));
+    inline-size: var(--spacers-dp24);
+    line-height: 28px;
+    text-align: center;
+    font-size: 18px;
+    color: var(--colors-grey600);
+}
+
+.flowHeading {
+    display: flex;
+    align-items: center;
+    gap: var(--spacers-dp8);
+}
+
+.flowModel {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: auto 0 0;
+    padding-block-start: var(--spacers-dp8);
+    border-block-start: 1px solid var(--colors-grey300);
+    font-size: 13px;
+    color: var(--colors-grey900);
+}
+
+.flowModelLabel {
+    font-size: 12px;
+    color: var(--colors-grey700);
 }
 
 /* A step page is a column of cards. */
@@ -161,27 +223,12 @@ a.stepperLink:hover {
     color: var(--colors-grey900);
 }
 
-/* The settings of an evaluation setup, under its name in the list. */
-.itemSettings {
-    display: block;
-    margin-block-start: var(--spacers-dp4);
-}
-
 .modelRow {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: var(--spacers-dp8) var(--spacers-dp16);
-}
-
-.settingsForm {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacers-dp12);
-    padding: var(--spacers-dp16);
-    border: 1px solid var(--colors-grey300);
-    border-radius: var(--spacers-dp4);
 }
 
 .failedRuns {

@@ -9,31 +9,18 @@ const run = (id: number, specificationId: number, predictionSetupId: number | nu
 );
 
 describe('getGuidedSetupSummary', () => {
-    it('is not evaluated without an evaluation or a running job', () => {
-        expect(getGuidedSetupSummary(dataset, [], [], 0)).toMatchObject({ stage: 'notEvaluated', step: 'evaluate' });
-    });
+    // Runs 11 and 13 belong to another setup of the same data, so they never count.
+    it.each([
+        ['not evaluated before it has backtest parameters of its own', undefined, [run(10, 5)], 0, 'notEvaluated', 'evaluate', [], []],
+        ['evaluating while its first models run', specification(5), [run(11, 3)], 2, 'evaluating', 'evaluate', [], []],
+        ['ready for a prediction setup with results but none in use', specification(5), [run(10, 5), run(13, 3, 7)], 0, 'readyToChoose', 'model', [10], []],
+        ['in use once one of its models has a prediction setup', specification(5), [run(10, 5), run(12, 5, 4)], 0, 'inUse', 'model', [10, 12], [12]],
+    ] as const)('is %s', (_, setup, backtests, runningCount, stage, step, runIds, chosenIds) => {
+        const summary = getGuidedSetupSummary(dataset, setup, [...backtests], runningCount);
 
-    it('is evaluating while the first models run', () => {
-        expect(getGuidedSetupSummary(dataset, [], [], 2)).toMatchObject({ stage: 'evaluating', step: 'evaluate' });
-    });
-
-    it('is ready for a model to be chosen when the newest evaluation has results but none is in use', () => {
-        const summary = getGuidedSetupSummary(dataset, [specification(3), specification(5)], [run(10, 5), run(11, 3), run(12, 6, 7, 2)], 0);
-        expect(summary).toMatchObject({ stage: 'readyToChoose', step: 'model' });
-        expect(summary.runs.map(item => item.id)).toEqual([10]);
-    });
-
-    it('stays in use when the data is evaluated again with other settings', () => {
-        const summary = getGuidedSetupSummary(dataset, [specification(3), specification(5)], [run(10, 5), run(11, 3, 7)], 0);
-        expect(summary).toMatchObject({ stage: 'inUse', step: 'predict' });
-        expect(summary.runs.map(item => item.id)).toEqual([10]);
-        expect(summary.chosenRuns.map(item => item.id)).toEqual([11]);
-    });
-
-    it('is in use once a model of the newest evaluation is chosen', () => {
-        const summary = getGuidedSetupSummary(dataset, [specification(5), specification(6, 2)], [run(10, 5), run(12, 5, 4)], 0);
-        expect(summary).toMatchObject({ stage: 'inUse', step: 'predict' });
-        expect(summary.chosenRuns.map(item => item.id)).toEqual([12]);
+        expect(summary).toMatchObject({ stage, step });
+        expect(summary.runs.map(item => item.id)).toEqual(runIds);
+        expect(summary.chosenRuns.map(item => item.id)).toEqual(chosenIds);
     });
 });
 
