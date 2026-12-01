@@ -3,7 +3,7 @@ import i18n from '@dhis2/d2-i18n';
 import { Button, ButtonStrip, CircularLoader, NoticeBox } from '@dhis2/ui';
 import { ApiError, BacktestsService, BacktestSpecificationRead, MakeBacktestsResponse } from '@dhis2-chap/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useModels } from '../../hooks/useModels';
+import { useModelsToEvaluate } from '../../hooks/useModelsToEvaluate';
 import { fetchRunnableModel } from '../../hooks/modelsQuery';
 import { hasRevisionMismatch } from '../../utils/modelHealth';
 import { ModelHealthNotice } from '../../components/ModelHealth/ModelHealth';
@@ -22,7 +22,7 @@ type Props = {
 };
 
 export const AddBenchmarkModels = ({ specification, onClose, onSuccess }: Props) => {
-    const { models, isLoading, error } = useModels();
+    const { models, isLoading, error } = useModelsToEvaluate();
     const queryClient = useQueryClient();
     const [selectedIds, setSelectedIds] = useState<number[]>([]);
     const { dataset } = specification;

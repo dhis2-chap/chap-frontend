@@ -24,7 +24,7 @@ import { format } from 'date-fns';
 import { Link, useNavigate } from 'react-router-dom';
 import { DataSetInfo, getPeriodNameFromId, Tag } from '@dhis2-chap/ui';
 import { useTablePaginationParams } from '../../../../hooks/useTablePaginationParams';
-import { DatasetOriginFilter, matchesOrigin, useDatasetOriginFilter } from '../../../DatasetOriginFilter';
+import { isImportedDataset } from '../../../../utils/isImportedDataset';
 import { DatasetActionsMenu } from './DatasetActionsMenu';
 import styles from './DatasetsTable.module.css';
 
@@ -86,10 +86,10 @@ type Props = {
 export const DatasetsTable = ({ datasets }: Props) => {
     const navigate = useNavigate();
     const { pageIndex, pageSize, setPageIndex, setPageSize } = useTablePaginationParams();
-    const { origin } = useDatasetOriginFilter();
 
     const table = useReactTable({
-        data: datasets.filter(dataset => matchesOrigin(dataset, origin)),
+        // The data Chap saves for each run is not something to list here.
+        data: datasets.filter(isImportedDataset),
         columns,
         state: { pagination: { pageIndex, pageSize } },
         initialState: { sorting: [{ id: 'created', desc: true }] },
@@ -104,9 +104,6 @@ export const DatasetsTable = ({ datasets }: Props) => {
     return (
         <div>
             <div className={styles.buttonContainer}>
-                <div className={styles.leftSection}>
-                    <DatasetOriginFilter datasets={datasets} />
-                </div>
                 <Button primary small icon={<IconAdd16 />} onClick={() => navigate('/datasets/new')}>
                     {i18n.t('New dataset')}
                 </Button>

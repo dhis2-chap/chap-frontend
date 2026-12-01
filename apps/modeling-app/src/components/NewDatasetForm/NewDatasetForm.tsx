@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import { FormProvider, useFieldArray, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
@@ -6,7 +6,6 @@ import { Card } from '@dhis2-chap/ui';
 import {
     Button,
     ButtonStrip,
-    IconArrowRightMulti16,
     NoticeBox,
     SingleSelectField,
     SingleSelectOption,
@@ -19,7 +18,7 @@ import { MaskedRanges } from './Sections/MaskedRanges';
 import { ModelSupport } from './Sections/ModelSupport';
 import { type DatasetFormValues, EMPTY_COLUMN, resolveTargetColumn, useDatasetFormState } from './hooks/useDatasetFormState';
 import { useCovariateSuggestions } from './hooks/useCovariateSuggestions';
-import { getBacktestColumns, getModelSupport } from './utils/datasetModels';
+import { getBacktestColumns, getModelSupport, getPrefillColumns } from './utils/datasetModels';
 import { type DatasetImportSummary, useCreateDataset } from './hooks/useCreateDataset';
 import { useInspectDataset } from './hooks/useInspectDataset';
 import { SummaryModal } from '../ModelExecutionForm/SummaryModal';
@@ -38,7 +37,18 @@ import { Features, useIsFeatureAvailable } from '@/hooks/useIsFeatureAvailable';
 import { countPeriods } from '@/utils/periods';
 import styles from './NewDatasetForm.module.css';
 
-export const NewDatasetForm = () => {
+type Props = {
+    /** Called with the new dataset, instead of offering where to go next. */
+    onCreated?: (datasetId: number) => void;
+    /** Start with the columns that let the most models run and that several models read, leaving only the DHIS2 data items to pick. */
+    prefillColumns?: boolean;
+    /** What the name stands for, where the page asks for something more specific than a dataset name. */
+    nameLabel?: string;
+    namePlaceholder?: string;
+    submitLabel?: string;
+};
+
+export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, namePlaceholder, submitLabel }: Props) => {
     const { settings, isLoading: isSettingsLoading, error: settingsError } = useDhis2PeriodSettings();
     const methods = useDatasetFormState(settings);
     const {
@@ -95,6 +105,27 @@ export const NewDatasetForm = () => {
     const checkData = methods.handleSubmit(data => inspection.mutate(toRequestValues(data), {
         onSuccess: result => setShownSummary({ title: i18n.t('Data check'), summary: result }),
     }));
+    const reportedDatasetId = useRef<number>();
+    useEffect(() => {
+        // Once for each dataset, whatever the page passes as onCreated from one render to the next.
+        // Locations that were left out are shown first; the notice about them has the button that moves on.
+        if (!hasSucceeded || datasetId == null || leftOutCount > 0 || reportedDatasetId.current === datasetId) return;
+        reportedDatasetId.current = datasetId;
+        onCreated?.(datasetId);
+    }, [hasSucceeded, datasetId, leftOutCount, onCreated]);
+    const hasPrefilled = useRef(false);
+    useEffect(() => {
+        const prefill = getPrefillColumns(support);
+        if (!prefillColumns || hasPrefilled.current || !prefill.length || columnValues.length) return;
+        hasPrefilled.current = true;
+        // Reset instead of append, so leaving an untouched form does not ask for confirmation.
+        methods.reset({
+            ...methods.getValues(),
+            columns: prefill
+                .sort((a, b) => Number(b === 'disease_cases') - Number(a === 'disease_cases'))
+                .map(covariateName => ({ ...EMPTY_COLUMN, covariateName })),
+        });
+    }, [prefillColumns, support, columnValues.length, methods]);
     const periodCount = countPeriods(fromPeriodId, toPeriodId, settings.calendar);
     const minimumEvaluationPeriods = getMinimumEvaluationPeriods(
         periodType,
@@ -129,8 +160,8 @@ export const NewDatasetForm = () => {
                             <form onSubmit={methods.handleSubmit(data => createDataset(toRequestValues(data)))}>
                                 <fieldset className={styles.fields} disabled={isBusy}>
                                     <NameInput
-                                        label={i18n.t('Dataset name')}
-                                        placeholder={i18n.t('EWARS data 22-24')}
+                                        label={nameLabel ?? i18n.t('Dataset name')}
+                                        placeholder={namePlaceholder ?? i18n.t('EWARS data 22-24')}
                                     />
 
                                     <PeriodSelector
@@ -171,7 +202,7 @@ export const NewDatasetForm = () => {
 
                                 {isTooShortToEvaluate && (
                                     <NoticeBox warning title={i18n.t('Too short to evaluate')} className={styles.notice}>
-                                        {i18n.t('This range has {{periodCount}} periods, but an evaluation needs at least {{minimumEvaluationPeriods}}. You can still create the dataset.', {
+                                        {i18n.t('This range has {{periodCount}} periods, but an evaluation with the default backtest parameters needs at least {{minimumEvaluationPeriods}}. You can still create the dataset.', {
                                             periodCount,
                                             minimumEvaluationPeriods,
                                         })}
@@ -192,12 +223,11 @@ export const NewDatasetForm = () => {
                                         <Button
                                             primary
                                             type="submit"
-                                            icon={<IconArrowRightMulti16 />}
                                             loading={isSubmitting}
                                             disabled={isBusy || isSettingsLoading || !!settingsError || isMissingTarget}
                                             dataTest="dataset-create-button"
                                         >
-                                            {i18n.t('Create dataset')}
+                                            {submitLabel ?? i18n.t('Create dataset')}
                                         </Button>
                                     </ButtonStrip>
                                 </div>
@@ -241,6 +271,11 @@ export const NewDatasetForm = () => {
                                             })}
                                     <ButtonStrip className={styles.noticeActions}>
                                         <Button small onClick={() => setShownSummary({ title: i18n.t('Import summary'), summary })}>{i18n.t('View details')}</Button>
+                                        {onCreated && hasSucceeded && datasetId != null && (
+                                            <Button small primary onClick={() => onCreated(datasetId)} dataTest="dataset-continue-button">
+                                                {i18n.t('Continue')}
+                                            </Button>
+                                        )}
                                     </ButtonStrip>
                                 </NoticeBox>
                             )}
@@ -267,7 +302,7 @@ export const NewDatasetForm = () => {
                                 </NoticeBox>
                             )}
 
-                            {hasSucceeded && (
+                            {hasSucceeded && !onCreated && (
                                 <NoticeBox valid title={i18n.t('Dataset created')} className={styles.notice}>
                                     <ButtonStrip>
                                         {datasetId != null && (

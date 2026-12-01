@@ -15,7 +15,7 @@ You can create several configured models from the same template (for example, on
 
 ### Step 1: Navigate to the Models Page
 
-From the main navigation, click on **Models** in the sidebar to access the models page. Here you can see all existing configured models.
+Open **All tools** in the sidebar and click **Models** to access the models page. Here you can see all existing configured models.
 
 Click the **New model** button in the top right to start configuring a new model.
 
@@ -33,13 +33,13 @@ If the selected template is marked as deprecated, a warning is shown - prefer a 
 
 ---
 
-### Step 3: Enter a Variant Name
+### Step 3: Enter a Configuration Name
 
-Give this configuration a descriptive **Variant name** that distinguishes it from other configurations of the same template. For example: `default`, `long-training`, or `rainfall-only`.
+Give this configuration a descriptive **Configuration name** that distinguishes it from other configurations of the same template. For example: `default`, `long-training`, or `rainfall-only`.
 
-The final model name shown across the app will be `<Template name> [<Variant name>]`, as indicated by the help text below the field.
+The final model name shown across the app will be `<Template name> [<Configuration name>]`, as indicated by the help text below the field.
 
-![Variant name input with help text](images/configure-step-3-variant-name.png)
+![Configuration name input with help text](images/configure-step-3-variant-name.png)
 
 ---
 

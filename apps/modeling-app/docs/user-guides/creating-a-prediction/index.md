@@ -24,7 +24,7 @@ A prediction setup is created from a completed evaluation. It inherits the model
 
 ### Step 1: Open a Completed Evaluation
 
-Navigate to **Evaluate** in the sidebar and click on a completed evaluation to open its details page.
+Open **All tools** in the sidebar, click **Evaluations** and click on a completed evaluation to open its details page.
 
 In the **Quick actions** widget on the right, you will see a **Create prediction setup** button (if no setup exists yet for this evaluation).
 
@@ -54,7 +54,7 @@ After creating the setup, you are redirected to the **prediction setup dashboard
 - **Quick actions**: Buttons to run a new prediction, view the last run, or edit the setup
 - **Configuration**: Summary of the inherited settings (model, period type, training start, organisation units, data sources)
 
-You can also reach this page at any time by clicking **Predict** in the sidebar and selecting a setup from the table.
+You can also reach this page at any time by clicking **Prediction setups** in the sidebar and selecting a setup from the table.
 
 ![Prediction setup dashboard with widgets](images/pred-step-3-dashboard.png)
 
@@ -66,11 +66,11 @@ Once a prediction setup exists, running predictions is a streamlined process.
 
 ### Step 4: Navigate to the Predict Page
 
-Click **Predict** in the sidebar to see the **Ready to predict** page. This table lists all saved prediction setups with their name, creation date, and model.
+Click **Prediction setups** in the sidebar to see the **Prediction setups** page. This table lists all saved prediction setups with their name, creation date, and model.
 
 Click on a prediction setup to open its dashboard.
 
-![Ready to predict page showing prediction setups table](images/pred-step-4-navigate.png)
+![Prediction setups page showing the prediction setups table](images/pred-step-4-navigate.png)
 
 ---
 

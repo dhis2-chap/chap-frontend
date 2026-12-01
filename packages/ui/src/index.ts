@@ -1,3 +1,4 @@
+import './locales';
 export { UncertaintyAreaChart, type ThresholdChartLine } from './components/predictions/UncertaintyAreaChart/UncertaintyAreaChart';
 export * from './httpfunctions/index';
 export {
@@ -97,3 +98,4 @@ export type { FeatureCollection } from './components/maps/utils';
 export * from './components/sidenav';
 export * from './components/routeSettings';
 export * from './components/chapSettings';
+export { SignalReviewTable, type SignalReview, type SignalReviewTableProps } from './components/signals/SignalReviewTable';

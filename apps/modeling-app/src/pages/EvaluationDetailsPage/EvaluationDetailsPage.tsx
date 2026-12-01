@@ -2,10 +2,13 @@ import { useNavigate } from 'react-router-dom';
 import i18n from '@dhis2/d2-i18n';
 import { PageHeader } from '../../features/common-features/PageHeader/PageHeader';
 import { EvaluationDetails } from '../../components/PageContent/EvaluationDetails';
+import { useGuidedReturnPath } from '../../components/BackToGuidedSetup/BackToGuidedSetup';
 import { Button, IconArrowLeft16 } from '@dhis2/ui';
 
 export const EvaluationDetailsPage: React.FC = () => {
     const navigate = useNavigate();
+    // Opened from the guided setup, the evaluation leads back to the step it was opened from.
+    const guidedReturnPath = useGuidedReturnPath();
 
     return (
         <>
@@ -18,10 +21,10 @@ export const EvaluationDetailsPage: React.FC = () => {
                     small
                     icon={<IconArrowLeft16 />}
                     onClick={() => {
-                        navigate('/evaluate');
+                        navigate(guidedReturnPath ?? '/evaluate');
                     }}
                 >
-                    {i18n.t('Back to evaluations')}
+                    {guidedReturnPath ? i18n.t('Back to guided setup') : i18n.t('Back to evaluations')}
                 </Button>
             </div>
 

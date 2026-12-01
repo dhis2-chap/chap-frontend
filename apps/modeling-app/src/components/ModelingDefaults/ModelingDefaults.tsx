@@ -104,7 +104,7 @@ const DefaultsForm = ({ data }: { data: Awaited<ReturnType<typeof loadDefaults>>
                 <section className={styles.section}>
                     <h3>{i18n.t('Metrics')}</h3>
                     <p className={styles.description}>
-                        {i18n.t('Selected metrics are shown by default on benchmarks and evaluations, and rank models in the order listed.')}
+                        {i18n.t('The default metrics are shown first on benchmarks and evaluations, and rank models in the order listed.')}
                         {' '}
                         <a className={styles.link} href={CUSTOM_METRICS_GUIDE_URL} target="_blank" rel="noopener noreferrer">
                             {i18n.t('Learn how to add custom metrics')}
@@ -121,7 +121,7 @@ const DefaultsForm = ({ data }: { data: Awaited<ReturnType<typeof loadDefaults>>
                                     enableOrderChange
                                     disabled={save.isLoading}
                                     leftHeader={<span className={styles.transferHeader}>{i18n.t('Available metrics')}</span>}
-                                    rightHeader={<span className={styles.transferHeader}>{i18n.t('Selected metrics')}</span>}
+                                    rightHeader={<span className={styles.transferHeader}>{i18n.t('Default metrics')}</span>}
                                     onChange={({ selected }) => {
                                         field.onChange(selected);
                                         // Selected metrics rank first; the rest keep their relative order.

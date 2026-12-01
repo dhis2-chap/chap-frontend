@@ -17,13 +17,18 @@ export const FEATURE_MIN_VERSIONS = {
     // Chap records the alert policy each prediction ran with from 2.6.0.
     predictionAlertPolicy: '2.6.0',
     jobDiagnostics: '2.6.0',
-    completedJobDiagnostics: '2.7.0',
+    // Chap 2.7.0 still answers 409 for jobs that did not fail.
+    completedJobDiagnostics: '2.8.0',
     datasetTargetColumn: '2.6.0',
     datasetMaskedRanges: '2.6.0',
     datasetObservationColumns: '2.7.0',
     outbreakMetrics: '2.6.0',
     // Chap compares prediction setups with a baseline model from 2.6.0.
     predictionMonitoring: '2.6.0',
+    // Chap tunes the hyperparameters of a modeling package from 2.9.0.
+    hyperparameterTuning: '2.9.0',
+    // Chap estimates how much of the best model's lead is luck from 2.9.0.
+    selectionBias: '2.9.0',
 } as const;
 
 /**
@@ -45,6 +50,8 @@ export const Features = {
     DATASET_OBSERVATION_COLUMNS: 'datasetObservationColumns',
     OUTBREAK_METRICS: 'outbreakMetrics',
     PREDICTION_MONITORING: 'predictionMonitoring',
+    HYPERPARAMETER_TUNING: 'hyperparameterTuning',
+    SELECTION_BIAS: 'selectionBias',
 } as const;
 
 export type Feature = keyof typeof FEATURE_MIN_VERSIONS;

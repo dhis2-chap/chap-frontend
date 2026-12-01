@@ -7,7 +7,7 @@ import { useDataEngine } from '@dhis2/app-runtime';
 import { useQuery } from '@tanstack/react-query';
 import { useApiDataQuery } from '../../utils/useApiDataQuery';
 import { useDebounce } from '../../hooks/useDebounce';
-import { dimensionItemTypeSchema } from '../../components/ModelExecutionForm/hooks/useModelExecutionFormState';
+import { dimensionItemTypeSchema } from '../../components/ModelExecutionForm/hooks/modelExecutionFormSchema';
 
 interface Option {
     id: string;
@@ -221,7 +221,7 @@ export const SearchSelectField = ({
                                 type="button"
                                 onClick={handleClearSelection}
                                 className={styles.clearButton}
-                                aria-label="Clear selection"
+                                aria-label={i18n.t('Clear selection')}
                             >
                                 <IconCross16 />
                             </button>
