@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-01T11:26:14.491Z\n"
-"PO-Revision-Date: 2026-12-01T11:26:14.492Z\n"
+"POT-Creation-Date: 2026-12-01T12:24:11.387Z\n"
+"PO-Revision-Date: 2026-12-01T12:24:11.387Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -2795,14 +2795,14 @@ msgstr "Shift zoom right one period"
 msgid "No organisation units match the selected filters."
 msgstr "No organisation units match the selected filters."
 
+msgid "Dashboard"
+msgstr "Dashboard"
+
 msgid "Guided setup (experimental)"
 msgstr "Guided setup (experimental)"
 
 msgid "All tools"
 msgstr "All tools"
-
-msgid "Dashboard"
-msgstr "Dashboard"
 
 msgid "Report a bug"
 msgstr "Report a bug"
@@ -3361,6 +3361,9 @@ msgstr "Route and servers are configured on the settings page."
 msgid "View guides"
 msgstr "View guides"
 
+msgid "Choose"
+msgstr "Choose"
+
 msgid "In use{{colon}} {{models}}"
 msgstr "In use{{colon}} {{models}}"
 
@@ -3380,15 +3383,15 @@ msgstr ""
 "The configured model you choose makes the predictions of the prediction "
 "setup. Nothing runs until you start a prediction."
 
-msgid "Is it good enough?"
-msgstr "Is it good enough?"
+msgid "Is {{model}} good enough?"
+msgstr "Is {{model}} good enough?"
 
 msgid ""
-"A few checks and a look at the forecasts of {{model}}. They describe the "
-"past; the prediction setup keeps checking the model once it is in use."
+"A few checks and a look at its forecasts. They describe the past; the "
+"prediction setup keeps checking the model once it is in use."
 msgstr ""
-"A few checks and a look at the forecasts of {{model}}. They describe the "
-"past; the prediction setup keeps checking the model once it is in use."
+"A few checks and a look at its forecasts. They describe the past; the "
+"prediction setup keeps checking the model once it is in use."
 
 msgid "Signals (optional)"
 msgstr "Signals (optional)"
@@ -3414,6 +3417,19 @@ msgstr ""
 
 msgid "You can change the name, the signal policy and the DHIS2 output later."
 msgstr "You can change the name, the signal policy and the DHIS2 output later."
+
+msgid "This setup cannot make predictions"
+msgstr "This setup cannot make predictions"
+
+msgid ""
+"Its backtest parameters use {{provider}}, which reads observed future "
+"weather. Copy the setup with a weather provider that forecasts."
+msgstr ""
+"Its backtest parameters use {{provider}}, which reads observed future "
+"weather. Copy the setup with a weather provider that forecasts."
+
+msgid "Copy setup with other backtest parameters"
+msgstr "Copy setup with other backtest parameters"
 
 msgid "Could not create the prediction setup"
 msgstr "Could not create the prediction setup"
@@ -3502,9 +3518,6 @@ msgstr ""
 "predicts them. The parameters are saved with the first evaluation and then "
 "stay the same for every model in this setup."
 
-msgid "Copy setup with other backtest parameters"
-msgstr "Copy setup with other backtest parameters"
-
 msgid "Cancel the copy"
 msgstr "Cancel the copy"
 
@@ -3590,6 +3603,18 @@ msgstr[0] ""
 msgstr[1] ""
 "This data has no columns named {{columns}}. The configuration is kept for "
 "data that has them."
+
+msgid "This setup predicts another column than its data"
+msgstr "This setup predicts another column than its data"
+
+msgid ""
+"The setup predicts {{setupTarget}}, but new evaluations of this data "
+"predict {{datasetTarget}}. Import the data again with {{setupTarget}} as "
+"what to predict."
+msgstr ""
+"The setup predicts {{setupTarget}}, but new evaluations of this data "
+"predict {{datasetTarget}}. Import the data again with {{setupTarget}} as "
+"what to predict."
 
 msgid "Could not start tuning"
 msgstr "Could not start tuning"
@@ -3752,6 +3777,9 @@ msgstr "Does it beat a simple baseline?"
 
 msgid "Yes, {{amount}} better than {{baseline}}"
 msgstr "Yes, {{amount}} better than {{baseline}}"
+
+msgid "No, the same as {{baseline}}"
+msgstr "No, the same as {{baseline}}"
 
 msgid "No, {{amount}} worse than {{baseline}}"
 msgstr "No, {{amount}} worse than {{baseline}}"
