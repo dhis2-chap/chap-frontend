@@ -4,8 +4,9 @@ import { Card } from '@dhis2-chap/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { NewDatasetForm } from '../../components/NewDatasetForm';
+import { DatasetDetails } from '../../components/PageContent/DatasetDetails/DatasetDetails';
 import { StepNav } from './StepNav';
-import { describeDataset, useGuided } from './useGuidedProgress';
+import { useGuided } from './useGuidedProgress';
 import styles from './GuidedSetupPage.module.css';
 
 /** A setup keeps the decision and the data it started with, so another decision or other data is another setup. */
@@ -72,7 +73,6 @@ export const DataPage = () => {
         );
     }
 
-    const columns = dataset.covariates ?? [];
     return (
         <>
             <Card className={styles.card}>
@@ -85,20 +85,10 @@ export const DataPage = () => {
                     </div>
                     <OtherSetups />
                 </div>
-                <div className={styles.list} data-test="guided-dataset">
-                    <div className={styles.listItem}>
-                        <span className={styles.itemLabel}>
-                            <span className={styles.itemName}>{dataset.name}</span>
-                            <span className={styles.muted}>{describeDataset(dataset)}</span>
-                            {columns.length > 0 && (
-                                <span className={styles.muted}>
-                                    {i18n.t('Columns{{colon}} {{columns}}', { colon: ':', columns: columns.join(', '), interpolation: { escapeValue: false } })}
-                                </span>
-                            )}
-                        </span>
-                    </div>
-                </div>
             </Card>
+            <div data-test="guided-dataset">
+                <DatasetDetails datasetId={dataset.id} />
+            </div>
             <StepNav next={pathTo('evaluate')} nextLabel={i18n.t('Continue to evaluation')} />
         </>
     );

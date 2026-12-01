@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-01T12:44:34.684Z\n"
-"PO-Revision-Date: 2026-12-01T12:44:34.685Z\n"
+"POT-Creation-Date: 2026-12-01T13:09:54.268Z\n"
+"PO-Revision-Date: 2026-12-01T13:09:54.269Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -3493,9 +3493,6 @@ msgstr "Decision and data of this setup"
 
 msgid "Another decision or other data has a setup of its own."
 msgstr "Another decision or other data has a setup of its own."
-
-msgid "Columns{{colon}} {{columns}}"
-msgstr "Columns{{colon}} {{columns}}"
 
 msgid "Continue to evaluation"
 msgstr "Continue to evaluation"
