@@ -8,6 +8,8 @@ type Props = {
     selectedModel?: ModelTemplateRead;
     onModelChange: (modelId: string) => void;
     validationText?: string;
+    /** The template is given, so there is none to select; what is worth knowing about it is still shown. */
+    isFixed?: boolean;
 };
 
 export const ModelTemplateSelector = ({
@@ -16,31 +18,34 @@ export const ModelTemplateSelector = ({
     selectedModel,
     onModelChange,
     validationText,
+    isFixed,
 }: Props) => {
     const isDeprecated = selectedModel?.authorAssessedStatus === 'gray';
 
     return (
         <>
-            <SingleSelectField
-                label={i18n.t('Model template')}
-                helpText={i18n.t('Select the base model template')}
-                placeholder={i18n.t('Select a model template')}
-                selected={selectedModelId}
-                onChange={({ selected }) => {
-                    onModelChange(selected ?? '');
-                }}
-                error={Boolean(validationText)}
-                validationText={validationText}
-                required
-            >
-                {modelTemplates.map(template => (
-                    <SingleSelectOption
-                        key={template.id}
-                        value={template.id.toString()}
-                        label={template.displayName || template.name}
-                    />
-                ))}
-            </SingleSelectField>
+            {!isFixed && (
+                <SingleSelectField
+                    label={i18n.t('Model template')}
+                    helpText={i18n.t('Select the base model template')}
+                    placeholder={i18n.t('Select a model template')}
+                    selected={selectedModelId}
+                    onChange={({ selected }) => {
+                        onModelChange(selected ?? '');
+                    }}
+                    error={Boolean(validationText)}
+                    validationText={validationText}
+                    required
+                >
+                    {modelTemplates.map(template => (
+                        <SingleSelectOption
+                            key={template.id}
+                            value={template.id.toString()}
+                            label={template.displayName || template.name}
+                        />
+                    ))}
+                </SingleSelectField>
+            )}
 
             {isDeprecated && (
                 <NoticeBox warning title={i18n.t('Deprecated model')}>

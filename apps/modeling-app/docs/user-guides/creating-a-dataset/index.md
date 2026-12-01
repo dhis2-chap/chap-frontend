@@ -15,9 +15,9 @@ Models find their data by **column name**, so a dataset can only be used by mode
 
 ### Step 1: Navigate to the Datasets Page
 
-Click **Datasets** in the sidebar. The table lists your saved datasets with their period range, number of locations and data columns (covariates). Click a dataset's name to open it.
+Open **All tools** in the sidebar and click **Datasets**. The table lists your saved datasets with their period range, number of locations and data columns (covariates). Click a dataset's name to open it.
 
-By default, the filter above the table is set to **Created manually**, so only datasets created on this page are shown. Evaluations and predictions that import data from DHIS2 also save a dataset. To see those, choose **Created by evaluations or predictions**, or clear the filter to show all datasets.
+The table shows the datasets you have imported. Chap also saves the data of each prediction run as a dataset; those are not listed here.
 
 Click **New dataset** to start creating a dataset.
 

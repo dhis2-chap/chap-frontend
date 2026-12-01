@@ -5,6 +5,7 @@ import { Card, MakeBacktestsResponse } from '@dhis2-chap/ui';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../features/common-features/PageHeader/PageHeader';
 import { ChapErrorNotice } from '../../components/ChapErrorNotice';
+import { BackToGuidedSetup } from '../../components/BackToGuidedSetup/BackToGuidedSetup';
 import { AddBenchmarkModels } from './AddBenchmarkModels';
 import { BenchmarkTable } from './BenchmarkTable';
 import { BenchmarkRunsIndicator } from './BenchmarkRunsIndicator';
@@ -55,6 +56,7 @@ const BenchmarkDetails = ({ id }: { id: number }) => {
                 pageDescription={i18n.t('Benchmark {{id}}. Compare model runs that share this dataset and backtest setup.', { id: `#${id}` })}
             />
             <div className={styles.stack}>
+                <BackToGuidedSetup className={styles.backToGuided} />
                 <Card className={styles.card}>
                     <SpecificationSummary specification={specification} orgUnitCount={specification.orgUnits.length} />
                 </Card>

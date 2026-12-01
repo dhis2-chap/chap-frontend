@@ -91,3 +91,21 @@ export const getModelSupport = (
 
     return support;
 };
+
+/** How many models have to read a column before a new dataset starts with it. */
+const PREFILL_MINIMUM_MODELS = 3;
+
+/**
+ * The columns a new dataset starts with: those of the suggestion that lets the most models run,
+ * without the ones that fewer than three models read (or not every model, where there are fewer
+ * than three). A column one configuration reads on its own, such as an extra covariate someone
+ * gave it, stays a suggestion instead of becoming a column of every new dataset.
+ */
+export const getPrefillColumns = (support: ModelSupport): string[] => {
+    const [suggestion] = support.nextColumns;
+    if (!suggestion) return [];
+    const minimum = Math.min(PREFILL_MINIMUM_MODELS, support.missingColumns.length);
+    return suggestion.columns.filter(name => (
+        support.missingColumns.filter(({ missing }) => missing.includes(name)).length >= minimum
+    ));
+};

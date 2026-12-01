@@ -189,7 +189,6 @@ export const JobsTable = ({ jobs, visibleFilters }: Props) => {
                             {headerGroup.headers.map(header => (
                                 <DataTableColumnHeader
                                     key={header.id}
-                                    fixed
                                     {...(header.column.getCanSort() ? {
                                         sortDirection: getSortDirection(header.column),
                                         sortIconTitle: i18n.t('Sort by {{column}}', { column: header.column.id }),
