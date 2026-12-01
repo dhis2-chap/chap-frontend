@@ -47,7 +47,8 @@ export const GuidedSetupLayout = () => {
                 <CircularLoader />
             ) : isOverview ? (
                 // The overview shows how a setup goes and lists the ones that have been started; with none there is only the first step.
-                progress.importedDatasets.length ? <OverviewPage progress={progress} /> : <Navigate to={progress.pathTo('data')} replace />
+                // With no setups yet, the import is opened as a new setup, so the refreshed dataset list does not replace the form while it shows the result.
+                progress.importedDatasets.length ? <OverviewPage progress={progress} /> : <Navigate to="/guided/data?import=true" replace />
             ) : progress.isSetupMissing ? (
                 <NoticeBox warning title={i18n.t('This setup no longer exists')}>
                     <Button small onClick={() => navigate('/guided')} dataTest="guided-all-setups">{i18n.t('All setups')}</Button>
