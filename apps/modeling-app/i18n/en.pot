@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-01T12:24:11.387Z\n"
-"PO-Revision-Date: 2026-12-01T12:24:11.387Z\n"
+"POT-Creation-Date: 2026-12-01T13:09:54.268Z\n"
+"PO-Revision-Date: 2026-12-01T13:09:54.269Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -927,6 +927,12 @@ msgstr ""
 msgid "Data layer not found for data item id{{escape}} {{dataItemId}}"
 msgstr "Data layer not found for data item id{{escape}} {{dataItemId}}"
 
+msgid "Fetching data for locations {{start}}–{{end}} of {{total}}"
+msgstr "Fetching data for locations {{start}}–{{end}} of {{total}}"
+
+msgid "Fetching geometry for locations {{start}}–{{end}} of {{total}}"
+msgstr "Fetching geometry for locations {{start}}–{{end}} of {{total}}"
+
 msgid "Needs update"
 msgstr "Needs update"
 
@@ -1205,6 +1211,12 @@ msgstr "Needs {{columns}}"
 
 msgid "A different period type"
 msgstr "A different period type"
+
+msgid "Preparing data"
+msgstr "Preparing data"
+
+msgid "Sending data to Chap"
+msgstr "Sending data to Chap"
 
 msgid "Dataset import was rejected"
 msgstr "Dataset import was rejected"
@@ -3481,9 +3493,6 @@ msgstr "Decision and data of this setup"
 
 msgid "Another decision or other data has a setup of its own."
 msgstr "Another decision or other data has a setup of its own."
-
-msgid "Columns{{colon}} {{columns}}"
-msgstr "Columns{{colon}} {{columns}}"
 
 msgid "Continue to evaluation"
 msgstr "Continue to evaluation"

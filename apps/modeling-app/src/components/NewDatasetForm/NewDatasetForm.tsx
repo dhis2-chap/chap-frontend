@@ -6,6 +6,7 @@ import { Card } from '@dhis2-chap/ui';
 import {
     Button,
     ButtonStrip,
+    Help,
     NoticeBox,
     SingleSelectField,
     SingleSelectOption,
@@ -50,6 +51,7 @@ type Props = {
 export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, namePlaceholder, submitLabel }: Props) => {
     const { settings, isLoading: isSettingsLoading, error: settingsError } = useDhis2PeriodSettings();
     const methods = useDatasetFormState(settings);
+    const [progress, setProgress] = useState('');
     const {
         createDataset,
         isSubmitting,
@@ -62,8 +64,8 @@ export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, n
         jobId,
         jobStatus,
         datasetId,
-    } = useCreateDataset(settings);
-    const inspection = useInspectDataset(settings);
+    } = useCreateDataset(settings, setProgress);
+    const inspection = useInspectDataset(settings, setProgress);
     const navigate = useNavigate();
     const [shownSummary, setShownSummary] = useState<{ title: string; summary: DatasetImportSummary }>();
     const [shownLogsJobId, setShownLogsJobId] = useState<string>();
@@ -221,6 +223,10 @@ export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, n
                                     </ButtonStrip>
                                 </div>
                             </form>
+
+                            <div role="status">
+                                {(isSubmitting || inspection.isLoading) && <Help>{progress}</Help>}
+                            </div>
 
                             {!!inspection.error && (
                                 <ChapErrorNotice

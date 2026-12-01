@@ -53,6 +53,7 @@ export const usePredictionFormController = ({
     const {
         createPrediction,
         isSubmitting,
+        progress,
         error,
         importSummary,
     } = useCreatePrediction({
@@ -92,6 +93,7 @@ export const usePredictionFormController = ({
         methods,
         handleStartPrediction,
         isSubmitting,
+        progress,
         error,
         importSummary,
         periodType,
