@@ -36,6 +36,8 @@ type Props = {
     rowAction?: (run: LeaderboardBacktestRead) => ReactNode;
     /* Marks the runs a prediction setup uses: a tag by the model name and a coloured row. */
     markInUse?: boolean;
+    /* Highlights the row of this run, the one the user has chosen. */
+    selectedRunId?: number;
     /* Starts with the scores compared with the default baseline. */
     compareByDefault?: boolean;
     /* Starts sorted by the first score column, best first, instead of newest first. */
@@ -58,7 +60,7 @@ const ViewEvaluationButton = ({ evaluationId }: { evaluationId: number }) => {
     );
 };
 
-export const BenchmarkTable = ({ specification, options, actions, title, rowAction, markInUse = false, compareByDefault = false, sortByBestByDefault = false, children }: Props) => {
+export const BenchmarkTable = ({ specification, options, actions, title, rowAction, markInUse = false, selectedRunId, compareByDefault = false, sortByBestByDefault = false, children }: Props) => {
     const { backtests } = specification;
     const evaluationId = backtests[0]?.id;
     // Chap Core 2.6 lists the configured metrics with the specification; older versions need the catalog.
@@ -280,8 +282,10 @@ export const BenchmarkTable = ({ specification, options, actions, title, rowActi
                                         <DataTableCell
                                             key={cell.id}
                                             className={isMetricColumn(cell.column.id) ? styles.number : cell.column.id === 'model' ? styles.sticky : undefined}
-                                            // Green, as the tag by the name. Teal is for a row the user has selected.
-                                            backgroundColor={markInUse && row.original.predictionSetupId != null ? colors.green050 : undefined}
+                                            // Green, as the tag by the name. The chosen row is a light teal, so it is seen but does not stand out more than the scores.
+                                            backgroundColor={markInUse && row.original.predictionSetupId != null
+                                                ? colors.green050
+                                                : row.original.id === selectedRunId ? colors.teal050 : undefined}
                                         >
                                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                         </DataTableCell>

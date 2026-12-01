@@ -63,7 +63,7 @@ export const ChooseModelPage = () => {
             dense
             name="guided-choose-model"
             value={String(run.id)}
-            label={i18n.t('Use this model')}
+            label={i18n.t('Choose')}
             checked={selectedRunId === run.id}
             disabled={isCreating}
             onChange={() => setSearchParams((previous) => {
@@ -123,6 +123,7 @@ export const ChooseModelPage = () => {
                             )}
                             rowAction={chooseModel}
                             markInUse
+                            selectedRunId={selectedRunId}
                             compareByDefault
                             sortByBestByDefault
                         >
@@ -135,9 +136,9 @@ export const ChooseModelPage = () => {
                 {specification && selectedRun && (
                     <Card className={styles.card}>
                         <div>
-                            <h3 className={styles.title}>{i18n.t('Is it good enough?')}</h3>
+                            <h3 className={styles.title}>{i18n.t('Is {{model}} good enough?', { model: getRunModelName(selectedRun), interpolation: { escapeValue: false } })}</h3>
                             <p className={styles.description}>
-                                {i18n.t('A few checks and a look at the forecasts of {{model}}. They describe the past; the prediction setup keeps checking the model once it is in use.', { model: getRunModelName(selectedRun), interpolation: { escapeValue: false } })}
+                                {i18n.t('A few checks and a look at its forecasts. They describe the past; the prediction setup keeps checking the model once it is in use.')}
                             </p>
                         </div>
                         <ModelTrustCheck key={selectedRun.id} specification={specification} run={selectedRun} metric={metric} />
