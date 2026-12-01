@@ -82,10 +82,12 @@ export const ModelTrustCheck = ({ specification, run, metric }: Props) => {
                 {baseline && improvement !== undefined ? (
                     <Check
                         question={i18n.t('Does it beat a simple baseline?')}
-                        status={improvement > 0 ? 'good' : 'bad'}
+                        status={improvement > 0 ? 'good' : improvement === 0 ? 'caution' : 'bad'}
                         answer={improvement > 0
                             ? i18n.t('Yes, {{amount}} better than {{baseline}}', { amount: isRatio ? percent(improvement) : improvement.toLocaleString(undefined, { maximumSignificantDigits: 3 }), baseline: referenceName(baseline), interpolation: { escapeValue: false } })
-                            : i18n.t('No, {{amount}} worse than {{baseline}}', { amount: isRatio ? percent(-improvement) : (-improvement).toLocaleString(undefined, { maximumSignificantDigits: 3 }), baseline: referenceName(baseline), interpolation: { escapeValue: false } })}
+                            : improvement === 0
+                                ? i18n.t('No, the same as {{baseline}}', { baseline: referenceName(baseline), interpolation: { escapeValue: false } })
+                                : i18n.t('No, {{amount}} worse than {{baseline}}', { amount: isRatio ? percent(-improvement) : (-improvement).toLocaleString(undefined, { maximumSignificantDigits: 3 }), baseline: referenceName(baseline), interpolation: { escapeValue: false } })}
                         explanation={i18n.t('Measured with {{metric}}. A baseline is a rule of thumb, such as repeating last year. A model that does not beat it adds little.', { metric: metric?.displayName, interpolation: { escapeValue: false } })}
                     >
                         {isRatio && (
