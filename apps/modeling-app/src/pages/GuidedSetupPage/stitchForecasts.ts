@@ -22,15 +22,25 @@ export const stitchForecasts = (windows: HighChartsData[]): ForecastOverview => 
     const firstForecast = first?.ranges.findIndex(range => range != null) ?? -1;
     if (!first || firstForecast === -1) return { data, scored: 0, inside: 0 };
 
-    for (let index = Math.max(0, firstForecast - HISTORY_PERIODS); index < firstForecast; index++) {
-        data.periods.push(first.periods[index]);
+    /** A period without a forecast: history before the first one, or a period between windows. */
+    const pushActual = (window: HighChartsData, index: number) => {
+        data.periods.push(window.periods[index]);
         data.ranges.push(null);
         data.averages.push(null);
         data.midranges.push(null);
-        data.realValues.push(first.realValues?.[index] ?? null);
+        data.realValues.push(window.realValues?.[index] ?? null);
+    };
+
+    for (let index = Math.max(0, firstForecast - HISTORY_PERIODS); index < firstForecast; index++) {
+        pushActual(first, index);
     }
     windows.forEach(window => window.periods.forEach((period, index) => {
         if (window.ranges[index] == null || data.periods.includes(period)) return;
+        // Splits further apart than they forecast leave periods no window predicted. They are kept, so the chart does not join the windows across them.
+        const previous = window.periods.indexOf(data.periods[data.periods.length - 1]);
+        if (previous !== -1) {
+            for (let gap = previous + 1; gap < index; gap++) pushActual(window, gap);
+        }
         data.periods.push(period);
         data.ranges.push(window.ranges[index]);
         data.averages.push(window.averages[index]);

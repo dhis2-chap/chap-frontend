@@ -34,6 +34,20 @@ describe('stitchForecasts', () => {
         expect(stitchForecasts([forecastWindow(2, 30), forecastWindow(3, 50)])).toMatchObject({ scored: 3, inside: 2 });
     });
 
+    it('keeps the periods between windows that are further apart than they forecast', () => {
+        const oneAhead = (start: number): HighChartsData => ({
+            periods: PERIODS,
+            realValues: ACTUAL,
+            ranges: PERIODS.map((_, index) => (index === start ? [0, 100] : null)),
+            averages: PERIODS.map((_, index) => (index === start ? [50] : null)),
+        });
+        const { data, scored } = stitchForecasts([oneAhead(1), oneAhead(4)]);
+
+        expect(data.periods).toEqual(PERIODS);
+        expect(data.ranges).toEqual([null, [0, 100], null, null, [0, 100]]);
+        expect(scored).toBe(2);
+    });
+
     it('is empty without forecasts', () => {
         expect(stitchForecasts([])).toMatchObject({ scored: 0, inside: 0 });
         expect(stitchForecasts([{ periods: PERIODS, realValues: ACTUAL, ranges: PERIODS.map(() => null), averages: PERIODS.map(() => null) }]).data.periods).toEqual([]);
