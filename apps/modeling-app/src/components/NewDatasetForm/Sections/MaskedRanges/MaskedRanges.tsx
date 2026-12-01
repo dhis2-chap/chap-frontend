@@ -23,7 +23,12 @@ export const MaskedRanges = ({ periodSettings }: Props) => {
 
     return (
         <section className={styles.section}>
-            <h3 className={styles.title}>{i18n.t('Masked ranges')}</h3>
+            <div>
+                <h3 className={styles.title}>{i18n.t('Masked ranges')}</h3>
+                <p className={styles.description}>
+                    {i18n.t('Leave out disease cases from periods that do not reflect normal transmission, such as an outbreak response or a reporting gap, so models do not learn from them.')}
+                </p>
+            </div>
             {fields.length > 0 && (
                 <NoticeBox warning>
                     {i18n.t('Disease cases in these ranges are left empty. DHIS2 data is not changed.')}
