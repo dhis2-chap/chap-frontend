@@ -85,7 +85,7 @@ const router = createHashRouter([
         children: [
             {
                 path: '/',
-                element: <Navigate to="/guided" replace />,
+                element: <Navigate to="/dashboard" replace />,
             },
             {
                 element: (

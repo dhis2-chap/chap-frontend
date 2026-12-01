@@ -24,7 +24,7 @@ export const GuidedSetupLayout = () => {
         document.getElementById(ID_MAIN_LAYOUT)?.scrollTo(0, 0);
     }, [pathname]);
 
-    // Chap Core before 2.4.0 has no evaluations to follow, so those servers keep the dashboard as their start page.
+    // Chap Core before 2.4.0 has no evaluations to follow, so those servers open the dashboard instead.
     if (!progress.isVersionLoading && !progress.isAvailable) return <Navigate to="/dashboard" replace />;
 
     return (

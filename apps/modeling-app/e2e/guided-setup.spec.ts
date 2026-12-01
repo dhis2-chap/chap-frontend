@@ -143,11 +143,10 @@ test('goes from DHIS2 data to a prediction setup through the three guided steps'
     await expect(nameInput).toBeVisible();
 });
 
-test('opens on the guided setup, or on the dashboard where Chap Core is too old for it', async ({ page }) => {
+test('opens on the dashboard and offers the guided setup in the menu where Chap Core supports it', async ({ page }) => {
     const isSupported = (await getChap(page, '/v1/crud/backtest-specifications')).ok();
 
     await page.goto('/#/');
-    // The guided setup opens on its overview, or on the first step when nothing is imported yet.
-    await expect(page).toHaveURL(isSupported ? /\/guided(\/data.*)?$/ : /\/dashboard$/);
+    await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByRole('link', { name: 'Guided setup (experimental)', exact: true })).toHaveCount(isSupported ? 1 : 0);
 });
