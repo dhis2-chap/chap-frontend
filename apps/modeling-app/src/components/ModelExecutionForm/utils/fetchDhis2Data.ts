@@ -3,7 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { generateBacktestDataHash } from './hashUtils';
 import { fetchAnalytics, fetchOrgUnits } from './queryUtils';
 
-/** Share the fetched inputs between a check and an import, rebuilding the request from the current form. */
+/** Caches the DHIS2 data and locations of a selection, so an import right after its check does not fetch them again. */
 export const fetchDhis2Data = async (
     dataItems: string[],
     periods: string[],
