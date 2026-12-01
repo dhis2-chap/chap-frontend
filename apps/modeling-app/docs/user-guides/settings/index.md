@@ -79,7 +79,7 @@ Click **Modeling defaults** in the settings sidebar to choose the metrics, basel
 
 #### Metrics
 
-Move metrics between **Available metrics** and **Selected metrics**, and use the arrows to change their order. At least one metric must be selected.
+Move metrics between **Available metrics** and **Default metrics**, and use the arrows to change their order. At least one metric must be selected.
 
 - Evaluation results and benchmark tables show the selected metrics by default, in the order listed.
 - The order also sets which metrics Chap treats as most important when comparing models, starting with the first one.
