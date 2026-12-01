@@ -1,8 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useDataEngine } from '@dhis2/app-runtime';
 import { Query, useQuery, useQueryClient } from '@tanstack/react-query';
-
-const ORG_UNIT_BATCH_SIZE = 200;
+import { ORG_UNIT_BATCH_SIZE } from '@/components/ModelExecutionForm/utils/queryUtils';
 
 type OrganisationUnit = {
     id: string;

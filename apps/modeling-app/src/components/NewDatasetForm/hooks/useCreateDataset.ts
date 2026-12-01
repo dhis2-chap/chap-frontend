@@ -3,7 +3,7 @@ import i18n from '@dhis2/d2-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDataEngine } from '@dhis2/app-runtime';
 import { ApiError, DatasetsService, JobsService } from '@dhis2-chap/ui';
-import { prepareDataset } from '../utils/prepareDataset';
+import { DATASET_DATA_KEY, prepareDataset } from '../utils/prepareDataset';
 import { getImportSummaryFromApiError } from '../../ModelExecutionForm/utils/importSummaryUtils';
 import type { ImportSummaryCorrected } from '../../ModelExecutionForm/types';
 import { type DatasetFormValues } from './useDatasetFormState';
@@ -18,7 +18,7 @@ export type DatasetImportSummary = ImportSummaryCorrected & { orgUnitNames: Map<
  * Builds the dataset from DHIS2 analytics, hands it to Chap and follows the resulting import job.
  * Chap's summary of the locations it left out is kept, including when it rejects all of them.
  */
-export const useCreateDataset = (periodSettings: Dhis2PeriodSettings) => {
+export const useCreateDataset = (periodSettings: Dhis2PeriodSettings, onProgress?: (message: string) => void) => {
     const dataEngine = useDataEngine();
     const { isAvailable: supportsColumnar } = useIsFeatureAvailable(Features.DATASET_OBSERVATION_COLUMNS);
     const queryClient = useQueryClient();
@@ -26,9 +26,13 @@ export const useCreateDataset = (periodSettings: Dhis2PeriodSettings) => {
     const [summary, setSummary] = useState<DatasetImportSummary>();
 
     const createDataset = useMutation<string, Error | ApiError, DatasetFormValues>({
-        onMutate: () => setSummary(undefined),
+        onMutate: () => {
+            setSummary(undefined);
+            onProgress?.(i18n.t('Preparing data'));
+        },
         mutationFn: async (formData) => {
-            const { request, orgUnitNames } = await prepareDataset(formData, dataEngine, periodSettings, supportsColumnar);
+            const { request, orgUnitNames } = await prepareDataset(formData, dataEngine, periodSettings, supportsColumnar, queryClient, onProgress);
+            onProgress?.(i18n.t('Sending data to Chap'));
             try {
                 const response = await DatasetsService.makeDatasetV1AnalyticsMakeDatasetPost(request);
                 setSummary({ ...(response as unknown as ImportSummaryCorrected), orgUnitNames });
@@ -48,6 +52,8 @@ export const useCreateDataset = (periodSettings: Dhis2PeriodSettings) => {
             setJobId(id);
             queryClient.invalidateQueries({ queryKey: ['jobs'] });
         },
+        // Also after a failure, so a retry fetches what has been corrected in DHIS2 since.
+        onSettled: () => queryClient.removeQueries({ queryKey: [DATASET_DATA_KEY] }),
     });
 
     const job = useQuery({

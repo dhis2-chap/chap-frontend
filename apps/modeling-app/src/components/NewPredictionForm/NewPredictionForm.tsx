@@ -5,6 +5,7 @@ import { Card } from '@dhis2-chap/ui';
 import {
     Button,
     ButtonStrip,
+    Help,
     InputField,
     NoticeBox,
 } from '@dhis2/ui';
@@ -56,6 +57,7 @@ const NewPredictionFormFields = ({
         methods,
         handleStartPrediction,
         isSubmitting,
+        progress,
         error,
         importSummary,
         periodType,
@@ -133,6 +135,10 @@ const NewPredictionFormFields = ({
                                         {i18n.t('Run prediction')}
                                     </Button>
                                 </ButtonStrip>
+                            </div>
+
+                            <div role="status">
+                                {isSubmitting && <Help>{progress}</Help>}
                             </div>
 
                             {!!error && (
