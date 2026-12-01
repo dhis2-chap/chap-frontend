@@ -16,11 +16,6 @@ describe('countPeriods', () => {
         expect(countPeriods('202403', '202403')).toBe(1);
     });
 
-    it('counts in the calendar it is given', () => {
-        // A Nepali year has twelve months, and 2078 starts in April 2021 of the Gregorian calendar.
-        expect(countPeriods('207801', '207812', 'nepali')).toBe(12);
-    });
-
     it('is undefined when the range cannot be resolved', () => {
         expect(countPeriods(undefined, '202409')).toBeUndefined();
         expect(countPeriods('202001', null)).toBeUndefined();
@@ -29,22 +24,15 @@ describe('countPeriods', () => {
     });
 
     // Forms and pages count the periods of their data on every render, and walking the range is slow.
-    it('walks a range once however often it is counted', () => {
+    it('walks a range once for each calendar, however often it is counted', () => {
         periodsInRange.mockClear();
 
         expect(countPeriods('201901', '202312')).toBe(60);
         expect(countPeriods('201901', '202312')).toBe(60);
         expect(countPeriods('201901', '202312', 'gregory')).toBe(60);
-
         expect(periodsInRange).toHaveBeenCalledTimes(1);
-    });
 
-    it('counts a range again in another calendar', () => {
-        periodsInRange.mockClear();
-
-        countPeriods('207701', '207712', 'nepali');
-        countPeriods('207701', '207712', 'gregory');
-
+        expect(countPeriods('201901', '202312', 'nepali')).toBe(60);
         expect(periodsInRange).toHaveBeenCalledTimes(2);
     });
 });

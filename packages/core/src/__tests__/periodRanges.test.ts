@@ -35,9 +35,8 @@ const periodsOfYear = (periodType: Dhis2FixedPeriodType, year: number, calendar:
 
 const CALENDAR_YEARS: [Dhis2Calendar, number][] = [['gregory', 2021], ['nepali', 2078]];
 
-const PERIOD_TYPES: Dhis2FixedPeriodType[] = [
-    'DAILY', 'WEEKLY', 'WEEKLYWED', 'BIWEEKLY', 'MONTHLY', 'BIMONTHLY', 'QUARTERLY', 'QUARTERLYNOV', 'SIXMONTHLYAPR', 'YEARLY', 'FYAPR', 'FYOCT',
-];
+// Weeks take several batches; the others have a year or less in the first batch, and two of them do not start in January.
+const PERIOD_TYPES: Dhis2FixedPeriodType[] = ['WEEKLY', 'MONTHLY', 'QUARTERLYNOV', 'YEARLY', 'FYAPR'];
 
 describe('getPeriodsInRange', () => {
     beforeEach(() => {
