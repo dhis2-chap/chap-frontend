@@ -4,6 +4,7 @@ import { Card } from '@dhis2-chap/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { NewDatasetForm } from '../../components/NewDatasetForm';
+import { DatasetMaskedRanges } from '../../components/DatasetMaskedRanges';
 import { StepNav } from './StepNav';
 import { describeDataset, useGuided } from './useGuidedProgress';
 import styles from './GuidedSetupPage.module.css';
@@ -98,6 +99,7 @@ export const DataPage = () => {
                         </span>
                     </div>
                 </div>
+                <DatasetMaskedRanges maskedRanges={dataset.maskedRanges} />
             </Card>
             <StepNav next={pathTo('evaluate')} nextLabel={i18n.t('Continue to evaluation')} />
         </>
