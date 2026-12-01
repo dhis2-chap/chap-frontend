@@ -15,6 +15,7 @@ import { ImportMappingFields, SetupNameField, SignalPolicyField, usePredictionSe
 import { useAlertPolicies } from '../../hooks/useAlertPolicies';
 import { BACKTESTS_LIST_QUERY_KEY } from '../../hooks/useBacktests';
 import { useAlertPolicyDisplay } from '../../hooks/useAlertPolicyDisplay';
+import { useWeatherProviders } from '../../hooks/useWeatherProviders';
 import { buildQuantileTargetsFromForm } from '../../utils/predictionSetupImportMapping';
 import { BenchmarkRunsIndicator } from '../BenchmarksPage/BenchmarkRunsIndicator';
 import { BenchmarkTable } from '../BenchmarksPage/BenchmarkTable';
@@ -50,6 +51,9 @@ export const ChooseModelPage = () => {
     const { createPredictionSetup, isCreating, error } = useCreatePredictionSetup();
     const { data: policies } = useAlertPolicies();
     const selectedPolicy = policies?.find(policy => String(policy.id) === form.watch('alert_policy_id'));
+    // A weather provider that reads observed future weather is fine for a backtest, but Chap Core refuses to run predictions with it.
+    const { data: providers } = useWeatherProviders();
+    const leakingProvider = providers?.find(provider => provider.leaksFutureData && provider.id === specification?.futureWeatherProvider);
 
     // The checks of the chosen model read the first metric of the modeling defaults.
     const metrics = specification?.metrics;
@@ -175,6 +179,13 @@ export const ChooseModelPage = () => {
                         <SetupNameField form={form} />
                     </div>
                 </Card>
+                {leakingProvider && dataset && specification && (
+                    <NoticeBox warning title={i18n.t('This setup cannot make predictions')}>
+                        {i18n.t('Its backtest parameters use {{provider}}, which reads observed future weather. Copy the setup with a weather provider that forecasts.', { provider: leakingProvider.displayName, interpolation: { escapeValue: false } })}
+                        {' '}
+                        <Link className={styles.link} to={`/guided/evaluate?datasetId=${dataset.id}&copyOf=${specification.id}`}>{i18n.t('Copy setup with other backtest parameters')}</Link>
+                    </NoticeBox>
+                )}
                 {error && <ChapErrorNotice error={error} title={i18n.t('Could not create the prediction setup')} />}
                 {!selectedRun && predictionSetupPath ? (
                     // A model is in use and no other one is chosen, so there is nothing to confirm.
@@ -187,7 +198,7 @@ export const ChooseModelPage = () => {
                             ? i18n.t('{{model}}, with the signals, DHIS2 output and name above', { model: getRunModelName(selectedRun), interpolation: { escapeValue: false } })
                             : i18n.t('Choose a model first')}
                         action={(
-                            <Button primary type="submit" loading={isCreating} disabled={!selectedRun || isCreating} dataTest="guided-choose-submit">
+                            <Button primary type="submit" loading={isCreating} disabled={!selectedRun || isCreating || !!leakingProvider} dataTest="guided-choose-submit">
                                 {i18n.t('Create prediction setup')}
                             </Button>
                         )}
