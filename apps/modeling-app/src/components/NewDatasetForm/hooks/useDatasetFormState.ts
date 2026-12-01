@@ -27,6 +27,8 @@ export const createDatasetFormSchema = (periodSettings: Dhis2PeriodSettings) => 
             start: z.string().min(1, { message: i18n.t('Select a start period') }),
             end: z.string().min(1, { message: i18n.t('Select an end period') }),
             name: z.string().trim(),
+        }).refine(range => isPeriodRangeValid(range.start, range.end, periodSettings), {
+            path: ['end'], message: i18n.t('End period must be after start period'),
         })),
     })
         .refine(data => (

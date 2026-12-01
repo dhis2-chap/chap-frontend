@@ -46,6 +46,7 @@ describe('datasetFormSchema', () => {
 
     it('rejects a reversed period range', () => {
         expect(schema.safeParse({ ...formData, fromPeriodId: '202402', toPeriodId: '202401' }).success).toBe(false);
+        expect(schema.safeParse({ ...formData, maskedRanges: [{ start: '202402', end: '202401', name: '' }] }).success).toBe(false);
     });
 });
 

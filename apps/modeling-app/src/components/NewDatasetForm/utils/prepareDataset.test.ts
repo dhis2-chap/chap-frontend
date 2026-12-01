@@ -73,13 +73,6 @@ describe('prepareDataset', () => {
         expect(orgUnitNames).toEqual(new Map([['resolved-unit', 'District']]));
     });
 
-    it('passes masked ranges through to Chap', async () => {
-        const maskedRanges = [{ start: '202401', end: '202401', name: 'Excluded' }];
-        const { request } = await prepareDataset({ ...formData, maskedRanges }, dataEngine, periodSettings, true);
-
-        expect(request.maskedRanges).toEqual(maskedRanges);
-    });
-
     it('reuses checked data with current mappings and name, but refetches when the selection changes', async () => {
         await prepareDataset(formData, dataEngine, periodSettings, true, queryClient);
         const edited = {

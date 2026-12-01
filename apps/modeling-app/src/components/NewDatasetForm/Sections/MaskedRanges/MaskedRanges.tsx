@@ -25,8 +25,8 @@ export const MaskedRanges = ({ periodSettings }: Props) => {
         <section className={styles.section}>
             <h3 className={styles.title}>{i18n.t('Masked ranges')}</h3>
             {fields.length > 0 && (
-                <NoticeBox warning title={i18n.t('Masked values are not saved in this dataset')}>
-                    {i18n.t('Disease case values in these ranges are stored as empty. Data in DHIS2 is not changed.')}
+                <NoticeBox warning>
+                    {i18n.t('Disease cases in these ranges are left empty. DHIS2 data is not changed.')}
                 </NoticeBox>
             )}
             {fields.map((range, index) => (
