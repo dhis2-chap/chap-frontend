@@ -1,40 +1,29 @@
 import { useQuery } from '@tanstack/react-query';
-import { ApiError, BacktestsService, DataList } from '@dhis2-chap/ui';
+import { canonicalizePeriodId } from '@dhis2-chap/core';
+import { ApiError, BacktestsService, DataList, OpenAPI } from '@dhis2-chap/ui';
 
 type Props = {
-    datasetId: number | undefined;
-    orgUnits?: string[];
-    periods?: string[];
+    datasetId: number;
+    orgUnits: string[];
+    periods: string[];
 };
 
-export const useActualCasesByDatasetId = ({
-    datasetId,
-    orgUnits,
-    periods,
-}: Props) => {
+export const useActualCasesByDatasetId = ({ datasetId, orgUnits, periods }: Props) => {
+    const startPeriod = periods[0];
+    const endPeriod = periods.at(-1);
     return useQuery<DataList, ApiError>({
-        queryKey: ['actual-cases-by-dataset', datasetId, orgUnits, periods],
+        queryKey: ['actual-cases-by-dataset', OpenAPI.BASE, datasetId, orgUnits, startPeriod, endPeriod],
         queryFn: async () => {
-            if (!datasetId) throw new Error('datasetId is required');
-
-            return await BacktestsService.getActualCasesV1AnalyticsActualCasesBacktestIdGet(
-                datasetId,
-                orgUnits,
-                true,
+            const result = await BacktestsService.getActualCasesAliasV1AnalyticsActualCasesBacktestIdGet(
+                datasetId, orgUnits, true, startPeriod, endPeriod,
             );
+            // Older Chap Core versions ignore the bounds.
+            const periodIds = new Set(periods.map(canonicalizePeriodId));
+            return { ...result, data: result.data.filter(row => periodIds.has(canonicalizePeriodId(row.pe))) };
         },
-        select: (data) => {
-            if (!periods) {
-                return data;
-            }
-            return {
-                ...data,
-                data: data.data?.filter(d => periods?.includes(d.pe)),
-            };
-        },
-        enabled: !!datasetId,
-        staleTime: 5 * 60 * 1000, // 5 minutes
-        cacheTime: 5 * 60 * 1000, // 5 minutes
+        enabled: orgUnits.length > 0 && periods.length > 0,
+        staleTime: 5 * 60 * 1000,
+        cacheTime: 5 * 60 * 1000,
         retry: 0,
     });
 };

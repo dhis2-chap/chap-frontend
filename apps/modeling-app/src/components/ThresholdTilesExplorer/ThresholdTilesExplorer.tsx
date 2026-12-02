@@ -3,6 +3,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import {
     Button,
+    CircularLoader,
     Divider,
     IconChevronLeft16,
     IconChevronRight16,
@@ -21,10 +22,15 @@ import {
     Widget,
 } from '@dhis2-chap/ui';
 import type { OutbreakProbability, ThresholdChartLine, ThresholdTileViewModel, ZoomRange } from '@dhis2-chap/ui';
+import { useActualCasesByDatasetId } from '@/hooks/useActualCasesByDatasetId';
+import { ErrorNoticeWithRetry } from './ErrorNoticeWithRetry';
 import { ID_MAIN_LAYOUT } from '../layout/Layout';
 import { AlertLevelTag } from '@/components/BackendAlerts/AlertLevelTag';
 import { getAlertPeriods, type DisplayedPredictionAlert } from '@/components/BackendAlerts/displayPredictionAlerts';
 import styles from './ThresholdTilesExplorer.module.css';
+
+// Mounted tiles in the same group share one query, including when scrolling back.
+const TILE_BATCH_SIZE = 8;
 
 const NO_ALERTS: DisplayedPredictionAlert[] = [];
 
@@ -94,6 +100,9 @@ const gridComponents = {
 };
 
 const ThresholdTile = memo(function ThresholdTile({
+    datasetId,
+    historyPeriods,
+    orgUnitBatch,
     predictionTargetName,
     selectedProbability,
     showThresholds,
@@ -103,6 +112,9 @@ const ThresholdTile = memo(function ThresholdTile({
     zoomRange,
     onZoomChange,
 }: {
+    datasetId: number;
+    historyPeriods: string[];
+    orgUnitBatch: string[];
     predictionTargetName: string;
     selectedProbability: OutbreakProbability;
     showThresholds: boolean;
@@ -112,14 +124,21 @@ const ThresholdTile = memo(function ThresholdTile({
     zoomRange?: ZoomRange | null;
     onZoomChange?: (range: ZoomRange | null) => void;
 }) {
+    const observations = useActualCasesByDatasetId({ datasetId, orgUnits: orgUnitBatch, periods: historyPeriods });
+    const series = useMemo(() => ({
+        ...tile.series,
+        actualCases: observations.data?.data
+            .filter(row => row.ou === tile.orgUnitId)
+            .map(row => ({ period: row.pe, value: row.value })),
+    }), [tile.series, tile.orgUnitId, observations.data]);
     const maxY = useMemo(() => {
         const explorationThreshold = tile.endemicThresholds.length > 0
             ? tile.endemicThresholds
             : tile.endemicThreshold;
         const visibleThreshold = thresholdLines?.flatMap(line => line.points)
             ?? (showThresholds ? explorationThreshold : null);
-        return getStableMaxYForThresholdChart(tile.series, visibleThreshold);
-    }, [showThresholds, thresholdLines, tile.endemicThreshold, tile.endemicThresholds, tile.series]);
+        return getStableMaxYForThresholdChart(series, visibleThreshold);
+    }, [showThresholds, thresholdLines, tile.endemicThreshold, tile.endemicThresholds, series]);
     // Zoom-only renders should update the axis, without rebuilding all of the
     // Highcharts options because this array acquired a new identity.
     const outbreakPeriods = useMemo(() => (
@@ -155,26 +174,37 @@ const ThresholdTile = memo(function ThresholdTile({
                 )}
             </div>
             <div className={styles.chart}>
-                <UncertaintyAreaChart
-                    predictionTargetName={predictionTargetName}
-                    series={tile.series}
-                    endemicThreshold={showThresholds ? tile.endemicThreshold : undefined}
-                    endemicThresholds={showThresholds ? tile.endemicThresholds : undefined}
-                    outbreakPeriods={outbreakPeriods}
-                    alertPeriods={alertPeriods}
-                    thresholdLines={thresholdLines}
-                    outbreakProbability={showThresholds ? selectedProbability : undefined}
-                    variant="tile"
-                    zoomRange={zoomRange}
-                    onZoomChange={onZoomChange}
-                    maxY={maxY}
-                />
+                {observations.isError && (
+                    <ErrorNoticeWithRetry title={i18n.t('Unable to load observed cases')} onRetry={observations.refetch}>
+                        {i18n.t('The forecast is still available.')}
+                    </ErrorNoticeWithRetry>
+                )}
+                {observations.isInitialLoading
+                    ? <CircularLoader small aria-label={i18n.t('Loading observed cases')} />
+                    : (
+                            <UncertaintyAreaChart
+                                predictionTargetName={predictionTargetName}
+                                series={series}
+                                endemicThreshold={showThresholds ? tile.endemicThreshold : undefined}
+                                endemicThresholds={showThresholds ? tile.endemicThresholds : undefined}
+                                outbreakPeriods={outbreakPeriods}
+                                alertPeriods={alertPeriods}
+                                thresholdLines={thresholdLines}
+                                outbreakProbability={showThresholds ? selectedProbability : undefined}
+                                variant="tile"
+                                zoomRange={zoomRange}
+                                onZoomChange={onZoomChange}
+                                maxY={maxY}
+                            />
+                        )}
             </div>
         </article>
     );
 });
 
 type Props = {
+    datasetId: number;
+    historyPeriods: string[];
     predictionTargetName: string;
     selectedProbability: OutbreakProbability;
     tiles: ThresholdTileViewModel[];
@@ -189,6 +219,8 @@ type Props = {
 };
 
 export const ThresholdTilesExplorer = ({
+    datasetId,
+    historyPeriods,
     predictionTargetName,
     selectedProbability,
     tiles,
@@ -304,6 +336,14 @@ export const ThresholdTilesExplorer = ({
             )
         ))
     ), [activeStatusFilter, isStatusFilterShown, selectedAlertLevels, alertsByOrgUnit, normalizedRegionSearch, tiles]);
+
+    const batches = useMemo(() => {
+        const groups: string[][] = [];
+        for (let start = 0; start < filteredTiles.length; start += TILE_BATCH_SIZE) {
+            groups.push(filteredTiles.slice(start, start + TILE_BATCH_SIZE).map(tile => tile.orgUnitId));
+        }
+        return groups;
+    }, [filteredTiles]);
 
     const shiftZoom = useCallback((direction: 1 | -1) => {
         setZoomRange((prev) => {
@@ -480,6 +520,9 @@ export const ThresholdTilesExplorer = ({
                                 increaseViewportBy={600}
                                 itemContent={(index: number) => (
                                     <ThresholdTile
+                                        datasetId={datasetId}
+                                        historyPeriods={historyPeriods}
+                                        orgUnitBatch={batches[Math.floor(index / TILE_BATCH_SIZE)]}
                                         predictionTargetName={predictionTargetName}
                                         selectedProbability={selectedProbability}
                                         showThresholds={showThresholds}

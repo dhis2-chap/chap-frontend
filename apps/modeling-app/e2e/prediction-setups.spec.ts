@@ -134,6 +134,36 @@ test.describe.serial('prediction setup', () => {
         await expect(logsModal.getByText('Success', { exact: true })).toBeVisible({ timeout: 30_000 });
     });
 
+    test('loads observed cases for the chart window as more regions scroll into view', async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 600 });
+        await page.goto(`/#/predictions/${setup.id}`);
+        const observations = (url: URL) => url.pathname.includes('/v1/analytics/actual-cases/');
+        const firstBatch = page.waitForResponse(response => observations(new URL(response.url())));
+        await page.getByText('Success', { exact: true }).first().click();
+
+        const first = await firstBatch;
+        expect(first.ok()).toBe(true);
+        const query = new URL(first.url()).searchParams;
+        // The fixture has 18 regions and five years of monthly observations.
+        expect(query.get('startPeriod')).toBe('202301');
+        expect(query.get('endPeriod')).toBe('202412');
+        const firstRegions = query.getAll('orgUnits');
+        expect(firstRegions.length).toBeGreaterThan(1);
+        expect(firstRegions.length).toBeLessThan(18);
+        const observedLine = '.highcharts-graph[stroke="#f68000"]';
+        const firstChart = page.locator('article').first();
+        await expect(firstChart.locator(observedLine)).toBeVisible();
+        await expect(firstChart.locator('.highcharts-xaxis-labels text').first()).toHaveText('Jan 2023');
+
+        const nextBatch = page.waitForResponse((response) => {
+            const url = new URL(response.url());
+            return observations(url) && url.searchParams.getAll('orgUnits').every(id => !firstRegions.includes(id));
+        });
+        await page.locator('#main-layout').evaluate(element => element.scrollTo(0, element.scrollHeight));
+        expect((await nextBatch).ok()).toBe(true);
+        await expect(page.locator('article').last().locator(observedLine)).toBeVisible();
+    });
+
     test('opens the scoped activity page and shows rows for the saved setup', async ({ page }) => {
         await page.goto(`/#/predictions/${setup.id}/activity`);
 

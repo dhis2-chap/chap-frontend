@@ -18,7 +18,6 @@ const series: PredictionOrgUnitSeries[] = ['region-a', 'region-b'].map(orgUnitId
     orgUnitId,
     orgUnitName: orgUnitId,
     targetId: 'disease_cases',
-    actualCases: [{ period: '202501', value: 5 }],
     points: [{
         period: '202502',
         periodLabel: 'February 2025',
@@ -37,6 +36,7 @@ const loadThresholds = async (paramsList: AlertLevel['thresholdParams'][]) => {
         result = useAlertPolicyThresholds({
             datasetId: 42,
             series,
+            historyPeriods: ['202501'],
             policies: [{
                 id: 1,
                 name: 'Signal policy',

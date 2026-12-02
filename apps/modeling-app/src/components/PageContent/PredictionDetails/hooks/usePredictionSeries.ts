@@ -1,23 +1,19 @@
 import { useMemo } from 'react';
-import { getLastNPeriods, PERIOD_TYPES } from '@dhis2-chap/core';
+import { PERIOD_TYPES } from '@dhis2-chap/core';
 import { buildPredictionSeries, ModelSpecRead, PredictionInfo } from '@dhis2-chap/ui';
 import { useOrgUnitsById } from '../../../../hooks/useOrgUnitsById';
 import { useDataItemById } from '../../../../hooks/useDataItemById';
 import { useActualCasesByDatasetId } from '../../../../hooks/useActualCasesByDatasetId';
 import { usePredictionEntries } from './usePredictionEntries';
-
-const PERIODS_BY_PERIOD_TYPE = {
-    [PERIOD_TYPES.DAY]: 365 * 2,
-    [PERIOD_TYPES.WEEK]: 52 * 2,
-    [PERIOD_TYPES.MONTH]: 12 * 2,
-};
+import { getPredictionHistoryPeriods } from './predictionHistoryPeriods';
 
 type Props = {
     prediction: PredictionInfo;
     model: ModelSpecRead;
+    includeActualCases?: boolean;
 };
 
-export const usePredictionSeries = ({ prediction, model }: Props) => {
+export const usePredictionSeries = ({ prediction, model, includeActualCases = true }: Props) => {
     const {
         dataset,
     } = prediction;
@@ -37,22 +33,17 @@ export const usePredictionSeries = ({ prediction, model }: Props) => {
         error: orgUnitsError,
     } = useOrgUnitsById(orgUnitIds);
 
-    const periods = useMemo(() => {
-        if (!dataset.lastPeriod) return undefined;
-        return getLastNPeriods(
-            dataset.lastPeriod,
-            dataset.periodType as keyof typeof PERIOD_TYPES,
-            PERIODS_BY_PERIOD_TYPE[dataset.periodType?.toUpperCase() as keyof typeof PERIODS_BY_PERIOD_TYPE],
-        );
-    }, [dataset]);
+    const periods = useMemo(() => getPredictionHistoryPeriods(dataset.lastPeriod, predictionEntries), [
+        dataset.lastPeriod, predictionEntries,
+    ]);
 
     const {
         data: actualCasesData,
-        isLoading: isActualCasesLoading,
+        isInitialLoading: isActualCasesLoading,
         error: actualCasesError,
     } = useActualCasesByDatasetId({
-        datasetId: dataset?.id,
-        orgUnits: orgUnitIds,
+        datasetId: dataset.id,
+        orgUnits: includeActualCases ? orgUnitIds : [],
         periods,
     });
 
@@ -63,7 +54,6 @@ export const usePredictionSeries = ({ prediction, model }: Props) => {
 
     const { dataItem, isLoading: isDataItemLoading } = useDataItemById(predictionTargetId);
     const isOrgUnitsQueryEnabled = orgUnitIds.length > 0;
-    const isActualCasesQueryEnabled = !!dataset.id;
 
     const orgUnitsMap = useMemo(() => {
         const map = new Map<string, { id: string; displayName: string }>();
@@ -87,11 +77,12 @@ export const usePredictionSeries = ({ prediction, model }: Props) => {
 
     return {
         series,
+        historyPeriods: periods,
         predictionTargetName: dataItem?.displayName ?? (predictionTargetId || model.target.displayName),
         isLoading: isPredictionEntriesLoading
             || (isOrgUnitsQueryEnabled && isOrgUnitsLoading)
             || (shouldLoadPredictionTarget && isDataItemLoading)
-            || (isActualCasesQueryEnabled && isActualCasesLoading),
+            || isActualCasesLoading,
         error: predictionEntriesError || orgUnitsError || actualCasesError,
     };
 };

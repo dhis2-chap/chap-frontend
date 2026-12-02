@@ -72,10 +72,11 @@ export const PredictionDetailsGrid = ({
 }: Props) => {
     const {
         series,
+        historyPeriods,
         predictionTargetName,
         isLoading: isSeriesLoading,
         error: seriesError,
-    } = usePredictionSeries({ prediction, model });
+    } = usePredictionSeries({ prediction, model, includeActualCases: false });
     const { isAvailable: isAlertsAvailable } = useIsFeatureAvailable(Features.PREDICTION_ALERTS);
     const alerts = usePredictionAlerts(prediction, isAlertsAvailable);
     const showThresholds = settings.thresholdsEnabled;
@@ -86,6 +87,7 @@ export const PredictionDetailsGrid = ({
     const policyThresholds = useAlertPolicyThresholds({
         datasetId: prediction.datasetId,
         series,
+        historyPeriods,
         policies: alerts.status.kind === 'policy' ? alerts.status.policies : NO_POLICIES,
         enabled: showPolicy,
     });
@@ -99,6 +101,7 @@ export const PredictionDetailsGrid = ({
     } = useEndemicThresholds({
         datasetId: prediction.datasetId,
         series,
+        historyPeriods,
         params: settings.thresholdParams,
         enabled: showThresholds,
     });
@@ -268,6 +271,8 @@ export const PredictionDetailsGrid = ({
 
     return (
         <ThresholdTilesExplorer
+            datasetId={prediction.datasetId}
+            historyPeriods={historyPeriods}
             predictionTargetName={predictionTargetName}
             selectedProbability={settings.alertProbability}
             tiles={tiles}
