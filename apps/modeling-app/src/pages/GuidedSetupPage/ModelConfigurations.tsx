@@ -1,17 +1,14 @@
 import i18n from '@dhis2/d2-i18n';
-import { Button, InputField, SingleSelectField, SingleSelectOption, Tag } from '@dhis2/ui';
+import { Button, SingleSelectField, SingleSelectOption } from '@dhis2/ui';
 import type { ModelSpecRead } from '@dhis2-chap/ui';
 import { getConfigurationName } from '../../utils/configuredModelName';
 import { toDataTestKey } from '../../utils/dataTestKey';
+import { TuningFields } from '../../components/NewEvaluationForm/TuningFields';
 import styles from './GuidedSetupPage.module.css';
 
 /** Chap finds the configuration instead of the user choosing one. */
 export const TUNE = 'tune';
 const CUSTOM = 'custom';
-
-/** How many configurations tuning tries unless the user says otherwise; the default of Chap Core. */
-export const DEFAULT_TRIALS = 20;
-const MAX_TRIALS = 100;
 
 /** A configured model of the modeling package, or tuning that makes one. */
 export type ConfigurationChoice = number | typeof TUNE;
@@ -46,10 +43,6 @@ type Props = {
     onCustomise: (choice: ModelChoice) => void;
     onRemove: (templateName: string) => void;
 };
-
-const toTrials = (value?: string) => (value ? Math.min(Math.max(Math.round(Number(value)), 1), MAX_TRIALS) : NaN);
-
-export const getTrials = (choice: ModelChoice) => choice.trials || DEFAULT_TRIALS;
 
 /** Each chosen modeling package with the configuration that makes it the configured model to evaluate. */
 export const ModelConfigurations = ({ choices, disabled, onChange, onTrialsChange, onCustomise, onRemove }: Props) => {
@@ -110,28 +103,13 @@ export const ModelConfigurations = ({ choices, disabled, onChange, onTrialsChang
                             </div>
                         </div>
                         {isTuning && (
-                            <div className={styles.tuning} data-test={`guided-tuning-${dataTestKey}`}>
-                                <div className={styles.trials}>
-                                    <InputField
-                                        dense
-                                        type="number"
-                                        min="1"
-                                        max={String(MAX_TRIALS)}
-                                        label={i18n.t('Configurations to try')}
-                                        value={Number.isFinite(choice.trials) ? String(choice.trials) : ''}
-                                        disabled={disabled}
-                                        onChange={({ value }) => onTrialsChange(choice.templateName, toTrials(value))}
-                                        dataTest={`guided-tuning-trials-${dataTestKey}`}
-                                    />
-                                </div>
-                                <div className={styles.tuningText}>
-                                    <span><Tag neutral>{i18n.t('Experimental')}</Tag></span>
-                                    <p className={styles.muted}>
-                                        {i18n.t('Chap tries {{trials}} configurations with different values of {{options}}. It scores each on the periods the evaluation trains on and evaluates the best one as a new configured model. Each one is a full training run, so more take longer.', { trials: getTrials(choice), options: choice.tunedOptions.join(', ') })}
-                                        {choice.comparesWithDefault && ` ${i18n.t('The default configuration is evaluated as well, so you can see what tuning adds.')}`}
-                                    </p>
-                                </div>
-                            </div>
+                            <TuningFields
+                                trials={choice.trials}
+                                options={choice.tunedOptions}
+                                onChange={value => onTrialsChange(choice.templateName, value)}
+                                disabled={disabled}
+                                comparesWithDefault={choice.comparesWithDefault}
+                            />
                         )}
                     </li>
                 );

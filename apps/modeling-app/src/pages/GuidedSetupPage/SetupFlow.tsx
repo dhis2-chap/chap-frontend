@@ -37,7 +37,7 @@ export const SetupFlow = () => {
         {
             marker: 1,
             title: i18n.t('Decision and data'),
-            text: i18n.t('Say what the predictions should help decide, and import the data from DHIS2.'),
+            text: i18n.t('Choose the decision, target data and optional signal policy, then import the data from DHIS2.'),
         },
         {
             marker: 2,

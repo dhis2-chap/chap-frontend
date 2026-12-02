@@ -58,3 +58,7 @@
 .targetColumn {
   margin-block-start: 24px;
 }
+
+.decisionFields {
+  margin-block: var(--spacers-dp16);
+}

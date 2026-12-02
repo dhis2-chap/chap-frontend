@@ -98,12 +98,13 @@ export const SetupNameField = ({ form: { control, formState: { errors } } }: Fie
     />
 );
 
-type SignalPolicyFieldProps = FieldProps & {
-    /** Offers to create a signal policy below the select. */
+type SignalPolicySelectProps = {
+    value: string;
+    onChange: (value: string) => void;
     onCreateSignalPolicy?: () => void;
 };
 
-export const SignalPolicyField = ({ form: { control }, onCreateSignalPolicy }: SignalPolicyFieldProps) => {
+export const SignalPolicySelect = ({ value, onChange, onCreateSignalPolicy }: SignalPolicySelectProps) => {
     const { data: alertPolicies, error, isLoading: alertPoliciesLoading } = useAlertPolicies();
     // Signals are optional: a Chap Core without signal policies reads as one that has none yet.
     const alertPoliciesError = isAlertPoliciesUnavailable(error) ? null : error;
@@ -111,36 +112,30 @@ export const SignalPolicyField = ({ form: { control }, onCreateSignalPolicy }: S
 
     return (
         <>
-            <Controller
-                name="alert_policy_id"
-                control={control}
-                render={({ field }) => (
-                    <SingleSelectField
-                        className={styles.alertPolicySelect}
-                        label={i18n.t('Signal policy')}
-                        helpText={hasNoAlertPolicies
-                            ? i18n.t('No signal policies exist yet. Create one under Signal policies to raise signals from this setup.')
-                            : i18n.t('Every prediction run automatically raises pending signals with this policy, for review before release. Leave empty to run predictions without signals.')}
-                        placeholder={i18n.t('No signal policy')}
-                        loading={alertPoliciesLoading}
-                        disabled={hasNoAlertPolicies || !!alertPoliciesError}
-                        error={!!alertPoliciesError}
-                        validationText={alertPoliciesError
-                            ? i18n.t('Unable to load signal policies{{colon}} {{message}}', { colon: ':', message: getChapErrorMessage(alertPoliciesError) })
-                            : undefined}
-                        clearable
-                        // An unmatched selected value makes SingleSelect throw in dev builds.
-                        selected={alertPolicies?.some(policy => String(policy.id) === field.value) ? field.value : ''}
-                        onChange={({ selected }) => field.onChange(selected ?? '')}
-                        dataTest="prediction-setup-alert-policy-select"
-                    >
-                        {alertPolicies?.map(policy => (
-                            <SingleSelectOption key={policy.id} value={String(policy.id)} label={policy.name} />
-                        ))}
-                    </SingleSelectField>
-                )}
-            />
-            {onCreateSignalPolicy && (
+            <SingleSelectField
+                className={styles.alertPolicySelect}
+                label={i18n.t('Signal policy')}
+                helpText={hasNoAlertPolicies
+                    ? i18n.t('No signal policies exist yet. Create one under Signal policies to raise signals from this setup.')
+                    : i18n.t('Every prediction run automatically raises pending signals with this policy, for review before release. Leave empty to run predictions without signals.')}
+                placeholder={i18n.t('No signal policy')}
+                loading={alertPoliciesLoading}
+                disabled={hasNoAlertPolicies || !!alertPoliciesError}
+                error={!!alertPoliciesError}
+                validationText={alertPoliciesError
+                    ? i18n.t('Unable to load signal policies{{colon}} {{message}}', { colon: ':', message: getChapErrorMessage(alertPoliciesError) })
+                    : undefined}
+                clearable
+                // An unmatched selected value makes SingleSelect throw in dev builds.
+                selected={alertPolicies?.some(policy => String(policy.id) === value) ? value : ''}
+                onChange={({ selected }) => onChange(selected ?? '')}
+                dataTest="prediction-setup-alert-policy-select"
+            >
+                {alertPolicies?.map(policy => (
+                    <SingleSelectOption key={policy.id} value={String(policy.id)} label={policy.name} />
+                ))}
+            </SingleSelectField>
+            {onCreateSignalPolicy && !isAlertPoliciesUnavailable(error) && (
                 <div className={styles.signalPolicyAction}>
                     <Button small onClick={onCreateSignalPolicy} dataTest="prediction-setup-new-signal-policy">
                         {i18n.t('New signal policy')}
@@ -250,7 +245,11 @@ export const ImportMappingFields = ({ form: { control, setValue, clearErrors, ge
 export const PredictionSetupFields = ({ form }: FieldProps) => (
     <div className={styles.content}>
         <SetupNameField form={form} />
-        <SignalPolicyField form={form} />
+        <Controller
+            name="alert_policy_id"
+            control={form.control}
+            render={({ field }) => <SignalPolicySelect value={field.value} onChange={field.onChange} />}
+        />
         <NoticeBox
             className={styles.configurationNotice}
         >

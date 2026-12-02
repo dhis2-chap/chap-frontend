@@ -1,56 +1,50 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import i18n from '@dhis2/d2-i18n';
-import { Button, NoticeBox, Radio } from '@dhis2/ui';
-import { AlertPolicyRead, Card, LeaderboardBacktestRead } from '@dhis2-chap/ui';
+import { Button, CircularLoader, NoticeBox, Radio } from '@dhis2/ui';
+import { Card, LeaderboardBacktestRead } from '@dhis2-chap/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { getAlertLevelDisplay } from '../../components/BackendAlerts/alertLevelDisplay';
-import { AlertLevelTag } from '../../components/BackendAlerts/AlertLevelTag';
-import { CreateAlertPolicyModal } from '../../components/BackendAlerts/CreateAlertPolicyModal';
-import { describeAlertLevel } from '../../components/BackendAlerts/describeAlertLevel';
 import { ChapErrorNotice } from '../../components/ChapErrorNotice';
 import { getDefaultMetricIds } from '../../components/PageContent/EvaluationDetails/EvaluationMetricsWidget/metricCatalog';
 import { useCreatePredictionSetup } from '../../components/PageContent/EvaluationDetails/QuickActionsWidget/hooks/useCreatePredictionSetup';
-import { ImportMappingFields, SetupNameField, SignalPolicyField, usePredictionSetupForm } from '../../components/PredictionSetup/MarkReadyForForecastingModal';
-import { useAlertPolicies } from '../../hooks/useAlertPolicies';
+import { ImportMappingFields, SetupNameField, usePredictionSetupForm } from '../../components/PredictionSetup/MarkReadyForForecastingModal';
 import { BACKTESTS_LIST_QUERY_KEY } from '../../hooks/useBacktests';
-import { useAlertPolicyDisplay } from '../../hooks/useAlertPolicyDisplay';
 import { useWeatherProviders } from '../../hooks/useWeatherProviders';
 import { buildQuantileTargetsFromForm } from '../../utils/predictionSetupImportMapping';
 import { BenchmarkRunsIndicator } from '../BenchmarksPage/BenchmarkRunsIndicator';
-import { BenchmarkTable } from '../BenchmarksPage/BenchmarkTable';
+import { GuidedBenchmarkTable } from './GuidedBenchmarkTable';
 import { getMetricIds } from '../BenchmarksPage/benchmarkUtils';
+import { GuidedSignalPolicy } from './GuidedSignalPolicy';
+import { useDatasetSignalPolicy } from './useDatasetSignalPolicy';
 import { ModelTrustCheck } from './ModelTrustCheck';
 import { StepNav } from './StepNav';
 import { getRunModelName, useGuided } from './useGuidedProgress';
 import styles from './GuidedSetupPage.module.css';
 
-/** What the chosen policy raises, so the choice is not just a name. */
-const PolicyLevels = ({ policy }: { policy: AlertPolicyRead }) => {
-    const display = useAlertPolicyDisplay(policy.id);
+export const ChooseModelPage = () => {
+    const { dataset } = useGuided();
+    const policy = useDatasetSignalPolicy(dataset?.id);
+    if (policy.isLoading) return <CircularLoader small />;
     return (
-        <div className={styles.row}>
-            {(policy.levels ?? []).map(level => (
-                <AlertLevelTag key={level.name} display={getAlertLevelDisplay(level.name, policy, display.data)}>
-                    {describeAlertLevel(level)}
-                </AlertLevelTag>
-            ))}
-        </div>
+        <>
+            {policy.error && (
+                <NoticeBox warning>{i18n.t('Could not load the dataset’s signal policy. Choose a policy below to use signals with this prediction setup.')}</NoticeBox>
+            )}
+            {policy.isMissing && <NoticeBox warning>{i18n.t('The original signal policy was deleted. Choose another policy or continue without signals.')}</NoticeBox>}
+            <ChooseModelForm key={dataset?.id} defaultPolicyId={policy.policy?.id} />
+        </>
     );
 };
 
-export const ChooseModelPage = () => {
+const ChooseModelForm = ({ defaultPolicyId }: { defaultPolicyId?: number }) => {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const [searchParams, setSearchParams] = useSearchParams();
     const { dataset, specification, runs, runningJobs, chosenRuns, predictionSetupIds, pathTo } = useGuided();
     // The guided setup ends with a prediction setup, and predictions are run from its own page. The newest one where the setup has several.
     const predictionSetupPath = predictionSetupIds.length ? `/predictions/${predictionSetupIds[0]}` : undefined;
-    const [isCreatingPolicy, setIsCreatingPolicy] = useState(false);
-    const form = usePredictionSetupForm({ name: dataset?.name });
+    const form = usePredictionSetupForm({ name: dataset?.name, alert_policy_id: defaultPolicyId ? String(defaultPolicyId) : '' });
     const { createPredictionSetup, isCreating, error } = useCreatePredictionSetup();
-    const { data: policies } = useAlertPolicies();
-    const selectedPolicy = policies?.find(policy => String(policy.id) === form.watch('alert_policy_id'));
     // A weather provider that reads observed future weather is fine for a backtest, but Chap Core refuses to run predictions with it.
     const { data: providers } = useWeatherProviders();
     const leakingProvider = providers?.find(provider => provider.leaksFutureData && provider.id === specification?.futureWeatherProvider);
@@ -114,7 +108,7 @@ export const ChooseModelPage = () => {
                 {specification && (
                     <Card className={styles.card}>
                         {/* The whole table, so the choice is made with every score in view. The selection bias under it is about the best model, whichever one is chosen. */}
-                        <BenchmarkTable
+                        <GuidedBenchmarkTable
                             specification={specification}
                             title={i18n.t('Choose the configured model to use')}
                             // Models that are still being evaluated are not in the table yet.
@@ -134,7 +128,7 @@ export const ChooseModelPage = () => {
                             <p className={styles.muted}>
                                 {i18n.t('The configured model you choose makes the predictions of the prediction setup. Nothing runs until you start a prediction.')}
                             </p>
-                        </BenchmarkTable>
+                        </GuidedBenchmarkTable>
                     </Card>
                 )}
                 {specification && selectedRun && (
@@ -156,9 +150,11 @@ export const ChooseModelPage = () => {
                         </p>
                     </div>
                     <div className={styles.field}>
-                        <SignalPolicyField form={form} onCreateSignalPolicy={() => setIsCreatingPolicy(true)} />
+                        <GuidedSignalPolicy
+                            value={form.watch('alert_policy_id')}
+                            onChange={id => form.setValue('alert_policy_id', id, { shouldDirty: true })}
+                        />
                     </div>
-                    {selectedPolicy && <PolicyLevels policy={selectedPolicy} />}
                     <Link className={styles.link} to="/signals">{i18n.t('Manage signal policies')}</Link>
                 </Card>
                 <Card className={styles.card}>
@@ -205,12 +201,6 @@ export const ChooseModelPage = () => {
                     />
                 )}
             </form>
-            {isCreatingPolicy && (
-                <CreateAlertPolicyModal
-                    onClose={() => setIsCreatingPolicy(false)}
-                    onCreated={policyId => form.setValue('alert_policy_id', String(policyId), { shouldDirty: true })}
-                />
-            )}
         </>
     );
 };

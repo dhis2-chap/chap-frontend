@@ -5,15 +5,14 @@ import { IconCheckmarkCircle16, IconWarning16 } from '@dhis2/ui';
 import type { BacktestSpecificationRead, LeaderboardBacktestRead, MetricInfo } from '@dhis2-chap/ui';
 import { getComparisonValue, getReferenceModels, getSelectedReference, referenceName } from '../../components/ModelComparisons/referenceModels';
 import { ForecastCheck } from './ForecastCheck';
-import { getCoverageStatus, type Status } from './guidedStatus';
 import styles from './GuidedSetupPage.module.css';
 
-const COVERAGE_METRIC_ID = 'coverage_10_90';
+type Status = 'good' | 'caution' | 'bad';
+
 const percent = (value: number) => value.toLocaleString(undefined, { style: 'percent', maximumFractionDigits: 0 });
 const signedPercent = (value: number) => value.toLocaleString(undefined, { style: 'percent', maximumFractionDigits: 0, signDisplay: 'exceptZero' });
 
 const textClass = (status?: Status) => status && { good: styles.good, caution: styles.caution, bad: styles.warn }[status];
-const fillClass = (status: Status) => ({ good: styles.goodFill, caution: styles.cautionFill, bad: styles.warnFill }[status]);
 
 /** Labelled ticks under a bar, so its length can be read. Positions run from 0 to 1. */
 const Scale = ({ ticks }: { ticks: { position: number; label: string }[] }) => (
@@ -67,15 +66,10 @@ const getBaselineComparison = (specification: BacktestSpecificationRead, run: Le
 
 /**
  * The questions that say whether a model is worth using, and a look at its forecasts.
- * They are the checks the evaluation guides teach: beat a simple baseline and be right about how sure you are.
  */
 export const ModelTrustCheck = ({ specification, run, metric }: Props) => {
     const { baseline, value: improvement } = getBaselineComparison(specification, run, metric);
     const isRatio = metric?.comparisonOp === 'skill_ratio';
-    const coverageTarget = specification.metrics?.find(item => item.id === COVERAGE_METRIC_ID)?.target ?? 0.8;
-    const coverage = run.aggregateMetrics[COVERAGE_METRIC_ID];
-    const coverageStatus = typeof coverage === 'number' && Number.isFinite(coverage) ? getCoverageStatus(coverage, coverageTarget) : undefined;
-
     return (
         <div className={styles.trust} data-test="guided-trust-check">
             <div className={styles.checks}>
@@ -125,35 +119,6 @@ export const ModelTrustCheck = ({ specification, run, metric }: Props) => {
                         answer={i18n.t('Not compared yet')}
                         explanation={i18n.t('Chap evaluates the baseline models in the background. Come back in a moment.')}
                     />
-                )}
-                {coverageStatus && (
-                    <Check
-                        question={i18n.t('Is it right about how sure it is?')}
-                        status={coverageStatus}
-                        answer={{
-                            good: i18n.t('Yes, {{share}} of the actual values were inside its range', { share: percent(coverage) }),
-                            caution: i18n.t('Partly, {{share}} of the actual values were inside its range', { share: percent(coverage) }),
-                            bad: i18n.t('No, only {{share}} of the actual values were inside its range', { share: percent(coverage) }),
-                        }[coverageStatus]}
-                        explanation={i18n.t('A model gives a range it expects {{target}} of the values to fall in. Fewer means it is too sure of itself, so its signals can mislead.', { target: percent(coverageTarget) })}
-                    >
-                        <div className={styles.bar} aria-hidden>
-                            <div className={styles.barLabels}>
-                                <span />
-                                <span className={styles.barTargetLabel} style={{ insetInlineStart: `${coverageTarget * 100}%` }}>
-                                    {i18n.t('Expected {{target}}', { target: percent(coverageTarget) })}
-                                </span>
-                            </div>
-                            <div className={styles.barTrack}>
-                                <div
-                                    className={cx(styles.barFill, fillClass(coverageStatus))}
-                                    style={{ insetInlineStart: 0, inlineSize: `${Math.min(Math.max(coverage, 0), 1) * 100}%` }}
-                                />
-                                <div className={styles.barMarker} style={{ insetInlineStart: `${coverageTarget * 100}%` }} />
-                            </div>
-                            <Scale ticks={[0, 0.25, 0.5, 0.75, 1].map(position => ({ position, label: percent(position) }))} />
-                        </div>
-                    </Check>
                 )}
             </div>
             <ForecastCheck run={run} />

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import i18n from '@dhis2/d2-i18n';
 import { FormProvider, useFieldArray, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
@@ -14,7 +15,7 @@ import {
 import { NameInput } from '../ModelExecutionForm/Sections/NameInput';
 import { PeriodSelector } from '../ModelExecutionForm/Sections/PeriodSelector';
 import { LocationSelector } from '../ModelExecutionForm/Sections/LocationSelector';
-import { DatasetColumns } from './Sections/DatasetColumns';
+import { ColumnDataItem, DatasetColumns } from './Sections/DatasetColumns';
 import { MaskedRanges } from './Sections/MaskedRanges';
 import { ModelSupport } from './Sections/ModelSupport';
 import { type DatasetFormValues, EMPTY_COLUMN, resolveTargetColumn, useDatasetFormState } from './hooks/useDatasetFormState';
@@ -41,17 +42,19 @@ import styles from './NewDatasetForm.module.css';
 type Props = {
     /** Called with the new dataset, instead of offering where to go next. */
     onCreated?: (datasetId: number) => void;
-    /** Start with the columns that let the most models run and that several models read, leaving only the DHIS2 data items to pick. */
-    prefillColumns?: boolean;
+    guidedSetup?: {
+        signalField: ReactNode;
+        saveMetadata?: (datasetId: number) => Promise<void>;
+    };
     /** What the name stands for, where the page asks for something more specific than a dataset name. */
     nameLabel?: string;
     namePlaceholder?: string;
     submitLabel?: string;
 };
 
-export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, namePlaceholder, submitLabel }: Props) => {
+export const NewDatasetForm = ({ onCreated, guidedSetup, nameLabel, namePlaceholder, submitLabel }: Props) => {
     const { settings, isLoading: isSettingsLoading, error: settingsError } = useDhis2PeriodSettings();
-    const methods = useDatasetFormState(settings);
+    const methods = useDatasetFormState(settings, !!guidedSetup);
     const [progress, setProgress] = useState('');
     const {
         createDataset,
@@ -109,27 +112,34 @@ export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, n
     const checkData = methods.handleSubmit(data => inspection.mutate(toRequestValues(data), {
         onSuccess: result => setShownSummary({ title: i18n.t('Data check'), summary: result }),
     }));
+    const { saveMetadata } = guidedSetup ?? {};
+    const metadata = useMutation({ mutationFn: saveMetadata });
+    const savingFor = useRef<number>();
+    useEffect(() => {
+        if (datasetId == null || !saveMetadata || savingFor.current === datasetId) return;
+        savingFor.current = datasetId;
+        metadata.mutate(datasetId);
+    }, [datasetId, saveMetadata, metadata.mutate]);
+    const metadataReady = !saveMetadata || metadata.isSuccess;
     const reportedDatasetId = useRef<number>();
     useEffect(() => {
         // Once for each dataset, whatever the page passes as onCreated from one render to the next.
         // Locations that were left out are shown first; the notice about them has the button that moves on.
-        if (!hasSucceeded || datasetId == null || leftOutCount > 0 || reportedDatasetId.current === datasetId) return;
+        if (!hasSucceeded || !metadataReady || datasetId == null || leftOutCount > 0 || reportedDatasetId.current === datasetId) return;
         reportedDatasetId.current = datasetId;
         onCreated?.(datasetId);
-    }, [hasSucceeded, datasetId, leftOutCount, onCreated]);
+    }, [hasSucceeded, metadataReady, datasetId, leftOutCount, onCreated]);
     const hasPrefilled = useRef(false);
     useEffect(() => {
-        const prefill = getPrefillColumns(support);
-        if (!prefillColumns || hasPrefilled.current || !prefill.length || columnValues.length) return;
+        if (!guidedSetup || hasPrefilled.current || !models?.length || columnValues.length !== 1) return;
         hasPrefilled.current = true;
-        // Reset instead of append, so leaving an untouched form does not ask for confirmation.
+        const covariates = getPrefillColumns(getModelSupport([], periodType, models)).filter(name => name !== 'disease_cases');
+        const values = methods.getValues();
         methods.reset({
-            ...methods.getValues(),
-            columns: prefill
-                .sort((a, b) => Number(b === 'disease_cases') - Number(a === 'disease_cases'))
-                .map(covariateName => ({ ...EMPTY_COLUMN, covariateName })),
-        });
-    }, [prefillColumns, support, columnValues.length, methods]);
+            ...values,
+            columns: [...values.columns, ...covariates.map(covariateName => ({ ...EMPTY_COLUMN, covariateName }))],
+        }, { keepDirty: true });
+    }, [guidedSetup, models, periodType, columnValues.length, methods]);
     const periodCount = countPeriods(fromPeriodId, toPeriodId, settings.calendar);
     const minimumEvaluationPeriods = getMinimumEvaluationPeriods(
         periodType,
@@ -152,7 +162,7 @@ export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, n
         handleConfirmNavigation,
         handleCancelNavigation,
     } = useNavigationBlocker({
-        shouldBlock: !isSubmitting && !isImporting && !hasSucceeded && methods.formState.isDirty,
+        shouldBlock: !isSubmitting && !isImporting && !hasSucceeded && (methods.formState.isDirty || !!saveMetadata),
     });
 
     return (
@@ -168,6 +178,18 @@ export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, n
                                         placeholder={namePlaceholder ?? i18n.t('EWARS data 22-24')}
                                     />
 
+                                    {guidedSetup && (
+                                        <div className={styles.decisionFields}>
+                                            <ColumnDataItem
+                                                index={0}
+                                                field={columns.fields[0]}
+                                                label={i18n.t('Target data to predict')}
+                                                suggestedItemIds={previousDataItems.get('disease_cases')}
+                                            />
+                                            {guidedSetup.signalField}
+                                        </div>
+                                    )}
+
                                     <PeriodSelector
                                         periodSettings={settings}
                                         periodSettingsError={settingsError}
@@ -177,13 +199,14 @@ export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, n
                                     <LocationSelector />
 
                                     <DatasetColumns
+                                        separateTarget={!!guidedSetup}
                                         columns={columns}
                                         suggestions={suggestions}
                                         onAddColumn={name => addColumns([name])}
                                         previousDataItems={previousDataItems}
                                     />
 
-                                    {isTargetColumnAvailable && columnNames.length > 0 && (
+                                    {!guidedSetup && isTargetColumnAvailable && columnNames.length > 0 && (
                                         <SingleSelectField
                                             className={styles.targetColumn}
                                             label={i18n.t('Target column')}
@@ -263,6 +286,12 @@ export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, n
                                 />
                             )}
 
+                            {metadata.isError && datasetId != null && (
+                                <NoticeBox error title={i18n.t('Data imported, but the signal policy could not be saved')}>
+                                    <Button small onClick={() => metadata.mutate(datasetId)}>{i18n.t('Retry saving signal policy')}</Button>
+                                </NoticeBox>
+                            )}
+
                             {!!summary && leftOutCount > 0 && (
                                 <NoticeBox
                                     warning={!allLeftOut}
@@ -279,7 +308,7 @@ export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, n
                                             })}
                                     <ButtonStrip className={styles.noticeActions}>
                                         <Button small onClick={() => setShownSummary({ title: i18n.t('Import summary'), summary })}>{i18n.t('View details')}</Button>
-                                        {onCreated && hasSucceeded && datasetId != null && (
+                                        {onCreated && hasSucceeded && metadataReady && datasetId != null && (
                                             <Button small primary onClick={() => onCreated(datasetId)} dataTest="dataset-continue-button">
                                                 {i18n.t('Continue')}
                                             </Button>

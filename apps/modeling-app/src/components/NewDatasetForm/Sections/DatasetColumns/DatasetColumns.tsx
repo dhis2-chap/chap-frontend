@@ -13,6 +13,7 @@ import { type CovariateSuggestion } from '../../hooks/useCovariateSuggestions';
 import styles from './DatasetColumns.module.css';
 
 type Props = {
+    separateTarget?: boolean;
     columns: UseFieldArrayReturn<DatasetFormValues, 'columns'>;
     suggestions: CovariateSuggestion[];
     onAddColumn: (covariateName: string) => void;
@@ -46,8 +47,35 @@ const ColumnHint = ({ name, suggestions }: { name: string; suggestions: Covariat
     );
 };
 
-export const DatasetColumns = ({ columns, suggestions, onAddColumn, previousDataItems }: Props) => {
-    const { control, setValue, formState: { errors } } = useFormContext<DatasetFormValues>();
+type ColumnDataItemProps = {
+    index: number;
+    field: Props['columns']['fields'][number];
+    suggestedItemIds?: string[];
+    label?: string;
+};
+
+export const ColumnDataItem = ({ index, field, suggestedItemIds, label = i18n.t('DHIS2 data item') }: ColumnDataItemProps) => {
+    const { setValue, formState: { errors } } = useFormContext<DatasetFormValues>();
+    return (
+        <div className={styles.dataItemField}>
+            <SearchSelectField
+                feature={{ id: field.id, name: '', displayName: label, description: '' }}
+                defaultValue={field.dataItem}
+                suggestedItemIds={suggestedItemIds}
+                onChangeSearchSelectField={(_, id, displayName, dimensionItemType) => {
+                    setValue(`columns.${index}.dataItem`, { id, displayName, dimensionItemType }, { shouldValidate: true, shouldDirty: true });
+                }}
+                onResetField={() => setValue(`columns.${index}.dataItem`, EMPTY_COLUMN.dataItem, { shouldValidate: true, shouldDirty: true })}
+            />
+            {errors.columns?.[index]?.dataItem && (
+                <p className={styles.errorText}>{i18n.t('Select a data item')}</p>
+            )}
+        </div>
+    );
+};
+
+export const DatasetColumns = ({ columns, suggestions, onAddColumn, previousDataItems, separateTarget }: Props) => {
+    const { control, formState: { errors } } = useFormContext<DatasetFormValues>();
     const values = useWatch({ control, name: 'columns' });
     const { fields, append, remove } = columns;
 
@@ -58,7 +86,7 @@ export const DatasetColumns = ({ columns, suggestions, onAddColumn, previousData
     return (
         <section className={styles.section}>
             <div>
-                <h3 className={styles.title}>{i18n.t('Data columns')}</h3>
+                <h3 className={styles.title}>{separateTarget ? i18n.t('Covariates') : i18n.t('Data columns')}</h3>
                 <p className={styles.description}>
                     {i18n.t('Models find their data by column name, so use the names they expect.')}
                 </p>
@@ -70,7 +98,7 @@ export const DatasetColumns = ({ columns, suggestions, onAddColumn, previousData
                         {i18n.t('No columns yet. Add a suggested column or one from Model support.')}
                     </p>
                 )}
-                {fields.map((field, index) => (
+                {fields.map((field, index) => (!separateTarget || index > 0) && (
                     <div className={styles.column} key={field.id}>
                         <div className={styles.columnFields}>
                             <Controller
@@ -87,20 +115,7 @@ export const DatasetColumns = ({ columns, suggestions, onAddColumn, previousData
                                     />
                                 )}
                             />
-                            <div className={styles.dataItemField}>
-                                <SearchSelectField
-                                    feature={{ id: field.id, name: '', displayName: i18n.t('DHIS2 data item'), description: '' }}
-                                    defaultValue={field.dataItem}
-                                    suggestedItemIds={previousDataItems.get(usedNames[index])}
-                                    onChangeSearchSelectField={(_, id, displayName, dimensionItemType) => {
-                                        setValue(`columns.${index}.dataItem`, { id, displayName, dimensionItemType }, { shouldValidate: true, shouldDirty: true });
-                                    }}
-                                    onResetField={() => setValue(`columns.${index}.dataItem`, EMPTY_COLUMN.dataItem, { shouldValidate: true, shouldDirty: true })}
-                                />
-                                {errors.columns?.[index]?.dataItem && (
-                                    <p className={styles.errorText}>{i18n.t('Select a data item')}</p>
-                                )}
-                            </div>
+                            <ColumnDataItem index={index} field={field} suggestedItemIds={previousDataItems.get(usedNames[index])} />
                             <div className={styles.removeButton}>
                                 <Button
                                     small

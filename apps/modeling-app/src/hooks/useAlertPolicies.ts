@@ -4,8 +4,9 @@ import { PREDICTION_SETUPS_QUERY_KEY } from './usePredictionSetups';
 
 export const ALERT_POLICIES_QUERY_KEY = ['alert-policies'];
 
-export const useAlertPolicies = () => useQuery<AlertPolicyRead[], ApiError>({
+export const useAlertPolicies = (enabled = true) => useQuery<AlertPolicyRead[], ApiError>({
     queryKey: ALERT_POLICIES_QUERY_KEY,
+    enabled,
     queryFn: () => AlertPoliciesService.listAlertPoliciesV1CrudAlertPoliciesGet(),
     retry: false,
 });

@@ -149,3 +149,13 @@
     padding: var(--spacers-dp4);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
+
+.inline {
+    margin-block-end: 0;
+}
+
+.inline .footerSlider {
+    position: static;
+    inline-size: 100%;
+    min-inline-size: 0;
+}

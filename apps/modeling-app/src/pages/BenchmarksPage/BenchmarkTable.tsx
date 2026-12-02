@@ -8,7 +8,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { saveAs } from 'file-saver';
 import { TableActionButton } from '../../components/TableActionButton';
-import { useGuidedReturnQuery } from '../../components/BackToGuidedSetup/BackToGuidedSetup';
 import { useModels } from '../../hooks/useModels';
 import { getConfiguredModelName, isTunedConfiguration } from '../../utils/configuredModelName';
 import { benchmarkCsv, getBestRunIds, getMetricIds, metricSortKey } from './benchmarkUtils';
@@ -34,6 +33,8 @@ type Props = {
     title?: string;
     /* Shown in each row before View evaluation. Keep it stable between renders. */
     rowAction?: (run: LeaderboardBacktestRead) => ReactNode;
+    /* Opens the comparison where the table is shown. */
+    onCompare?: (evaluationId: number, comparisonId?: number) => void;
     /* Marks the runs a prediction setup uses: a tag by the model name and a coloured row. */
     markInUse?: boolean;
     /* Highlights the row of this run, the one the user has chosen. */
@@ -52,15 +53,14 @@ const finite = (value: number | null | undefined) => typeof value === 'number' &
 
 const ViewEvaluationButton = ({ evaluationId }: { evaluationId: number }) => {
     const navigate = useNavigate();
-    const returnQuery = useGuidedReturnQuery();
     return (
-        <TableActionButton dataTest={`view-evaluation-${evaluationId}`} onClick={() => navigate(`/evaluate/${evaluationId}${returnQuery}`)}>
+        <TableActionButton dataTest={`view-evaluation-${evaluationId}`} onClick={() => navigate(`/evaluate/${evaluationId}`)}>
             {i18n.t('View evaluation')}
         </TableActionButton>
     );
 };
 
-export const BenchmarkTable = ({ specification, options, actions, title, rowAction, markInUse = false, selectedRunId, compareByDefault = false, sortByBestByDefault = false, children }: Props) => {
+export const BenchmarkTable = ({ specification, options, actions, title, rowAction, onCompare, markInUse = false, selectedRunId, compareByDefault = false, sortByBestByDefault = false, children }: Props) => {
     const { backtests } = specification;
     const evaluationId = backtests[0]?.id;
     // Chap Core 2.6 lists the configured metrics with the specification; older versions need the catalog.
@@ -165,11 +165,19 @@ export const BenchmarkTable = ({ specification, options, actions, title, rowActi
             cell: ({ row }) => (
                 <div className={styles.actions}>
                     {rowAction?.(row.original)}
-                    <ViewEvaluationButton evaluationId={row.original.id} />
+                    {onCompare ? (
+                        <TableActionButton
+                            onClick={() => onCompare(row.original.id,
+                                reference?.backtestId !== row.original.id && reference?.status === 'done'
+                                    ? reference.backtestId ?? undefined : undefined)}
+                        >
+                            {i18n.t('Compare forecasts')}
+                        </TableActionButton>
+                    ) : <ViewEvaluationButton evaluationId={row.original.id} />}
                 </div>
             ),
         }),
-    ], [runs, metricIds, metrics, reference, rowAction, markInUse]);
+    ], [runs, metricIds, metrics, reference, rowAction, onCompare, markInUse]);
     // The default sort follows the first score column until the user sorts, since the metrics can load after the first render.
     const [userSorting, setUserSorting] = useState<SortingState>();
     const defaultSortColumn = sortByBestByDefault && metricIds.length ? `metric:${metricIds[0]}` : undefined;

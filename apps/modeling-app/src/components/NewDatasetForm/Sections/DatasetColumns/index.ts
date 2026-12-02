@@ -1,1 +1,1 @@
-export { DatasetColumns } from './DatasetColumns';
+export { ColumnDataItem, DatasetColumns } from './DatasetColumns';

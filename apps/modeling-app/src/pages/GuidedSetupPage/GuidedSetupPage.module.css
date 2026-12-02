@@ -259,31 +259,6 @@ a.stepperLink:hover {
 }
 
 /* What tuning does for a modeling package, under its row. */
-.tuning {
-    display: flex;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: var(--spacers-dp8) var(--spacers-dp16);
-    margin-block-start: var(--spacers-dp12);
-    padding: var(--spacers-dp12);
-    border-radius: var(--spacers-dp4);
-    background-color: var(--colors-grey100);
-}
-
-.trials {
-    flex: none;
-    inline-size: 160px;
-}
-
-.tuningText {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacers-dp4);
-    min-inline-size: 280px;
-    max-inline-size: 720px;
-}
-
 .experimental {
     display: flex;
     align-items: center;
@@ -408,10 +383,6 @@ a.stepperLink:hover {
     color: var(--colors-yellow900);
 }
 
-.cautionFill {
-    background-color: var(--colors-yellow500);
-}
-
 /* A bar with labels above it and a scale below, so its length can be read. */
 .bar {
     display: flex;
@@ -426,12 +397,6 @@ a.stepperLink:hover {
     min-block-size: 16px;
     font-size: 12px;
     color: var(--colors-grey700);
-}
-
-.barTargetLabel {
-    position: absolute;
-    white-space: nowrap;
-    transform: translateX(-50%);
 }
 
 .barTrack {

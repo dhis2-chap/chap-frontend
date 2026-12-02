@@ -18,9 +18,9 @@ export type ForecastOverview = {
  */
 export const stitchForecasts = (windows: HighChartsData[]): ForecastOverview => {
     const data: Required<HighChartsData> = { periods: [], ranges: [], averages: [], midranges: [], realValues: [] };
-    const [first] = windows;
-    const firstForecast = first?.ranges.findIndex(range => range != null) ?? -1;
-    if (!first || firstForecast === -1) return { data, scored: 0, inside: 0 };
+    const first = windows.find(window => window.ranges.some(range => range != null));
+    if (!first) return { data, scored: 0, inside: 0 };
+    const firstForecast = first.ranges.findIndex(range => range != null);
 
     /** A period without a forecast: history before the first one, or a period between windows. */
     const pushActual = (window: HighChartsData, index: number) => {

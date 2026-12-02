@@ -31,7 +31,8 @@ describe('stitchForecasts', () => {
 
     it('counts the periods where the actual value was inside the predicted range', () => {
         // Ranges: 202403 25-35 (actual 30, inside), 202404 25-35 (actual 40, outside), 202405 45-55 (actual 50, inside).
-        expect(stitchForecasts([forecastWindow(2, 30), forecastWindow(3, 50)])).toMatchObject({ scored: 3, inside: 2 });
+        const missingInterval = { ...forecastWindow(0, 0), ranges: PERIODS.map(() => null) };
+        expect(stitchForecasts([missingInterval, forecastWindow(2, 30), forecastWindow(3, 50)])).toMatchObject({ scored: 3, inside: 2 });
     });
 
     it('keeps the periods between windows that are further apart than they forecast', () => {

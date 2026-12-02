@@ -279,14 +279,10 @@ export function createHighChartsData(
     const midranges: NonNullable<HighChartsData['midranges']> = [];
     periods.forEach((period) => {
         const periodValues = quantileValuesByPeriod.get(period);
-        const quantileLow = periodValues?.quantile_low ?? 0;
-        const quantileHigh = periodValues?.quantile_high ?? 0;
-        const median = periodValues?.median ?? 0;
-        const quantileMidHigh = periodValues?.quantile_mid_high ?? 0;
-        const quantileMidLow = periodValues?.quantile_mid_low ?? 0;
-        ranges.push([quantileLow, quantileHigh]);
-        averages.push([median]);
-        midranges.push([quantileMidLow, quantileMidHigh]);
+        const { quantile_low, quantile_high, median, quantile_mid_low, quantile_mid_high } = periodValues ?? {};
+        ranges.push(quantile_low != null && quantile_high != null ? [quantile_low, quantile_high] : null);
+        averages.push(median != null ? [median] : null);
+        midranges.push(quantile_mid_low != null && quantile_mid_high != null ? [quantile_mid_low, quantile_mid_high] : null);
     });
 
     const dataElement = {

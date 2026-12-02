@@ -1,5 +1,5 @@
 import { ComparisonPlotList, getStableMaxYByOrgUnitId } from '@dhis2-chap/ui';
-import type { ZoomRange } from '@dhis2-chap/ui';
+import type { BacktestRead, ZoomRange } from '@dhis2-chap/ui';
 import {
     EvaluationCompatibleSelector,
     EvaluationSelectorBase,
@@ -31,7 +31,7 @@ import { shouldIgnoreHotkey } from './shouldIgnoreHotkey';
 
 const MAX_SELECTED_ORG_UNITS = 10;
 
-export const EvaluationCompare = () => {
+export const EvaluationCompare = ({ runs, onClose }: { runs?: BacktestRead[]; onClose?: () => void }) => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const returnTo = searchParams.get('returnTo') || '/evaluate';
@@ -48,6 +48,7 @@ export const EvaluationCompare = () => {
         baseEvaluation,
         comparisonEvaluation,
         evaluations,
+        comparisonOptions,
         orgUnits,
         selectedOrgUnits,
         selectedSplitPeriod,
@@ -58,7 +59,7 @@ export const EvaluationCompare = () => {
         setComparisonEvaluation,
         setSelectedSplitPeriod: setSelectedSplitPoint,
     } = useCompareSelectionController({
-        maxSelectedOrgUnits: MAX_SELECTED_ORG_UNITS,
+        runs, maxSelectedOrgUnits: MAX_SELECTED_ORG_UNITS,
     });
     const deferredSelectedSplitPeriod = useDeferredValue(selectedSplitPeriod);
     const [, startSplitPeriodTransition] = useTransition();
@@ -172,8 +173,13 @@ export const EvaluationCompare = () => {
         [customScrollParent],
     );
 
+    const selectComparison = (evaluation?: BacktestRead) => {
+        setZoomRange(null);
+        setComparisonEvaluation(evaluation?.id.toString());
+    };
+
     return (
-        <div className={css.wrapper}>
+        <div className={cx(css.wrapper, { [css.inline]: !!onClose })}>
             <div className={css.selectionToolbar}>
                 <PageHeader
                     pageTitle={i18n.t('Compare evaluations')}
@@ -185,11 +191,9 @@ export const EvaluationCompare = () => {
                     <Button
                         small
                         icon={<IconArrowLeft16 />}
-                        onClick={() => {
-                            navigate(returnTo);
-                        }}
+                        onClick={onClose ?? (() => navigate(returnTo))}
                     >
-                        {isFromDetails ? i18n.t('Back to evaluation details') : i18n.t('Back to evaluation')}
+                        {onClose ? i18n.t('Close comparison') : isFromDetails ? i18n.t('Back to evaluation details') : i18n.t('Back to evaluation')}
                     </Button>
                 </div>
                 {plotDataLoading && (
@@ -212,16 +216,23 @@ export const EvaluationCompare = () => {
                         loading={evaluations === undefined}
                         placeholder={i18n.t('Select base evaluation')}
                     />
-                    <EvaluationCompatibleSelector
-                        dense
-                        onSelect={(evaluation2) => {
-                            setZoomRange(null);
-                            setComparisonEvaluation(evaluation2?.id.toString());
-                        }}
-                        selected={comparisonEvaluation}
-                        compatibleEvaluationId={baseEvaluation?.id}
-                        specificationId={baseEvaluation?.specificationId}
-                    />
+                    {comparisonOptions ? (
+                        <EvaluationSelectorBase
+                            dense
+                            selected={comparisonEvaluation}
+                            available={comparisonOptions}
+                            placeholder={i18n.t('Select evaluation to compare with')}
+                            onSelect={selectComparison}
+                        />
+                    ) : (
+                        <EvaluationCompatibleSelector
+                            dense
+                            onSelect={selectComparison}
+                            selected={comparisonEvaluation}
+                            compatibleEvaluationId={baseEvaluation?.id}
+                            specificationId={baseEvaluation?.specificationId}
+                        />
+                    )}
                     <OrganisationUnitMultiSelect
                         dense
                         prefix={i18n.t('Location(s)')}

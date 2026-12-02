@@ -1,3 +1,4 @@
+import type { BacktestRead } from '@dhis2-chap/ui';
 import { useEffect, useMemo } from 'react';
 import {
     useSelectedEvaluationsController,
@@ -9,15 +10,16 @@ import { useOrgUnitsById } from '../../hooks/useOrgUnitsById';
 import { sortPeriods, PERIOD_TYPES } from '@dhis2-chap/core';
 
 export const useCompareSelectionController = ({
-    maxSelectedOrgUnits = 10,
-} = {}) => {
+    maxSelectedOrgUnits = 10, runs,
+}: { maxSelectedOrgUnits?: number; runs?: BacktestRead[] } = {}) => {
     const {
         evaluations,
+        comparisonOptions,
         baseEvaluation,
         comparisonEvaluation,
         setBaseEvaluation,
         setComparisonEvaluation,
-    } = useSelectedEvaluationsController();
+    } = useSelectedEvaluationsController(runs);
 
     const selectedEvaluations = useMemo(
         () => [baseEvaluation, comparisonEvaluation].filter(e => !!e),
@@ -108,6 +110,7 @@ export const useCompareSelectionController = ({
         selectedOrgUnits: compatibleSelectedOrgUnits,
         availableOrgUnitIds,
         evaluations,
+        comparisonOptions,
         orgUnits: orgUnitsData?.organisationUnits,
         splitPeriods: resolvedSplitPeriods,
         hasNoMatchingSplitPeriods,

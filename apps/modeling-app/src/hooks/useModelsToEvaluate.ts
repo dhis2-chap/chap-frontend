@@ -13,6 +13,7 @@ export const useModelsToEvaluate = () => {
     const baselineNames = modelTemplates?.filter(template => template.role === ModelTemplateRole.BASELINE).map(template => template.name) ?? [];
 
     return {
+        modelTemplates,
         models: models?.filter(model => !baselineNames.includes(getTemplateName(model))),
         isLoading,
         error,

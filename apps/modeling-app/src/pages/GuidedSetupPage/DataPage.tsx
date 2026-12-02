@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import { Button, NoticeBox } from '@dhis2/ui';
 import { Card } from '@dhis2-chap/ui';
@@ -5,6 +6,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { NewDatasetForm } from '../../components/NewDatasetForm';
 import { DatasetDetails } from '../../components/PageContent/DatasetDetails/DatasetDetails';
+import { GuidedSignalPolicy } from './GuidedSignalPolicy';
+import { useDatasetSignalPolicy, useSaveDatasetSignalPolicy } from './useDatasetSignalPolicy';
 import { StepNav } from './StepNav';
 import { useGuided } from './useGuidedProgress';
 import styles from './GuidedSetupPage.module.css';
@@ -27,6 +30,9 @@ export const DataPage = () => {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { importedDatasets, dataset, isDatasetMissing, pathTo } = useGuided();
+    const [policyId, setPolicyId] = useState('');
+    const saved = useDatasetSignalPolicy(dataset?.id);
+    const savePolicy = useSaveDatasetSignalPolicy();
     const openEvaluation = async (datasetId: number) => {
         // The next step only opens for data the setup knows about.
         await queryClient.invalidateQueries({ queryKey: ['datasets'] });
@@ -53,7 +59,7 @@ export const DataPage = () => {
                     <div>
                         <h3 className={styles.title}>{i18n.t('What should the predictions help decide?')}</h3>
                         <p className={styles.description}>
-                            {i18n.t('Start with the decision, such as when to send alert signals for suspected malaria. Then import the disease cases to predict from DHIS2, with the climate and population data the models use.')}
+                            {i18n.t('Choose what to predict and when a forecast should raise a signal. Then add the locations, periods and covariates to import from DHIS2.')}
                         </p>
                     </div>
                     {importedDatasets.length > 0 && (
@@ -64,7 +70,10 @@ export const DataPage = () => {
                 </div>
                 <NewDatasetForm
                     onCreated={openEvaluation}
-                    prefillColumns
+                    guidedSetup={{
+                        signalField: <GuidedSignalPolicy value={policyId} onChange={setPolicyId} />,
+                        saveMetadata: policyId ? id => savePolicy(id, Number(policyId)) : undefined,
+                    }}
                     nameLabel={i18n.t('Decision to support')}
                     namePlaceholder={i18n.t('Alert signals for suspected malaria')}
                     submitLabel={i18n.t('Import data')}
@@ -85,6 +94,13 @@ export const DataPage = () => {
                     </div>
                     <OtherSetups />
                 </div>
+                {saved.policy && (
+                    <p className={styles.description}>
+                        {i18n.t('Signal policy')}
+                        {' · '}
+                        {saved.policy.name}
+                    </p>
+                )}
             </Card>
             <div data-test="guided-dataset">
                 <DatasetDetails datasetId={dataset.id} />
