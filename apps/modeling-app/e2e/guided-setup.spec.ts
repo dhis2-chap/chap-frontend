@@ -109,9 +109,7 @@ test('goes from DHIS2 data to a prediction setup through the three guided steps'
     await page.getByRole('button', { name: 'Compare forecasts' }).click();
     await expect(page).toHaveURL(/\/guided\/model\?.*baseEvaluation=\d+/);
     const comparison = page.getByRole('region', { name: 'Forecast comparison' });
-    const chartTitles = comparison.locator('.highcharts-subtitle');
-    await expect(chartTitles.first()).toContainText(name);
-    if (page.url().includes('comparisonEvaluation=')) await expect(chartTitles.nth(1)).toContainText('(baseline)');
+    await expect(comparison.locator('.highcharts-subtitle').first()).toContainText(name);
     await page.getByRole('button', { name: 'Close comparison' }).click();
     await expect(page.locator('[data-test^="guided-choose-model-"] input')).toBeChecked();
     await page.reload();

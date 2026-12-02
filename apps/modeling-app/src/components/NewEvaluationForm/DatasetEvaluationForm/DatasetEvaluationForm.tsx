@@ -19,8 +19,8 @@ import { Features, useIsFeatureAvailable } from '@/hooks/useIsFeatureAvailable';
 import { NavigationConfirmModal } from '../../NavigationConfirmModal';
 import { NameInput } from '../../ModelExecutionForm/Sections/NameInput';
 import { ChapErrorNotice } from '../../ChapErrorNotice';
-import { DEFAULT_TRIALS, startTuning, TuningFields } from '../TuningFields';
-import { getTemplateName } from '@/utils/configuredModelName';
+import { TuningFields } from '../TuningFields';
+import { DEFAULT_TRIALS, findModelTemplate, getTunedOptions, startTuning } from '@/utils/modelTuning';
 import { useDatasets } from '@/hooks/useDatasets';
 import { useModelsToEvaluate } from '@/hooks/useModelsToEvaluate';
 import { datasetSupportsModel, getBacktestColumns } from '../../NewDatasetForm/utils/datasetModels';
@@ -93,10 +93,9 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
         datasetSupportsModel(getBacktestColumns(columns, selectedTargetColumn), dataset.periodType ?? '', model)
     )) ?? [];
     const selectedModels = compatibleModels.filter(model => modelNames.includes(model.name));
-    const tunableModels = selectedModels.flatMap((model) => {
-        const template = modelTemplates?.find(item => item.name === getTemplateName(model) && item.version === model.version);
-        return canTune && template && !template.archived && Object.keys(template.hpoSearchSpace ?? {}).length
-            ? [{ model, template }] : [];
+    const tunableModels = !canTune ? [] : selectedModels.flatMap((model) => {
+        const template = findModelTemplate(modelTemplates, model);
+        return template && getTunedOptions(template).length ? [{ model, template }] : [];
     });
     const toTune = tunableModels.find(({ model }) => String(model.id) === tuneModelId);
     const forecastHorizon = useForecastHorizonValidation(selectedModels, effectiveParameters?.nPeriods);
@@ -309,7 +308,7 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
                         )}
                         {toTune && (
                             <TuningFields
-                                options={Object.keys(toTune.template.hpoSearchSpace ?? {})}
+                                options={getTunedOptions(toTune.template)}
                                 trials={trials}
                                 onChange={setTrials}
                                 disabled={createEvaluation.isLoading}

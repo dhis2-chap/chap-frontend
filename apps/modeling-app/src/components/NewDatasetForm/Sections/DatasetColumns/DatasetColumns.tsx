@@ -82,6 +82,9 @@ export const DatasetColumns = ({ columns, suggestions, onAddColumn, previousData
     const usedNames = values.map(column => column.covariateName.trim());
     const unusedSuggestions = suggestions.filter(suggestion => !usedNames.includes(suggestion.name));
     const columnsError = errors.columns?.root?.message || errors.columns?.message;
+    // The target column is the first one; where it is asked for separately, only the covariates are listed here.
+    const firstListed = separateTarget ? 1 : 0;
+    const listed = fields.slice(firstListed);
 
     return (
         <section className={styles.section}>
@@ -93,43 +96,46 @@ export const DatasetColumns = ({ columns, suggestions, onAddColumn, previousData
             </div>
 
             <div className={styles.columns}>
-                {fields.length === 0 && (
+                {listed.length === 0 && (
                     <p className={styles.empty}>
                         {i18n.t('No columns yet. Add a suggested column or one from Model support.')}
                     </p>
                 )}
-                {fields.map((field, index) => (!separateTarget || index > 0) && (
-                    <div className={styles.column} key={field.id}>
-                        <div className={styles.columnFields}>
-                            <Controller
-                                control={control}
-                                name={`columns.${index}.covariateName`}
-                                render={({ field: covariateName }) => (
-                                    <InputField
-                                        label={i18n.t('Column name')}
-                                        value={covariateName.value}
-                                        onChange={({ value }) => covariateName.onChange(value ?? '')}
-                                        error={!!errors.columns?.[index]?.covariateName}
-                                        validationText={errors.columns?.[index]?.covariateName?.message}
-                                        dataTest={`dataset-column-name-${index}`}
-                                    />
-                                )}
-                            />
-                            <ColumnDataItem index={index} field={field} suggestedItemIds={previousDataItems.get(usedNames[index])} />
-                            <div className={styles.removeButton}>
-                                <Button
-                                    small
-                                    secondary
-                                    icon={<IconDelete16 />}
-                                    onClick={() => remove(index)}
-                                    aria-label={i18n.t('Remove column')}
-                                    title={i18n.t('Remove column')}
+                {listed.map((field, position) => {
+                    const index = position + firstListed;
+                    return (
+                        <div className={styles.column} key={field.id}>
+                            <div className={styles.columnFields}>
+                                <Controller
+                                    control={control}
+                                    name={`columns.${index}.covariateName`}
+                                    render={({ field: covariateName }) => (
+                                        <InputField
+                                            label={i18n.t('Column name')}
+                                            value={covariateName.value}
+                                            onChange={({ value }) => covariateName.onChange(value ?? '')}
+                                            error={!!errors.columns?.[index]?.covariateName}
+                                            validationText={errors.columns?.[index]?.covariateName?.message}
+                                            dataTest={`dataset-column-name-${index}`}
+                                        />
+                                    )}
                                 />
+                                <ColumnDataItem index={index} field={field} suggestedItemIds={previousDataItems.get(usedNames[index])} />
+                                <div className={styles.removeButton}>
+                                    <Button
+                                        small
+                                        secondary
+                                        icon={<IconDelete16 />}
+                                        onClick={() => remove(index)}
+                                        aria-label={i18n.t('Remove column')}
+                                        title={i18n.t('Remove column')}
+                                    />
+                                </div>
                             </div>
+                            <ColumnHint name={values[index]?.covariateName ?? ''} suggestions={suggestions} />
                         </div>
-                        <ColumnHint name={values[index]?.covariateName ?? ''} suggestions={suggestions} />
-                    </div>
-                ))}
+                    );
+                })}
             </div>
 
             {columnsError && <p className={styles.errorText}>{columnsError}</p>}

@@ -1,4 +1,4 @@
-import { ReactNode, useMemo, useState } from 'react';
+import { ReactNode, useCallback, useMemo, useState } from 'react';
 import cx from 'classnames';
 import i18n from '@dhis2/d2-i18n';
 import { Button, Checkbox, DataTable, DataTableBody, DataTableCell, DataTableColumnHeader, DataTableHead, DataTableRow, MenuItem, NoticeBox, SingleSelect, Tag, Tooltip, colors } from '@dhis2/ui';
@@ -33,7 +33,7 @@ type Props = {
     title?: string;
     /* Shown in each row before View evaluation. Keep it stable between renders. */
     rowAction?: (run: LeaderboardBacktestRead) => ReactNode;
-    /* Opens the comparison where the table is shown. */
+    /* Opens the comparison of a run with the reference model or another run, where the table is shown. */
     onCompare?: (evaluationId: number, comparisonId?: number) => void;
     /* Marks the runs a prediction setup uses: a tag by the model name and a coloured row. */
     markInUse?: boolean;
@@ -92,6 +92,12 @@ export const BenchmarkTable = ({ specification, options, actions, title, rowActi
             comparison: getComparison(run, reference),
         }))
         .sort((a, b) => (b.created ?? '').localeCompare(a.created ?? '')), [backtests, models, reference]);
+    // Compare with the reference model where it has results, otherwise with another run.
+    const getComparisonId = useCallback((runId: number) => (
+        selectedReference?.status === 'done' && selectedReference.backtestId != null && selectedReference.backtestId !== runId
+            ? selectedReference.backtestId
+            : backtests.find(run => run.id !== runId)?.id
+    ), [selectedReference, backtests]);
     const columns = useMemo(() => [
         columnHelper.accessor('modelName', {
             id: 'model',
@@ -166,18 +172,14 @@ export const BenchmarkTable = ({ specification, options, actions, title, rowActi
                 <div className={styles.actions}>
                     {rowAction?.(row.original)}
                     {onCompare ? (
-                        <TableActionButton
-                            onClick={() => onCompare(row.original.id,
-                                reference?.backtestId !== row.original.id && reference?.status === 'done'
-                                    ? reference.backtestId ?? undefined : undefined)}
-                        >
+                        <TableActionButton onClick={() => onCompare(row.original.id, getComparisonId(row.original.id))}>
                             {i18n.t('Compare forecasts')}
                         </TableActionButton>
                     ) : <ViewEvaluationButton evaluationId={row.original.id} />}
                 </div>
             ),
         }),
-    ], [runs, metricIds, metrics, reference, rowAction, onCompare, markInUse]);
+    ], [runs, metricIds, metrics, reference, rowAction, onCompare, getComparisonId, markInUse]);
     // The default sort follows the first score column until the user sorts, since the metrics can load after the first render.
     const [userSorting, setUserSorting] = useState<SortingState>();
     const defaultSortColumn = sortByBestByDefault && metricIds.length ? `metric:${metricIds[0]}` : undefined;

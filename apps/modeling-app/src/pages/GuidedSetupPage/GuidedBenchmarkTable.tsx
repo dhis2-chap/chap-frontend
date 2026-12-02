@@ -8,20 +8,16 @@ const scrollToComparison = (element: HTMLElement | null) => element?.scrollIntoV
 
 export const GuidedBenchmarkTable = (props: ComponentProps<typeof BenchmarkTable>) => {
     const [params, setParams] = useSearchParams();
-    const { backtests, baselines } = props.specification;
-    const compare = useCallback((baseId?: number, referenceId?: number) => {
+    const { backtests } = props.specification;
+    const compare = useCallback((baseId?: number, comparisonId?: number) => {
         setParams((previous) => {
             const next = new URLSearchParams(previous);
             for (const key of ['baseEvaluation', 'comparisonEvaluation', 'orgUnit', 'splitPeriod']) next.delete(key);
-            if (baseId != null) {
-                next.set('baseEvaluation', String(baseId));
-                const other = referenceId ?? backtests.find(run => run.id !== baseId)?.id
-                    ?? baselines?.find(run => run.status === 'done' && run.backtestId != null && run.backtestId !== baseId)?.backtestId;
-                if (other != null) next.set('comparisonEvaluation', String(other));
-            }
+            if (baseId != null) next.set('baseEvaluation', String(baseId));
+            if (comparisonId != null) next.set('comparisonEvaluation', String(comparisonId));
             return next;
         }, { replace: true });
-    }, [backtests, baselines, setParams]);
+    }, [setParams]);
 
     return (
         <>

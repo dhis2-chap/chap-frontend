@@ -31,7 +31,7 @@ import { backtestSpecificationQuery } from '../BenchmarksPage/useBacktestSpecifi
 import { CustomConfigurationModal } from './CustomConfigurationModal';
 import { FailedRunsNotice } from './FailedRunsNotice';
 import { type ConfigurationChoice, type ModelChoice, ModelConfigurations, TUNE } from './ModelConfigurations';
-import { DEFAULT_TRIALS, startTuning } from '../../components/NewEvaluationForm/TuningFields';
+import { DEFAULT_TRIALS, findModelTemplate, getTunedOptions, startTuning } from '../../utils/modelTuning';
 import { StepNav } from './StepNav';
 import { isSameParameters, pickParameters } from './guidedStatus';
 import { useGuided } from './useGuidedProgress';
@@ -88,10 +88,10 @@ export const EvaluatePage = () => {
     // A model that is running has no result yet, but does not need to be started again.
     const runningModelIds = runningJobs.map(({ job }) => job.model_id);
     const modelChoices: ModelChoice[] = Object.entries(choices).map(([templateName, selected]) => {
-        const template = modelTemplates?.find(item => item.name === templateName);
         const items = configurations.get(templateName) ?? [];
         const defaultModel = getDefaultModel(items);
-        const canTuneTemplate = Object.keys(template?.hpoSearchSpace ?? {}).length > 0;
+        const template = findModelTemplate(modelTemplates, defaultModel ?? items[0]);
+        const tunedOptions = getTunedOptions(template);
         return {
             templateName,
             selected,
@@ -101,8 +101,8 @@ export const EvaluatePage = () => {
             displayName: template?.displayName || items[0]?.displayName || templateName,
             tuningUnavailable: !canTune
                 ? i18n.t('needs Chap Core 2.9.0 or newer')
-                : !canTuneTemplate ? i18n.t('not supported by this modeling package') : undefined,
-            tunedOptions: Object.keys(template?.hpoSearchSpace ?? {}),
+                : !tunedOptions.length ? i18n.t('not supported by this modeling package') : undefined,
+            tunedOptions,
             trials: trials[templateName] ?? DEFAULT_TRIALS,
             comparesWithDefault: !!defaultModel && !evaluatedModels.includes(defaultModel) && !runningModelIds.includes(defaultModel.id),
         };

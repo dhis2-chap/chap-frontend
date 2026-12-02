@@ -15,12 +15,11 @@ export const readModelingEntry = async (engine: Engine, key: string) => {
 };
 
 export const writeModelingEntry = async (engine: Engine, key: string, data: Record<string, unknown>) => {
-    const resource = `dataStore/modeling/${key}`;
     try {
         await engine.mutate({ resource: 'dataStore/modeling', id: key, type: 'update', data });
     } catch (error) {
-        // Older DHIS2 versions only create missing entries with POST.
+        // Older DHIS2 versions only create missing entries with POST. A create mutation takes no id, so the key goes in the path.
         if (!isNotFound(error)) throw error;
-        await engine.mutate({ resource, type: 'create', data });
+        await engine.mutate({ resource: `dataStore/modeling/${key}`, type: 'create', data });
     }
 };

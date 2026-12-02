@@ -28,7 +28,7 @@ export const ChooseModelPage = () => {
     return (
         <>
             {policy.error && (
-                <NoticeBox warning>{i18n.t('Could not load the dataset’s signal policy. Choose a policy below to use signals with this prediction setup.')}</NoticeBox>
+                <NoticeBox warning>{i18n.t('Could not load the saved signal policy.')}</NoticeBox>
             )}
             {policy.isMissing && <NoticeBox warning>{i18n.t('The original signal policy was deleted. Choose another policy or continue without signals.')}</NoticeBox>}
             <ChooseModelForm key={dataset?.id} defaultPolicyId={policy.policy?.id} />

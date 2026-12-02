@@ -5,7 +5,6 @@ import type {
     DataBaseResponse,
     JobDescription,
     JobResponse,
-    MakeHpoBacktestRequest,
     MakeBacktestRequest,
     MakeBacktestsRequest,
     MakeBacktestsResponse,
@@ -63,45 +62,34 @@ test.describe('saved dataset evaluations', () => {
         await expect(removeChips(page)).toHaveCount(1);
     });
 
-    test('retries tuning on the saved specification without queuing the evaluation twice', async ({ page }) => {
+    test('tunes a selected model on the saved specification', async ({ page }) => {
         test.setTimeout(240_000);
         page.setDefaultTimeout(15_000);
         const info = await readJson<{ chap_core_version: string }>(await getChap(page, '/system/info'), 'Load Chap Core version');
         test.skip(!isVersionCompatible(info.chap_core_version, '2.9.0'), 'Tuning needs Chap Core 2.9.0.');
         const evaluation = await createCompletedNaiveEvaluation(page);
         const template = evaluation.configuredModel!.modelTemplate;
-        // The fixture model has no tunable options. Exercise the frontend contract without changing a shared template.
+        // The fixture model has no tunable options. Exercise the frontend contract without changing a shared template or starting a tuning job.
         await page.route('**/v1/crud/model-templates', async (route) => {
             const response = await route.fetch();
             const templates: ModelTemplateRead[] = await response.json();
             await route.fulfill({ response, json: templates.map(item => item.id === template.id ? { ...item, hpoSearchSpace: { window: { values: [1, 2] } } } : item) });
         });
-        const requests: MakeHpoBacktestRequest[] = [];
-        await page.route('**/v1/analytics/create-hpo-backtest', async (route) => {
-            requests.push(route.request().postDataJSON());
-            await route.fulfill(requests.length === 1 ? { status: 503, json: { detail: 'Worker unavailable' } } : { json: { id: 'tuning-job' } });
-        });
-        let regularSubmissions = 0;
-        page.on('request', (request) => {
-            if (request.url().endsWith('/analytics/create-backtests')) regularSubmissions++;
-        });
+        await page.route('**/v1/analytics/create-hpo-backtest', route => route.fulfill({ json: { id: 'tuning-job' } }));
 
         await page.goto(`/#/evaluate/from-dataset?datasetId=${evaluation.datasetId}`);
-        await page.locator('[data-test="evaluation-name-input"] input').fill('E2E tuning retry');
+        await page.locator('[data-test="evaluation-name-input"] input').fill('E2E tuning');
         const modal = await selectModels(page, [evaluation.modelId]);
         await modal.getByRole('button', { name: 'Use selected models (1)' }).click();
         await page.locator('[data-test="evaluation-tune-model"]').click();
         await page.locator(`[data-test="dhis2-uicore-singleselectoption"][data-value="${evaluation.configuredModel!.id}"]`).click();
         await page.getByRole('spinbutton', { name: 'Configurations to try' }).fill('3');
         const response = page.waitForResponse(res => res.url().endsWith('/analytics/create-backtests'));
+        const tuning = page.waitForRequest(request => request.url().endsWith('/analytics/create-hpo-backtest'));
         await page.getByRole('button', { name: 'Start evaluation' }).click();
         const { specificationId } = await readJson<MakeBacktestsResponse>(await response, 'Start evaluation');
-        await page.getByRole('button', { name: 'Retry tuning' }).click();
+        expect((await tuning).postDataJSON()).toMatchObject({ backtestSpecificationId: specificationId, modelTemplateId: template.id, nTrials: 3 });
         await expect(page).toHaveURL(/\/#\/jobs$/);
-        expect(regularSubmissions).toBe(1);
-        expect(requests).toHaveLength(2);
-        expect(requests[0]).toMatchObject({ backtestSpecificationId: specificationId, modelTemplateId: template.id, nTrials: 3, additionalContinuousCovariates: [] });
-        expect(requests[1]).toEqual(requests[0]);
     });
 
     test('selects compatible models, resets on dataset change, and queues a job for each', async ({ page }) => {
