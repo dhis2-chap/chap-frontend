@@ -11,6 +11,7 @@ const formData: DatasetFormValues = {
     orgUnits: [{ id: 'LEVEL-2' }],
     columns: [{ covariateName: 'disease_cases', dataItem }],
     targetColumn: '',
+    maskedRanges: [],
 };
 
 const schema = createDatasetFormSchema({ calendar: 'gregory', locale: 'en', timeZone: 'UTC' });
@@ -45,6 +46,7 @@ describe('datasetFormSchema', () => {
 
     it('rejects a reversed period range', () => {
         expect(schema.safeParse({ ...formData, fromPeriodId: '202402', toPeriodId: '202401' }).success).toBe(false);
+        expect(schema.safeParse({ ...formData, maskedRanges: [{ start: '202402', end: '202401', name: '' }] }).success).toBe(false);
     });
 });
 
