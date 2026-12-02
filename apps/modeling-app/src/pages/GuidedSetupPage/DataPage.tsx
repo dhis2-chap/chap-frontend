@@ -2,7 +2,7 @@ import { useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import { Button, NoticeBox } from '@dhis2/ui';
 import { Card } from '@dhis2-chap/ui';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { NewDatasetForm } from '../../components/NewDatasetForm';
 import { DatasetDetails } from '../../components/PageContent/DatasetDetails/DatasetDetails';
@@ -33,12 +33,15 @@ export const DataPage = () => {
     const [policyId, setPolicyId] = useState('');
     const saved = useDatasetSignalPolicy(dataset?.id);
     const savePolicy = useSaveDatasetSignalPolicy();
-    const openEvaluation = async (datasetId: number) => {
-        // The next step only opens for data the setup knows about.
-        await queryClient.invalidateQueries({ queryKey: ['datasets'] });
-        // In place of the import form, so going back does not open an empty one.
-        navigate(pathTo('evaluate', datasetId), { replace: true });
-    };
+    const openEvaluation = useMutation({
+        mutationFn: async (datasetId: number) => {
+            if (policyId) await savePolicy(datasetId, Number(policyId));
+            // The next step only opens for data the setup knows about.
+            await queryClient.invalidateQueries({ queryKey: ['datasets'] });
+            // In place of the import form, so going back does not open an empty one.
+            navigate(pathTo('evaluate', datasetId), { replace: true });
+        },
+    });
 
     if (isDatasetMissing) {
         return (
@@ -69,15 +72,17 @@ export const DataPage = () => {
                     )}
                 </div>
                 <NewDatasetForm
-                    onCreated={openEvaluation}
-                    guidedSetup={{
-                        signalField: <GuidedSignalPolicy value={policyId} onChange={setPolicyId} />,
-                        saveMetadata: policyId ? id => savePolicy(id, Number(policyId)) : undefined,
-                    }}
+                    onCreated={openEvaluation.mutate}
+                    guidedSetup={{ signalField: <GuidedSignalPolicy value={policyId} onChange={setPolicyId} /> }}
                     nameLabel={i18n.t('Decision to support')}
                     namePlaceholder={i18n.t('Alert signals for suspected malaria')}
                     submitLabel={i18n.t('Import data')}
                 />
+                {openEvaluation.isError && openEvaluation.variables != null && (
+                    <NoticeBox error title={i18n.t('Data imported, but the signal policy could not be saved')}>
+                        <Button small onClick={() => openEvaluation.mutate(openEvaluation.variables!)}>{i18n.t('Retry')}</Button>
+                    </NoticeBox>
+                )}
             </>
         );
     }

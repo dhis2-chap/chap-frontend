@@ -10,11 +10,12 @@ import styles from './GuidedSetupPage.module.css';
 
 /** The model's forecasts over the whole evaluation next to what happened, for one location. */
 export const ForecastCheck = ({ run }: { run: LeaderboardBacktestRead }) => {
-    const [orgUnitId, setOrgUnitId] = useState(run.orgUnits?.[0]);
+    const [chosenOrgUnitId, setOrgUnitId] = useState<string>();
     const { data: orgUnits } = useOrgUnitsById(run.orgUnits ?? []);
+    const locations = [...orgUnits?.organisationUnits ?? []].sort((a, b) => a.displayName.localeCompare(b.displayName));
+    const orgUnitId = chosenOrgUnitId ?? locations[0]?.id;
     const { viewData, isLoading, error } = usePlotDataForEvaluationsByOrgUnit(run, orgUnitId);
     const overview = useMemo(() => stitchForecasts(viewData.flatMap(window => window.evaluation[0]?.models[0]?.data ?? [])), [viewData]);
-    const locations = orgUnits?.organisationUnits ?? (run.orgUnits ?? []).map(id => ({ id, displayName: id }));
 
     return (
         <div className={styles.forecast} data-test="guided-forecast-check">

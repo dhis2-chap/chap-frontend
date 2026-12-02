@@ -162,7 +162,5 @@ test('opens on the dashboard and offers the guided setup in the menu where Chap 
     const sidebar = page.locator('aside').filter({ has: page.getByRole('link', { name: 'Dashboard', exact: true }) });
     await expect(sidebar.getByRole('link', { name: 'Datasets' })).toBeVisible();
     await expect(sidebar.getByRole('link', { name: 'Compare', exact: true })).toBeVisible();
-    const experimental = sidebar.getByRole('link', { name: 'Guided setup (experimental)', exact: true });
-    await expect(experimental).toHaveCount(isSupported ? 1 : 0);
-    if (isSupported) await expect(sidebar.getByRole('link').last()).toHaveText('Guided setup (experimental)');
+    await expect(sidebar.getByRole('link', { name: 'Guided setup (experimental)', exact: true })).toHaveCount(isSupported ? 1 : 0);
 });

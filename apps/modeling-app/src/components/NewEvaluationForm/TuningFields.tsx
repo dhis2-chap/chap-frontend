@@ -44,7 +44,7 @@ export const TuningFields = ({ trials, options, onChange, disabled, comparesWith
             <div className={styles.tuningText}>
                 <span><Tag neutral>{i18n.t('Experimental')}</Tag></span>
                 <p className={styles.muted}>
-                    {i18n.t('Chap tries {{trials}} configurations with different values of {{options}}. It scores each on the periods the evaluation trains on and evaluates the best one as a new configured model. Each one is a full training run, so more take longer.', { trials: trials || DEFAULT_TRIALS, options: options.join(', ') })}
+                    {i18n.t('Chap tries {{trials}} configurations with different values of {{options}}. It scores each on the periods the evaluation trains on and evaluates the best one as a new configured model.', { trials: trials || DEFAULT_TRIALS, options: options.join(', ') })}
                     {comparesWithDefault && ` ${i18n.t('The default configuration is evaluated as well, so you can see what tuning adds.')}`}
                 </p>
             </div>

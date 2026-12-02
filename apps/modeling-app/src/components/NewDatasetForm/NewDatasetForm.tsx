@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useMutation } from '@tanstack/react-query';
 import i18n from '@dhis2/d2-i18n';
 import { FormProvider, useFieldArray, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
@@ -42,10 +41,8 @@ import styles from './NewDatasetForm.module.css';
 type Props = {
     /** Called with the new dataset, instead of offering where to go next. */
     onCreated?: (datasetId: number) => void;
-    guidedSetup?: {
-        signalField: ReactNode;
-        saveMetadata?: (datasetId: number) => Promise<void>;
-    };
+    /** Guided setup asks for the target data first, next to this signal policy field. */
+    guidedSetup?: { signalField: ReactNode };
     /** What the name stands for, where the page asks for something more specific than a dataset name. */
     nameLabel?: string;
     namePlaceholder?: string;
@@ -112,23 +109,14 @@ export const NewDatasetForm = ({ onCreated, guidedSetup, nameLabel, namePlacehol
     const checkData = methods.handleSubmit(data => inspection.mutate(toRequestValues(data), {
         onSuccess: result => setShownSummary({ title: i18n.t('Data check'), summary: result }),
     }));
-    const { saveMetadata } = guidedSetup ?? {};
-    const metadata = useMutation({ mutationFn: saveMetadata });
-    const savingFor = useRef<number>();
-    useEffect(() => {
-        if (datasetId == null || !saveMetadata || savingFor.current === datasetId) return;
-        savingFor.current = datasetId;
-        metadata.mutate(datasetId);
-    }, [datasetId, saveMetadata, metadata.mutate]);
-    const metadataReady = !saveMetadata || metadata.isSuccess;
     const reportedDatasetId = useRef<number>();
     useEffect(() => {
         // Once for each dataset, whatever the page passes as onCreated from one render to the next.
         // Locations that were left out are shown first; the notice about them has the button that moves on.
-        if (!hasSucceeded || !metadataReady || datasetId == null || leftOutCount > 0 || reportedDatasetId.current === datasetId) return;
+        if (!hasSucceeded || datasetId == null || leftOutCount > 0 || reportedDatasetId.current === datasetId) return;
         reportedDatasetId.current = datasetId;
         onCreated?.(datasetId);
-    }, [hasSucceeded, metadataReady, datasetId, leftOutCount, onCreated]);
+    }, [hasSucceeded, datasetId, leftOutCount, onCreated]);
     const hasPrefilled = useRef(false);
     useEffect(() => {
         if (!guidedSetup || hasPrefilled.current || !models?.length || columnValues.length !== 1) return;
@@ -162,7 +150,7 @@ export const NewDatasetForm = ({ onCreated, guidedSetup, nameLabel, namePlacehol
         handleConfirmNavigation,
         handleCancelNavigation,
     } = useNavigationBlocker({
-        shouldBlock: !isSubmitting && !isImporting && !hasSucceeded && (methods.formState.isDirty || !!saveMetadata),
+        shouldBlock: !isSubmitting && !isImporting && !hasSucceeded && methods.formState.isDirty,
     });
 
     return (
@@ -286,12 +274,6 @@ export const NewDatasetForm = ({ onCreated, guidedSetup, nameLabel, namePlacehol
                                 />
                             )}
 
-                            {metadata.isError && datasetId != null && (
-                                <NoticeBox error title={i18n.t('Data imported, but the signal policy could not be saved')}>
-                                    <Button small onClick={() => metadata.mutate(datasetId)}>{i18n.t('Retry saving signal policy')}</Button>
-                                </NoticeBox>
-                            )}
-
                             {!!summary && leftOutCount > 0 && (
                                 <NoticeBox
                                     warning={!allLeftOut}
@@ -308,7 +290,7 @@ export const NewDatasetForm = ({ onCreated, guidedSetup, nameLabel, namePlacehol
                                             })}
                                     <ButtonStrip className={styles.noticeActions}>
                                         <Button small onClick={() => setShownSummary({ title: i18n.t('Import summary'), summary })}>{i18n.t('View details')}</Button>
-                                        {onCreated && hasSucceeded && metadataReady && datasetId != null && (
+                                        {onCreated && hasSucceeded && datasetId != null && (
                                             <Button small primary onClick={() => onCreated(datasetId)} dataTest="dataset-continue-button">
                                                 {i18n.t('Continue')}
                                             </Button>
