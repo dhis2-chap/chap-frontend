@@ -30,13 +30,13 @@ export const GuidedSetupLayout = () => {
     return (
         <>
             <PageHeader
-                pageTitle={i18n.t('Guided setup')}
+                pageTitle={i18n.t('Decision support setup')}
                 pageDescription={i18n.t('Three steps from your DHIS2 data to a prediction setup.')}
             />
             <div className={styles.experimental} data-test="guided-experimental">
                 <Tag neutral>{i18n.t('Experimental')}</Tag>
                 <span className={styles.muted}>
-                    {i18n.t('The guided setup is new and will change. Everything it makes is also in the menu. Tell us what works and what does not.')}
+                    {i18n.t('Decision support setup is new and will change. Everything it makes is also in the menu. Tell us what works and what does not.')}
                 </span>
                 <Button small secondary onClick={() => setIsReportingBug(true)} dataTest="guided-report-bug">{i18n.t('Report a bug')}</Button>
             </div>

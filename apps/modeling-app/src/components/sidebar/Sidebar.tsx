@@ -132,7 +132,7 @@ export const Sidebar = ({
                             <SidebarNavLink to="/guides" label={i18n.t('Guides')} />
                             <SidebarNavLink to="/settings" label={i18n.t('Settings')} />
                             {isBenchmarksAvailable && (
-                                <SidebarNavLink to="/guided" label={i18n.t('Guided setup (experimental)')} />
+                                <SidebarNavLink to="/guided" label={i18n.t('Decision support setup (experimental)')} />
                             )}
                         </SidenavItems>
                     </SidenavFooter>

@@ -24,7 +24,7 @@ export const EvaluationDetailsPage: React.FC = () => {
                         navigate(guidedReturnPath ?? '/evaluate');
                     }}
                 >
-                    {guidedReturnPath ? i18n.t('Back to guided setup') : i18n.t('Back to evaluations')}
+                    {guidedReturnPath ? i18n.t('Back to decision support setup') : i18n.t('Back to evaluations')}
                 </Button>
             </div>
 
