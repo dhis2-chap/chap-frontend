@@ -9,9 +9,11 @@ import styles from './MaskedRanges.module.css';
 
 type Props = {
     periodSettings: Dhis2PeriodSettings;
+    // Chap masks only `disease_cases`, so the ranges apply only when it is the target.
+    isTargetSupported: boolean;
 };
 
-export const MaskedRanges = ({ periodSettings }: Props) => {
+export const MaskedRanges = ({ periodSettings, isTargetSupported }: Props) => {
     const { control, setValue, formState: { errors } } = useFormContext<DatasetFormValues>();
     const { fields, append, remove } = useFieldArray({ control, name: 'maskedRanges' });
     const [ranges, periodType] = useWatch({ control, name: ['maskedRanges', 'periodType'] });
@@ -25,12 +27,17 @@ export const MaskedRanges = ({ periodSettings }: Props) => {
                     {i18n.t('Leave out disease cases from periods that do not reflect normal transmission, such as an outbreak response or a reporting gap, so models do not learn from them.')}
                 </p>
             </div>
-            {fields.length > 0 && (
+            {!isTargetSupported && (
+                <p className={styles.unsupported}>
+                    {i18n.t('Currently only available when the target column is {{column}}.', { column: 'disease_cases' })}
+                </p>
+            )}
+            {isTargetSupported && fields.length > 0 && (
                 <NoticeBox warning>
                     {i18n.t('Disease cases in these ranges are left empty. DHIS2 data is not changed.')}
                 </NoticeBox>
             )}
-            {fields.map((range, index) => (
+            {isTargetSupported && fields.map((range, index) => (
                 <div key={range.id} className={styles.range}>
                     {fixedPeriodType && (
                         <PeriodRangeField
@@ -76,7 +83,7 @@ export const MaskedRanges = ({ periodSettings }: Props) => {
                 </div>
             ))}
             <div>
-                <Button small icon={<IconAdd16 />} onClick={() => append({ start: '', end: '', name: '' })}>
+                <Button small icon={<IconAdd16 />} disabled={!isTargetSupported} onClick={() => append({ start: '', end: '', name: '' })}>
                     {i18n.t('Add masked range')}
                 </Button>
             </div>

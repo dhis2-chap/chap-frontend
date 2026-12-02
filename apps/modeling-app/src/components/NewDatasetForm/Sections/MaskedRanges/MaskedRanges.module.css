@@ -20,6 +20,13 @@
     color: var(--colors-grey700);
 }
 
+.unsupported {
+    margin: 0;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--colors-grey700);
+}
+
 .range {
     display: flex;
     flex-direction: column;

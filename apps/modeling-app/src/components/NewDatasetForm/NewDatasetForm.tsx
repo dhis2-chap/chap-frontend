@@ -99,7 +99,7 @@ export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, n
         targetColumn: isTargetColumnAvailable ? targetColumn : '',
         maskedRanges: canMask ? data.maskedRanges : [],
     });
-    // Ranges use the dataset's period type and are hidden for other targets, so clear them then.
+    // Ranges use the dataset's period type and are disabled for other targets, so clear them then.
     useEffect(() => methods.setValue('maskedRanges', []), [periodType, canMask, methods]);
     // A check describes the inputs it ran on, so clear it once they change.
     useEffect(() => {
@@ -199,8 +199,8 @@ export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, n
                                             ))}
                                         </SingleSelectField>
                                     )}
-                                    {canMask && (
-                                        <MaskedRanges periodSettings={settings} />
+                                    {isMaskingAvailable && (
+                                        <MaskedRanges periodSettings={settings} isTargetSupported={canMask} />
                                     )}
                                 </fieldset>
 
