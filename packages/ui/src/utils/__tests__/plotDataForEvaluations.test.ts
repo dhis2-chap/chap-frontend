@@ -66,6 +66,18 @@ const createEvaluationEntry = (
 });
 
 describe('plotResultsToViewData', () => {
+    it('leaves a gap when a requested interval bound is missing', () => {
+        const entry = createEvaluationEntry('202401');
+        const [split] = plotResultsToViewData([{
+            actualCases: [{ ou: entry.orgUnit, pe: entry.period, value: 2 }],
+            evaluation: createBacktest(PERIOD_TYPES.MONTH),
+            evaluationEntries: [entry, { ...entry, quantile: 0.9, value: 3 }],
+            splitPeriods: [entry.splitPeriod],
+        }], [0.1, 0.25, 0.5, 0.75, 0.9]);
+
+        expect(split.evaluation[0].models[0].data).toMatchObject({ averages: [[1]], ranges: [null] });
+    });
+
     it('orders weekly split periods chronologically', () => {
         const viewData = plotResultsToViewData([
             {

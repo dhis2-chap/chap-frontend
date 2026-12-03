@@ -53,7 +53,7 @@ export const DataPage = () => {
                     <div>
                         <h3 className={styles.title}>{i18n.t('What should the predictions help decide?')}</h3>
                         <p className={styles.description}>
-                            {i18n.t('Start with the decision, such as when to send alert signals for suspected malaria. Then import the disease cases to predict from DHIS2, with the climate and population data the models use.')}
+                            {i18n.t('Choose what to predict, then the locations, periods and covariates to import from DHIS2.')}
                         </p>
                     </div>
                     {importedDatasets.length > 0 && (
@@ -64,7 +64,7 @@ export const DataPage = () => {
                 </div>
                 <NewDatasetForm
                     onCreated={openEvaluation}
-                    prefillColumns
+                    guidedSetup
                     nameLabel={i18n.t('Decision to support')}
                     namePlaceholder={i18n.t('Alert signals for suspected malaria')}
                     submitLabel={i18n.t('Import data')}

@@ -190,7 +190,7 @@ export const usePlotDataForEvaluations = (
         const splitPeriods = evaluationQueries.flatMap(
             q => q.data?.splitPeriods || [],
         );
-        const viewData = plotResultsToViewData(allData);
+        const viewData = plotResultsToViewData(allData, quantiles);
 
         return { viewData, splitPeriods };
     }, [evaluationKey, orgUnitsKey, splitPeriod, queryDataKey]);

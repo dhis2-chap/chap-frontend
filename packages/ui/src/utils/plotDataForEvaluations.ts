@@ -142,6 +142,7 @@ const createQuantileFunc = (quantiles: number[]) => {
 
 const groupPlotDataBySplitPeriodAndOrgUnit = (
     dataForEvaluation: PlotDataResult,
+    requestedQuantiles?: number[],
 ): GroupedPlotDataResult => {
     const entriesBySplitPeriod: GroupedEntriesBySplitPeriod = new Map();
     const actualCasesByOrgUnit = new Map<string, DataElement[]>();
@@ -177,16 +178,17 @@ const groupPlotDataBySplitPeriodAndOrgUnit = (
         entriesBySplitPeriod,
         evaluation: dataForEvaluation.evaluation,
         quantileFunc: createQuantileFunc(
-            Array.from(quantiles).sort((a, b) => a - b),
+            requestedQuantiles ?? Array.from(quantiles).sort((a, b) => a - b),
         ),
     };
 };
 
 export const plotResultsToViewData = (
     data: PlotDataResult[],
+    requestedQuantiles?: number[],
 ): EvaluationForSplitPoint[] => {
     const periodType = data[0]?.evaluation?.dataset?.periodType;
-    const groupedData = data.map(groupPlotDataBySplitPeriodAndOrgUnit);
+    const groupedData = data.map(result => groupPlotDataBySplitPeriodAndOrgUnit(result, requestedQuantiles));
     const splitPeriods = new Set<string>();
     const orgUnits = new Set<string>();
 

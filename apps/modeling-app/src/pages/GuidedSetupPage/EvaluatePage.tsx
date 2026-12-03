@@ -21,17 +21,17 @@ import { ModelsSelector } from '../../components/NewEvaluationForm/DatasetEvalua
 import { fetchRunnableModel } from '../../hooks/modelsQuery';
 import { Features, useIsFeatureAvailable } from '../../hooks/useIsFeatureAvailable';
 import { useModelsToEvaluate } from '../../hooks/useModelsToEvaluate';
-import { useModelTemplates } from '../../hooks/useModelTemplates';
 import { getConfigurationName, getTemplateName } from '../../utils/configuredModelName';
 import { hasRevisionMismatch } from '../../utils/modelHealth';
 import { countPeriods } from '../../utils/periods';
 import { BenchmarkRunsIndicator } from '../BenchmarksPage/BenchmarkRunsIndicator';
-import { BenchmarkTable } from '../BenchmarksPage/BenchmarkTable';
+import { GuidedBenchmarkTable } from './GuidedBenchmarkTable';
 import { getModelsWithRun, makeBenchmarkRequest } from '../BenchmarksPage/benchmarkUtils';
 import { backtestSpecificationQuery } from '../BenchmarksPage/useBacktestSpecification';
 import { CustomConfigurationModal } from './CustomConfigurationModal';
 import { FailedRunsNotice } from './FailedRunsNotice';
-import { type ConfigurationChoice, DEFAULT_TRIALS, getTrials, type ModelChoice, ModelConfigurations, TUNE } from './ModelConfigurations';
+import { type ConfigurationChoice, type ModelChoice, ModelConfigurations, TUNE } from './ModelConfigurations';
+import { DEFAULT_TRIALS, findModelTemplate, getTunedOptions, startTuning } from '../../utils/modelTuning';
 import { StepNav } from './StepNav';
 import { isSameParameters, pickParameters } from './guidedStatus';
 import { useGuided } from './useGuidedProgress';
@@ -59,8 +59,7 @@ export const EvaluatePage = () => {
     const parametersForm = useForm<z.infer<typeof parametersSchema>>({ resolver: zodResolver(parametersSchema), mode: 'onTouched' });
     const draftParameters = useWatch({ control: parametersForm.control, name: 'backtestParameters' });
     const parameters = savedParameters ?? draftParameters;
-    const { models: allModels = [], isLoading, error } = useModelsToEvaluate();
-    const { modelTemplates } = useModelTemplates();
+    const { models: allModels = [], modelTemplates, isLoading, error } = useModelsToEvaluate();
     const { isAvailable: canTune } = useIsFeatureAvailable(Features.HYPERPARAMETER_TUNING);
     // What to evaluate for each chosen modeling package, by its name: one of its configured models, or tuning.
     const [choices, setChoices] = useState<Record<string, ConfigurationChoice>>({});
@@ -89,10 +88,10 @@ export const EvaluatePage = () => {
     // A model that is running has no result yet, but does not need to be started again.
     const runningModelIds = runningJobs.map(({ job }) => job.model_id);
     const modelChoices: ModelChoice[] = Object.entries(choices).map(([templateName, selected]) => {
-        const template = modelTemplates?.find(item => item.name === templateName);
         const items = configurations.get(templateName) ?? [];
         const defaultModel = getDefaultModel(items);
-        const canTuneTemplate = Object.keys(template?.hpoSearchSpace ?? {}).length > 0;
+        const template = findModelTemplate(modelTemplates, defaultModel ?? items[0]);
+        const tunedOptions = getTunedOptions(template);
         return {
             templateName,
             selected,
@@ -102,8 +101,8 @@ export const EvaluatePage = () => {
             displayName: template?.displayName || items[0]?.displayName || templateName,
             tuningUnavailable: !canTune
                 ? i18n.t('needs Chap Core 2.9.0 or newer')
-                : !canTuneTemplate ? i18n.t('not supported by this modeling package') : undefined,
-            tunedOptions: Object.keys(template?.hpoSearchSpace ?? {}),
+                : !tunedOptions.length ? i18n.t('not supported by this modeling package') : undefined,
+            tunedOptions,
             trials: trials[templateName] ?? DEFAULT_TRIALS,
             comparesWithDefault: !!defaultModel && !evaluatedModels.includes(defaultModel) && !runningModelIds.includes(defaultModel.id),
         };
@@ -150,13 +149,14 @@ export const EvaluatePage = () => {
             const tuning = await Promise.allSettled(tunedChoices.map(async (choice) => {
                 if (specificationId == null || choice.templateId == null) throw new Error(i18n.t('Tuning adds to the results of a setup. Evaluate a model first.'));
                 const defaultModel = getDefaultModel(choice.configurations);
-                return BacktestsService.createHpoBacktestV1AnalyticsCreateHpoBacktestPost({
-                    name: `${dataset!.name}/${i18n.t('{{model}} (tuned)', { model: choice.displayName, interpolation: { escapeValue: false } })}`,
+                return startTuning({
+                    name: dataset!.name,
+                    modelName: choice.displayName,
                     modelTemplateId: choice.templateId,
                     backtestSpecificationId: specificationId,
                     // Tuned with the covariates the default configuration comes with.
                     additionalContinuousCovariates: defaultModel?.additionalContinuousCovariates ?? [],
-                    nTrials: getTrials(choice),
+                    nTrials: choice.trials,
                 });
             }));
             const failed = tunedChoices.filter((_, index) => tuning[index].status === 'rejected');
@@ -352,7 +352,7 @@ export const EvaluatePage = () => {
                     )}
                     {runs.length > 0 ? (
                         // The results are for comparing; which model to use is chosen on the next step, so a row only says when it is in use.
-                        <BenchmarkTable
+                        <GuidedBenchmarkTable
                             specification={specification}
                             title={i18n.t('Evaluation table')}
                             actions={(

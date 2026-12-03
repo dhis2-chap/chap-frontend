@@ -14,7 +14,7 @@ import {
 import { NameInput } from '../ModelExecutionForm/Sections/NameInput';
 import { PeriodSelector } from '../ModelExecutionForm/Sections/PeriodSelector';
 import { LocationSelector } from '../ModelExecutionForm/Sections/LocationSelector';
-import { DatasetColumns } from './Sections/DatasetColumns';
+import { ColumnDataItem, DatasetColumns } from './Sections/DatasetColumns';
 import { MaskedRanges } from './Sections/MaskedRanges';
 import { ModelSupport } from './Sections/ModelSupport';
 import { type DatasetFormValues, EMPTY_COLUMN, resolveTargetColumn, useDatasetFormState } from './hooks/useDatasetFormState';
@@ -41,17 +41,17 @@ import styles from './NewDatasetForm.module.css';
 type Props = {
     /** Called with the new dataset, instead of offering where to go next. */
     onCreated?: (datasetId: number) => void;
-    /** Start with the columns that let the most models run and that several models read, leaving only the DHIS2 data items to pick. */
-    prefillColumns?: boolean;
+    /** Guided setup asks for the target data first and prefills the covariates the models read. */
+    guidedSetup?: boolean;
     /** What the name stands for, where the page asks for something more specific than a dataset name. */
     nameLabel?: string;
     namePlaceholder?: string;
     submitLabel?: string;
 };
 
-export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, namePlaceholder, submitLabel }: Props) => {
+export const NewDatasetForm = ({ onCreated, guidedSetup = false, nameLabel, namePlaceholder, submitLabel }: Props) => {
     const { settings, isLoading: isSettingsLoading, error: settingsError } = useDhis2PeriodSettings();
-    const methods = useDatasetFormState(settings);
+    const methods = useDatasetFormState(settings, guidedSetup);
     const [progress, setProgress] = useState('');
     const {
         createDataset,
@@ -119,17 +119,17 @@ export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, n
     }, [hasSucceeded, datasetId, leftOutCount, onCreated]);
     const hasPrefilled = useRef(false);
     useEffect(() => {
-        const prefill = getPrefillColumns(support);
-        if (!prefillColumns || hasPrefilled.current || !prefill.length || columnValues.length) return;
+        if (!guidedSetup || hasPrefilled.current || !models?.length || columnValues.length !== 1) return;
+        const covariates = getPrefillColumns(getModelSupport([], periodType, models)).filter(name => name !== 'disease_cases');
+        // Nothing to add for this period type (say, a weekly-only catalog on a monthly form); try again when it changes.
+        if (!covariates.length) return;
         hasPrefilled.current = true;
-        // Reset instead of append, so leaving an untouched form does not ask for confirmation.
+        const values = methods.getValues();
         methods.reset({
-            ...methods.getValues(),
-            columns: prefill
-                .sort((a, b) => Number(b === 'disease_cases') - Number(a === 'disease_cases'))
-                .map(covariateName => ({ ...EMPTY_COLUMN, covariateName })),
-        });
-    }, [prefillColumns, support, columnValues.length, methods]);
+            ...values,
+            columns: [...values.columns, ...covariates.map(covariateName => ({ ...EMPTY_COLUMN, covariateName }))],
+        }, { keepDirty: true });
+    }, [guidedSetup, models, periodType, columnValues.length, methods]);
     const periodCount = countPeriods(fromPeriodId, toPeriodId, settings.calendar);
     const minimumEvaluationPeriods = getMinimumEvaluationPeriods(
         periodType,
@@ -168,6 +168,17 @@ export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, n
                                         placeholder={namePlaceholder ?? i18n.t('EWARS data 22-24')}
                                     />
 
+                                    {guidedSetup && (
+                                        <div className={styles.decisionFields}>
+                                            <ColumnDataItem
+                                                index={0}
+                                                field={columns.fields[0]}
+                                                label={i18n.t('Target data to predict')}
+                                                suggestedItemIds={previousDataItems.get('disease_cases')}
+                                            />
+                                        </div>
+                                    )}
+
                                     <PeriodSelector
                                         periodSettings={settings}
                                         periodSettingsError={settingsError}
@@ -177,13 +188,14 @@ export const NewDatasetForm = ({ onCreated, prefillColumns = false, nameLabel, n
                                     <LocationSelector />
 
                                     <DatasetColumns
+                                        separateTarget={guidedSetup}
                                         columns={columns}
                                         suggestions={suggestions}
                                         onAddColumn={name => addColumns([name])}
                                         previousDataItems={previousDataItems}
                                     />
 
-                                    {isTargetColumnAvailable && columnNames.length > 0 && (
+                                    {!guidedSetup && isTargetColumnAvailable && columnNames.length > 0 && (
                                         <SingleSelectField
                                             className={styles.targetColumn}
                                             label={i18n.t('Target column')}

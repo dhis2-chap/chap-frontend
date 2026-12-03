@@ -1,10 +1,12 @@
 import i18n from '@dhis2/d2-i18n';
-import { CircularLoader } from '@dhis2/ui';
+import { useState } from 'react';
+import { Button, CircularLoader } from '@dhis2/ui';
 import type { PredictionSetupReadWithPredictions } from '@dhis2-chap/ui';
 import { convertServerToClientPeriod, PERIOD_TYPES } from '@dhis2-chap/core';
 import { Widget } from '@dhis2-chap/ui';
 import { format } from 'date-fns';
 import { useBacktestById } from '../../../../hooks/useBacktestById';
+import { ViewModelInfoModal } from '../../Models/ModelsTable/ModelActionsMenu/ViewModelInfoModal';
 import styles from './SummaryWidget.module.css';
 
 const EMPTY_VALUE = '-';
@@ -65,6 +67,7 @@ export const SummaryWidget = ({
 }: Props) => {
     const { backtest } = useBacktestById(predictionSetup?.backtestId);
     const trainingFirstPeriod = periodConverter(backtest?.dataset.firstPeriod, predictionSetup?.periodType);
+    const [isModelInfoOpen, setIsModelInfoOpen] = useState(false);
 
     return (
         <Widget
@@ -90,6 +93,11 @@ export const SummaryWidget = ({
                     <div className={styles.row}>
                         <span className={styles.label}>{i18n.t('Model')}</span>
                         <span className={styles.value}>{getModelName(predictionSetup)}</span>
+                        {predictionSetup.configuredModel && (
+                            <Button small secondary className={styles.action} onClick={() => setIsModelInfoOpen(true)} dataTest="prediction-setup-model-settings">
+                                {i18n.t('View model settings')}
+                            </Button>
+                        )}
                     </div>
                     <div className={styles.row}>
                         <span className={styles.label}>{i18n.t('Period type')}</span>
@@ -134,6 +142,9 @@ export const SummaryWidget = ({
                         <span className={styles.value}>{formatDate(predictionSetup.created)}</span>
                     </div>
                 </div>
+            )}
+            {isModelInfoOpen && predictionSetup?.configuredModel && (
+                <ViewModelInfoModal id={predictionSetup.configuredModel.id} onClose={() => setIsModelInfoOpen(false)} />
             )}
         </Widget>
     );

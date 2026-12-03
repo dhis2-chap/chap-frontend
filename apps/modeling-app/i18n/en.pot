@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-02T10:12:48.206Z\n"
-"PO-Revision-Date: 2026-12-02T10:12:48.207Z\n"
+"POT-Creation-Date: 2026-12-02T22:59:48.917Z\n"
+"PO-Revision-Date: 2026-12-02T22:59:48.917Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -62,8 +62,8 @@ msgstr "Models"
 msgid "New model"
 msgstr "New model"
 
-msgid "Back to guided setup"
-msgstr "Back to guided setup"
+msgid "Back to decision support setup"
+msgstr "Back to decision support setup"
 
 msgid "Colour"
 msgstr "Colour"
@@ -1050,6 +1050,9 @@ msgstr "Dataset name"
 msgid "EWARS data 22-24"
 msgstr "EWARS data 22-24"
 
+msgid "Target data to predict"
+msgstr "Target data to predict"
+
 msgid "Target column"
 msgstr "Target column"
 
@@ -1133,6 +1136,12 @@ msgid_plural "Read by {{count}} models"
 msgstr[0] "Read by {{count}} model"
 msgstr[1] "Read by {{count}} models"
 
+msgid "DHIS2 data item"
+msgstr "DHIS2 data item"
+
+msgid "Select a data item"
+msgstr "Select a data item"
+
 msgid "Data columns"
 msgstr "Data columns"
 
@@ -1144,12 +1153,6 @@ msgstr "No columns yet. Add a suggested column or one from Model support."
 
 msgid "Column name"
 msgstr "Column name"
-
-msgid "DHIS2 data item"
-msgstr "DHIS2 data item"
-
-msgid "Select a data item"
-msgstr "Select a data item"
 
 msgid "Remove column"
 msgstr "Remove column"
@@ -1290,6 +1293,15 @@ msgstr "No future-weather providers are available."
 msgid "Error loading datasets or models"
 msgstr "Error loading datasets or models"
 
+msgid "Evaluation queued, but tuning could not start"
+msgstr "Evaluation queued, but tuning could not start"
+
+msgid "Retry tuning"
+msgstr "Retry tuning"
+
+msgid "Continue without tuning"
+msgstr "Continue without tuning"
+
 msgid "No saved datasets yet"
 msgstr "No saved datasets yet"
 
@@ -1331,6 +1343,19 @@ msgstr "Pick a dataset first"
 
 msgid "Pick a target column first"
 msgstr "Pick a target column first"
+
+msgid "Tune automatically (experimental)"
+msgstr "Tune automatically (experimental)"
+
+msgid ""
+"Choose a model to evaluate a tuned configuration alongside the selected "
+"models."
+msgstr ""
+"Choose a model to evaluate a tuned configuration alongside the selected "
+"models."
+
+msgid "No tuning"
+msgstr "No tuning"
 
 msgid "No compatible model"
 msgstr "No compatible model"
@@ -1374,6 +1399,25 @@ msgstr "Could not check model forecast limits"
 
 msgid "Unsupported forecast periods"
 msgstr "Unsupported forecast periods"
+
+msgid "Configurations to try"
+msgstr "Configurations to try"
+
+msgid ""
+"Chap tries {{trials}} configurations with different values of {{options}}. "
+"It scores each on the periods the evaluation trains on and evaluates the "
+"best one as a new configured model."
+msgstr ""
+"Chap tries {{trials}} configurations with different values of {{options}}. "
+"It scores each on the periods the evaluation trains on and evaluates the "
+"best one as a new configured model."
+
+msgid ""
+"The default configuration is evaluated as well, so you can see what tuning "
+"adds."
+msgstr ""
+"The default configuration is evaluated as well, so you can see what tuning "
+"adds."
 
 msgid "Enter a whole number greater than zero"
 msgstr "Enter a whole number greater than zero"
@@ -1782,6 +1826,9 @@ msgstr[1] "{{count}} {{label}}"
 msgid "Configuration"
 msgstr "Configuration"
 
+msgid "View model settings"
+msgstr "View model settings"
+
 msgid "location"
 msgstr "location"
 
@@ -2100,8 +2147,8 @@ msgstr "Create prediction setup"
 msgid "Compare with..."
 msgstr "Compare with..."
 
-msgid "Continue in guided setup"
-msgstr "Continue in guided setup"
+msgid "Continue in decision support setup"
+msgstr "Continue in decision support setup"
 
 msgid "Prediction setup created"
 msgstr "Prediction setup created"
@@ -2816,15 +2863,6 @@ msgstr "Organisation units without outbreaks"
 msgid "Organisation units with unavailable thresholds"
 msgstr "Organisation units with unavailable thresholds"
 
-msgid "Unable to load observed cases"
-msgstr "Unable to load observed cases"
-
-msgid "The forecast is still available."
-msgstr "The forecast is still available."
-
-msgid "Loading observed cases"
-msgstr "Loading observed cases"
-
 msgid "Remove filter"
 msgstr "Remove filter"
 
@@ -2855,11 +2893,14 @@ msgstr "No organisation units match the selected filters."
 msgid "Dashboard"
 msgstr "Dashboard"
 
-msgid "Guided setup (experimental)"
-msgstr "Guided setup (experimental)"
+msgid "Evaluate"
+msgstr "Evaluate"
 
-msgid "All tools"
-msgstr "All tools"
+msgid "Overview"
+msgstr "Overview"
+
+msgid "Decision support setup (experimental)"
+msgstr "Decision support setup (experimental)"
 
 msgid "Report a bug"
 msgstr "Report a bug"
@@ -2937,6 +2978,9 @@ msgstr "Back to evaluation"
 msgid "Select base evaluation"
 msgstr "Select base evaluation"
 
+msgid "Select evaluation to compare with"
+msgstr "Select evaluation to compare with"
+
 msgid "Location(s)"
 msgstr "Location(s)"
 
@@ -2996,9 +3040,6 @@ msgstr "All data items"
 
 msgid "No compatible evaluations found"
 msgstr "No compatible evaluations found"
-
-msgid "Select evaluation to compare with"
-msgstr "Select evaluation to compare with"
 
 msgid "No evaluations found"
 msgstr "No evaluations found"
@@ -3266,6 +3307,9 @@ msgstr "Score of {{reference}}, which the other rows are compared with"
 msgid "Best score among these runs"
 msgstr "Best score among these runs"
 
+msgid "Compare forecasts"
+msgstr "Compare forecasts"
+
 msgid ""
 "Scores compared with {{reference}}, aggregated across all splits and "
 "organisation units. Positive means better than {{reference}}, negative "
@@ -3516,13 +3560,11 @@ msgid "What should the predictions help decide?"
 msgstr "What should the predictions help decide?"
 
 msgid ""
-"Start with the decision, such as when to send alert signals for suspected "
-"malaria. Then import the disease cases to predict from DHIS2, with the "
-"climate and population data the models use."
+"Choose what to predict, then the locations, periods and covariates to "
+"import from DHIS2."
 msgstr ""
-"Start with the decision, such as when to send alert signals for suspected "
-"malaria. Then import the disease cases to predict from DHIS2, with the "
-"climate and population data the models use."
+"Choose what to predict, then the locations, periods and covariates to "
+"import from DHIS2."
 
 msgid "Decision to support"
 msgstr "Decision to support"
@@ -3550,9 +3592,6 @@ msgstr "not supported by this modeling package"
 
 msgid "Tuning adds to the results of a setup. Evaluate a model first."
 msgstr "Tuning adds to the results of a setup. Evaluate a model first."
-
-msgid "{{model}} (tuned)"
-msgstr "{{model}} (tuned)"
 
 msgid ""
 "A setup keeps its backtest parameters, so its results can be compared. To "
@@ -3737,17 +3776,17 @@ msgid "What it predicted, and what happened"
 msgstr "What it predicted, and what happened"
 
 msgid ""
-"The shaded range is where the model expected the numbers to land, up to "
-"{{count}} periods ahead. The orange line is what happened."
+"The outer band shows the central 80% prediction interval, up to {{count}} "
+"periods ahead. The orange line shows what happened in this location."
 msgid_plural ""
-"The shaded range is where the model expected the numbers to land, up to "
-"{{count}} periods ahead. The orange line is what happened."
+"The outer band shows the central 80% prediction interval, up to {{count}} "
+"periods ahead. The orange line shows what happened in this location."
 msgstr[0] ""
-"The shaded range is where the model expected the numbers to land, up to "
-"{{count}} periods ahead. The orange line is what happened."
+"The outer band shows the central 80% prediction interval, up to {{count}} "
+"periods ahead. The orange line shows what happened in this location."
 msgstr[1] ""
-"The shaded range is where the model expected the numbers to land, up to "
-"{{count}} periods ahead. The orange line is what happened."
+"The outer band shows the central 80% prediction interval, up to {{count}} "
+"periods ahead. The orange line shows what happened in this location."
 
 msgid "Could not load the forecasts"
 msgstr "Could not load the forecasts"
@@ -3755,25 +3794,21 @@ msgstr "Could not load the forecasts"
 msgid "No forecasts for this location."
 msgstr "No forecasts for this location."
 
-msgid ""
-"What happened was inside the predicted range in {{inside}} of {{scored}} "
-"periods."
-msgstr ""
-"What happened was inside the predicted range in {{inside}} of {{scored}} "
-"periods."
+msgid "Forecast comparison"
+msgstr "Forecast comparison"
 
-msgid "Guided setup"
-msgstr "Guided setup"
+msgid "Decision support setup"
+msgstr "Decision support setup"
 
 msgid "Three steps from your DHIS2 data to a prediction setup."
 msgstr "Three steps from your DHIS2 data to a prediction setup."
 
 msgid ""
-"The guided setup is new and will change. Everything it makes is also in the "
-"menu. Tell us what works and what does not."
+"Decision support setup is new and will change. Everything it makes is also "
+"in the menu. Tell us what works and what does not."
 msgstr ""
-"The guided setup is new and will change. Everything it makes is also in the "
-"menu. Tell us what works and what does not."
+"Decision support setup is new and will change. Everything it makes is also "
+"in the menu. Tell us what works and what does not."
 
 msgid "Could not load your setup"
 msgstr "Could not load your setup"
@@ -3799,32 +3834,8 @@ msgstr "{{configuration}} (evaluated)"
 msgid "Tune automatically ({{reason}})"
 msgstr "Tune automatically ({{reason}})"
 
-msgid "Tune automatically (experimental)"
-msgstr "Tune automatically (experimental)"
-
 msgid "Set your own configuration…"
 msgstr "Set your own configuration…"
-
-msgid "Configurations to try"
-msgstr "Configurations to try"
-
-msgid ""
-"Chap tries {{trials}} configurations with different values of {{options}}. "
-"It scores each on the periods the evaluation trains on and evaluates the "
-"best one as a new configured model. Each one is a full training run, so "
-"more take longer."
-msgstr ""
-"Chap tries {{trials}} configurations with different values of {{options}}. "
-"It scores each on the periods the evaluation trains on and evaluates the "
-"best one as a new configured model. Each one is a full training run, so "
-"more take longer."
-
-msgid ""
-"The default configuration is evaluated as well, so you can see what tuning "
-"adds."
-msgstr ""
-"The default configuration is evaluated as well, so you can see what tuning "
-"adds."
 
 msgid "Does it beat a simple baseline?"
 msgstr "Does it beat a simple baseline?"
@@ -3859,28 +3870,6 @@ msgstr "Not compared yet"
 
 msgid "Chap evaluates the baseline models in the background. Come back in a moment."
 msgstr "Chap evaluates the baseline models in the background. Come back in a moment."
-
-msgid "Is it right about how sure it is?"
-msgstr "Is it right about how sure it is?"
-
-msgid "Yes, {{share}} of the actual values were inside its range"
-msgstr "Yes, {{share}} of the actual values were inside its range"
-
-msgid "Partly, {{share}} of the actual values were inside its range"
-msgstr "Partly, {{share}} of the actual values were inside its range"
-
-msgid "No, only {{share}} of the actual values were inside its range"
-msgstr "No, only {{share}} of the actual values were inside its range"
-
-msgid ""
-"A model gives a range it expects {{target}} of the values to fall in. Fewer "
-"means it is too sure of itself, so its signals can mislead."
-msgstr ""
-"A model gives a range it expects {{target}} of the values to fall in. Fewer "
-"means it is too sure of itself, so its signals can mislead."
-
-msgid "Expected {{target}}"
-msgstr "Expected {{target}}"
 
 msgid "Prediction setup with {{models}}"
 msgstr "Prediction setup with {{models}}"
@@ -3936,9 +3925,6 @@ msgstr "Decision and data"
 
 msgid "Say what the predictions should help decide, and import the data from DHIS2."
 msgstr "Say what the predictions should help decide, and import the data from DHIS2."
-
-msgid "Evaluate"
-msgstr "Evaluate"
 
 msgid ""
 "Choose how far ahead to predict, test modeling packages on the data with a "
@@ -4111,6 +4097,9 @@ msgid ""
 msgstr ""
 "{{model}} can no longer run because its service changed after you selected "
 "it. Choose another model and try again."
+
+msgid "{{model}} (tuned)"
+msgstr "{{model}} (tuned)"
 
 msgid "{{stdMultiplier}} standard deviations above seasonal mean"
 msgstr "{{stdMultiplier}} standard deviations above seasonal mean"

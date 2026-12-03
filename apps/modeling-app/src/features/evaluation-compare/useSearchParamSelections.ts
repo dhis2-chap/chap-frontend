@@ -86,6 +86,9 @@ export const useSelectedEvaluations = () => {
                         PARAMS_KEYS.baseEvaluation,
                         baseEvaluationId,
                     );
+                    if (updatedParams.get(PARAMS_KEYS.comparisonEvaluation) === baseEvaluationId) {
+                        updatedParams.delete(PARAMS_KEYS.comparisonEvaluation);
+                    }
                 } else {
                     updatedParams.delete(PARAMS_KEYS.baseEvaluation);
                 }
@@ -133,14 +136,16 @@ export type EvaluationControllerResult = {
     baseEvaluation: BacktestRead | undefined;
     comparisonEvaluation: BacktestRead | undefined;
     evaluations: BacktestRead[] | undefined;
+    comparisonOptions?: BacktestRead[];
 } & Pick<
     ReturnType<typeof useSelectedEvaluations>,
     'setBaseEvaluation' | 'setComparisonEvaluation'
 >;
 
 export const useSelectedEvaluationsController =
-    (): EvaluationControllerResult => {
-        const { backtests } = useBacktests();
+    (runs?: BacktestRead[]): EvaluationControllerResult => {
+        const all = useBacktests(!runs);
+        const backtests = runs ?? all.backtests;
         const {
             baseEvaluation,
             comparisonEvaluation,
@@ -158,6 +163,7 @@ export const useSelectedEvaluationsController =
             setBaseEvaluation,
             setComparisonEvaluation,
             evaluations: backtests,
+            comparisonOptions: runs && [...runs.filter(run => run.id !== selectedBase?.id), ...baselines],
         };
     };
 

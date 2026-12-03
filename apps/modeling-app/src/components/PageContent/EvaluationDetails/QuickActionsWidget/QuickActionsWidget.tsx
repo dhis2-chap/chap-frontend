@@ -132,7 +132,7 @@ export const QuickActionsWidget = ({
                                 icon={<IconArrowRight16 />}
                                 className={styles.actionButton}
                             >
-                                {i18n.t('Continue in guided setup')}
+                                {i18n.t('Continue in decision support setup')}
                             </Button>
                         )}
                     </div>

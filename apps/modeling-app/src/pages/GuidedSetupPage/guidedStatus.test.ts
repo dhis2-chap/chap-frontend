@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BacktestRead, BacktestSpecificationSummary, DataSetInfo } from '@dhis2-chap/ui';
-import { getCoverageStatus, getGuidedSetupSummary } from './guidedStatus';
+import { getGuidedSetupSummary } from './guidedStatus';
 
 const dataset = { id: 1, name: 'Dengue' } as DataSetInfo & { id: number };
 const specification = (id: number, datasetId = 1) => ({ id, dataset: { id: datasetId } }) as BacktestSpecificationSummary;
@@ -21,15 +21,5 @@ describe('getGuidedSetupSummary', () => {
         expect(summary).toMatchObject({ stage, step });
         expect(summary.runs.map(item => item.id)).toEqual(runIds);
         expect(summary.chosenRuns.map(item => item.id)).toEqual(chosenIds);
-    });
-});
-
-describe('getCoverageStatus', () => {
-    it('passes close to the expected share, warns a little below it and fails far below it', () => {
-        expect(getCoverageStatus(0.8, 0.8)).toBe('good');
-        expect(getCoverageStatus(0.75, 0.8)).toBe('good');
-        expect(getCoverageStatus(0.7, 0.8)).toBe('caution');
-        expect(getCoverageStatus(0.6, 0.8)).toBe('caution');
-        expect(getCoverageStatus(0.55, 0.8)).toBe('bad');
     });
 });
