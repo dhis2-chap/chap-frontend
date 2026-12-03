@@ -10,9 +10,11 @@ const HISTORY_PERIODS = 12;
  */
 export const stitchForecasts = (windows: HighChartsData[]): HighChartsData => {
     const data: Required<HighChartsData> = { periods: [], ranges: [], averages: [], midranges: [], realValues: [] };
-    const first = windows.find(window => window.ranges.some(range => range != null));
+    /** A median or an interval; either can be missing without the other. */
+    const hasForecast = (window: HighChartsData, index: number) => window.ranges[index] != null || window.averages[index] != null;
+    const first = windows.find(window => window.periods.some((_, index) => hasForecast(window, index)));
     if (!first) return data;
-    const firstForecast = first.ranges.findIndex(range => range != null);
+    const firstForecast = first.periods.findIndex((_, index) => hasForecast(first, index));
 
     /** A period without a forecast: history before the first one, or a period between windows. */
     const pushActual = (window: HighChartsData, index: number) => {
@@ -27,7 +29,7 @@ export const stitchForecasts = (windows: HighChartsData[]): HighChartsData => {
         pushActual(first, index);
     }
     windows.forEach(window => window.periods.forEach((period, index) => {
-        if (window.ranges[index] == null || data.periods.includes(period)) return;
+        if (!hasForecast(window, index) || data.periods.includes(period)) return;
         // Splits further apart than they forecast leave periods no window predicted. They are kept, so the chart does not join the windows across them.
         const previous = window.periods.indexOf(data.periods[data.periods.length - 1]);
         if (previous !== -1) {

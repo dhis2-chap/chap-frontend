@@ -1,4 +1,4 @@
-import { useCallback, useRef, type ComponentProps } from 'react';
+import { useCallback, useRef, useState, type ComponentProps } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import { Widget } from '@dhis2-chap/ui';
 import { useSearchParams } from 'react-router-dom';
@@ -12,8 +12,11 @@ export const GuidedBenchmarkTable = (props: ComponentProps<typeof BenchmarkTable
     const sectionRef = useRef<HTMLElement>(null);
     const { backtests } = props.specification;
     const isOpen = backtests.some(run => String(run.id) === params.get('baseEvaluation'));
+    // Remounts the comparison for each opened row, so its locations fall back to the defaults.
+    const [openCount, setOpenCount] = useState(0);
 
     const compare = useCallback((baseId?: number, comparisonId?: number) => {
+        setOpenCount(count => count + 1);
         setParams((previous) => {
             const next = new URLSearchParams(previous);
             for (const key of ['baseEvaluation', 'comparisonEvaluation', 'orgUnit', 'splitPeriod']) next.delete(key);
@@ -40,7 +43,7 @@ export const GuidedBenchmarkTable = (props: ComponentProps<typeof BenchmarkTable
             <section ref={sectionRef} className={styles.comparison} aria-label={i18n.t('Forecast comparison')}>
                 <Widget header={i18n.t('Compare forecasts')} open={isOpen} onOpen={openDefault} onClose={() => compare()}>
                     <div className={styles.comparisonContent}>
-                        <EvaluationCompare runs={backtests} inline />
+                        <EvaluationCompare key={openCount} runs={backtests} inline />
                     </div>
                 </Widget>
             </section>

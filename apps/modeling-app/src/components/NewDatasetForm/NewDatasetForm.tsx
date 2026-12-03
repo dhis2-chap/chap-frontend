@@ -120,8 +120,10 @@ export const NewDatasetForm = ({ onCreated, guidedSetup = false, nameLabel, name
     const hasPrefilled = useRef(false);
     useEffect(() => {
         if (!guidedSetup || hasPrefilled.current || !models?.length || columnValues.length !== 1) return;
-        hasPrefilled.current = true;
         const covariates = getPrefillColumns(getModelSupport([], periodType, models)).filter(name => name !== 'disease_cases');
+        // Nothing to add for this period type (say, a weekly-only catalog on a monthly form); try again when it changes.
+        if (!covariates.length) return;
+        hasPrefilled.current = true;
         const values = methods.getValues();
         methods.reset({
             ...values,

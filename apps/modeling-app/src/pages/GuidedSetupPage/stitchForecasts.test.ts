@@ -15,13 +15,21 @@ const forecastWindow = (start: number, median: number): HighChartsData => ({
 
 describe('stitchForecasts', () => {
     it('joins the windows into one series with the history before them', () => {
-        // A window without an interval is skipped.
-        const missingInterval = { ...forecastWindow(0, 0), ranges: PERIODS.map(() => null) };
-        const data = stitchForecasts([missingInterval, forecastWindow(2, 30), forecastWindow(3, 50)]);
+        const data = stitchForecasts([forecastWindow(2, 30), forecastWindow(3, 50)]);
 
         expect(data.periods).toEqual(PERIODS);
         expect(data.realValues).toEqual(ACTUAL);
         expect(data.ranges).toEqual([null, null, [25, 35], [25, 35], [45, 55]]);
+    });
+
+    it('keeps a median whose interval is missing', () => {
+        const window = forecastWindow(1, 20);
+        window.ranges[1] = null;
+        const data = stitchForecasts([window]);
+
+        expect(data.periods).toEqual(PERIODS.slice(0, 3));
+        expect(data.ranges).toEqual([null, null, [15, 25]]);
+        expect(data.averages).toEqual([null, [20], [20]]);
     });
 
     it('keeps the forecast made longest before a period', () => {
