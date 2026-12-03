@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-02T22:59:48.917Z\n"
-"PO-Revision-Date: 2026-12-02T22:59:48.917Z\n"
+"POT-Creation-Date: 2026-12-03T06:16:29.660Z\n"
+"PO-Revision-Date: 2026-12-03T06:16:29.660Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -2862,6 +2862,12 @@ msgstr "Organisation units without outbreaks"
 
 msgid "Organisation units with unavailable thresholds"
 msgstr "Organisation units with unavailable thresholds"
+
+msgid "Unable to load observed cases"
+msgstr "Unable to load observed cases"
+
+msgid "Loading observed cases"
+msgstr "Loading observed cases"
 
 msgid "Remove filter"
 msgstr "Remove filter"

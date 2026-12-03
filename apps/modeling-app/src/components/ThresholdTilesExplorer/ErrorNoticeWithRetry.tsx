@@ -5,7 +5,7 @@ import styles from './ErrorNoticeWithRetry.module.css';
 
 type Props = {
     title: string;
-    children: ReactNode;
+    children?: ReactNode;
     onRetry?: () => void;
 };
 

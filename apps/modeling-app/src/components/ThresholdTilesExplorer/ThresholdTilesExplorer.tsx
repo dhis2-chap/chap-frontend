@@ -175,9 +175,7 @@ const ThresholdTile = memo(function ThresholdTile({
             </div>
             <div className={styles.chart}>
                 {observations.isError && (
-                    <ErrorNoticeWithRetry title={i18n.t('Unable to load observed cases')} onRetry={observations.refetch}>
-                        {i18n.t('The forecast is still available.')}
-                    </ErrorNoticeWithRetry>
+                    <ErrorNoticeWithRetry title={i18n.t('Unable to load observed cases')} onRetry={observations.refetch} />
                 )}
                 {observations.isInitialLoading
                     ? <CircularLoader small aria-label={i18n.t('Loading observed cases')} />
@@ -337,13 +335,15 @@ export const ThresholdTilesExplorer = ({
         ))
     ), [activeStatusFilter, isStatusFilterShown, selectedAlertLevels, alertsByOrgUnit, normalizedRegionSearch, tiles]);
 
-    const batches = useMemo(() => {
-        const groups: string[][] = [];
-        for (let start = 0; start < filteredTiles.length; start += TILE_BATCH_SIZE) {
-            groups.push(filteredTiles.slice(start, start + TILE_BATCH_SIZE).map(tile => tile.orgUnitId));
+    // Group the unfiltered tiles so filtering and searching reuse cached queries.
+    const batchByOrgUnit = useMemo(() => {
+        const batches = new Map<string, string[]>();
+        for (let start = 0; start < tiles.length; start += TILE_BATCH_SIZE) {
+            const batch = tiles.slice(start, start + TILE_BATCH_SIZE).map(tile => tile.orgUnitId);
+            batch.forEach(orgUnitId => batches.set(orgUnitId, batch));
         }
-        return groups;
-    }, [filteredTiles]);
+        return batches;
+    }, [tiles]);
 
     const shiftZoom = useCallback((direction: 1 | -1) => {
         setZoomRange((prev) => {
@@ -522,7 +522,7 @@ export const ThresholdTilesExplorer = ({
                                     <ThresholdTile
                                         datasetId={datasetId}
                                         historyPeriods={historyPeriods}
-                                        orgUnitBatch={batches[Math.floor(index / TILE_BATCH_SIZE)]}
+                                        orgUnitBatch={batchByOrgUnit.get(filteredTiles[index].orgUnitId) ?? []}
                                         predictionTargetName={predictionTargetName}
                                         selectedProbability={selectedProbability}
                                         showThresholds={showThresholds}
