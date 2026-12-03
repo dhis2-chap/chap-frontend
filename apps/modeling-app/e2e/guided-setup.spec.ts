@@ -18,7 +18,7 @@ test('goes from DHIS2 data to a prediction setup through the three guided steps'
         name: `${name} policy`,
         levels: [{ name: 'Watch', outputCode: '1', thresholdParams: { type: 'percentile', quantile: 0.5 }, exceedanceThreshold: 0.5 }],
     };
-    await readJson<DataBaseResponse>(await page.request.post(chapUrl('/v1/crud/alert-policies'), { data: policy }), 'Create signal policy');
+    const { id: policyId } = await readJson<DataBaseResponse>(await page.request.post(chapUrl('/v1/crud/alert-policies'), { data: policy }), 'Create signal policy');
 
     // Step 1 starts the setup with what to decide and the data for it. With nothing imported yet
     // the form is already open; otherwise the step shows the newest setup, and another decision starts a setup of its own.
@@ -41,7 +41,8 @@ test('goes from DHIS2 data to a prediction setup through the three guided steps'
     await page.getByText('Province', { exact: true }).click();
     await locations.getByRole('button', { name: 'Confirm Selection' }).click();
     for (const [index, column] of COLUMNS.entries()) {
-        await expect(page.locator(`[data-test="dataset-column-name-${index}"] input`)).toHaveValue(column.name);
+        if (index === 0) await expect(page.getByText('Target data to predict', { exact: true })).toBeVisible();
+        else await expect(page.locator(`[data-test="dataset-column-name-${index}"] input`)).toHaveValue(column.name);
         await page.getByRole('button', { name: 'Select a data item...' }).first().click();
         await page.getByPlaceholder('Search for indicators, data elements, or program indicators').fill(column.search);
         await page.getByRole('option', { name: column.option }).click();
@@ -100,8 +101,15 @@ test('goes from DHIS2 data to a prediction setup through the three guided steps'
     await expect(page.locator('[data-test="guided-step-model"]')).toContainText('Create prediction setup');
     await expect(page.locator('[data-test^="guided-choose-model-"] input')).toBeChecked();
     // Before the model is put to use, the page says whether it can be trusted and shows its forecasts.
-    await expect(page.locator('[data-test="guided-trust-check"]')).toContainText('of the actual values were inside its range');
-    await expect(page.locator('[data-test="guided-forecast-check"]')).toContainText(/inside the predicted range in \d+ of \d+ periods/);
+    await expect(page.locator('[data-test="guided-forecast-check"] .highcharts-root')).toBeVisible();
+    // The comparison under the table opens from a row and collapses again, keeping the chosen model.
+    const comparison = page.getByRole('region', { name: 'Forecast comparison' });
+    await page.getByRole('button', { name: 'Compare forecasts' }).first().click();
+    await expect(page).toHaveURL(/\/guided\/model\?.*baseEvaluation=\d+/);
+    await expect(comparison.locator('.highcharts-subtitle').first()).toContainText(name);
+    await comparison.locator('[data-test="widget-open-close-toggle-button"]').click();
+    await expect(comparison.locator('.highcharts-subtitle')).toHaveCount(0);
+    await expect(page.locator('[data-test^="guided-choose-model-"] input')).toBeChecked();
     await expect(page.locator('[data-test="ready-configuration-name-input"] input')).toHaveValue(name);
     await page.locator('[data-test="prediction-setup-alert-policy-select"]').click();
     await page.getByText(policy.name, { exact: true }).click();
@@ -109,7 +117,7 @@ test('goes from DHIS2 data to a prediction setup through the three guided steps'
     const setupResponse = page.waitForResponse(response => response.request().method() === 'POST' && response.url().includes('/v1/crud/prediction-setups'));
     await page.locator('[data-test="guided-choose-submit"]').click();
     const setupRequest = (await setupResponse).request().postDataJSON() as PredictionSetupCreate;
-    expect(setupRequest).toMatchObject({ name, alertPolicyId: expect.any(Number) });
+    expect(setupRequest).toMatchObject({ name, alertPolicyId: policyId });
     const setup = await readJson<DataBaseResponse>(await setupResponse, 'Create prediction setup');
 
     // The guided setup ends there: predictions are run from the prediction setup, with its signal policy in view.
@@ -148,5 +156,8 @@ test('opens on the dashboard and offers the guided setup in the menu where Chap 
 
     await page.goto('/#/');
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByRole('link', { name: 'Guided setup (experimental)', exact: true })).toHaveCount(isSupported ? 1 : 0);
+    const sidebar = page.locator('aside').filter({ has: page.getByRole('link', { name: 'Dashboard', exact: true }) });
+    await expect(sidebar.getByRole('link', { name: 'Datasets' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Compare', exact: true })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Decision support setup (experimental)', exact: true })).toHaveCount(isSupported ? 1 : 0);
 });

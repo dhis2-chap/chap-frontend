@@ -53,7 +53,7 @@ export const resolveTargetColumn = (columnNames: string[], targetColumn: string)
 
 export const EMPTY_COLUMN = { covariateName: '', dataItem: undefined } as unknown as DatasetFormValues['columns'][number];
 
-export const useDatasetFormState = (periodSettings: Dhis2PeriodSettings) => useForm<DatasetFormValues>({
+export const useDatasetFormState = (periodSettings: Dhis2PeriodSettings, guided = false) => useForm<DatasetFormValues>({
     resolver: zodResolver(createDatasetFormSchema(periodSettings)),
     defaultValues: {
         name: '',
@@ -61,7 +61,7 @@ export const useDatasetFormState = (periodSettings: Dhis2PeriodSettings) => useF
         fromPeriodId: '',
         toPeriodId: '',
         orgUnits: [],
-        columns: [],
+        columns: guided ? [{ ...EMPTY_COLUMN, covariateName: 'disease_cases' }] : [],
         targetColumn: '',
         maskedRanges: [],
     },

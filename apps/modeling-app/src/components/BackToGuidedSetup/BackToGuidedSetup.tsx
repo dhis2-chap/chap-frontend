@@ -25,7 +25,7 @@ export const BackToGuidedSetup = ({ className }: { className?: string }) => {
 
     return (
         <Button className={className} small icon={<IconArrowLeft16 />} onClick={() => navigate(returnTo)} dataTest="back-to-guided-setup">
-            {i18n.t('Back to guided setup')}
+            {i18n.t('Back to decision support setup')}
         </Button>
     );
 };

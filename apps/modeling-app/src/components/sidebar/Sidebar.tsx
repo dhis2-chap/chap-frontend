@@ -3,7 +3,7 @@ import { IconChevronLeft24 } from '@dhis2/ui';
 import { IconMessages16 } from '@dhis2/ui-icons';
 import cx from 'classnames';
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import styles from './Sidebar.module.css';
 import {
     Sidenav,
@@ -40,6 +40,7 @@ const SidebarNavLink = ({ to, label, disabled, end }: SidebarNavLinkProps) => {
 };
 
 interface SidebarParentProps {
+    initiallyOpen?: boolean;
     label: string;
     links: LinkItem[];
 }
@@ -47,15 +48,12 @@ interface SidebarParentProps {
 const SidebarParent = ({
     label,
     links = [],
+    initiallyOpen = true,
 }: SidebarParentProps) => {
-    const { pathname } = useLocation();
-    const [toggled, setToggled] = useState<boolean>();
-    // Closed until the user is on one of its pages, so the guided path stays in focus.
-    // Benchmarks has an entry of its own above the group, although its address is under Evaluations.
-    const isOpen = toggled ?? (!pathname.startsWith('/evaluate/benchmarks') && links.some(({ to }) => pathname.startsWith(to)));
+    const [isOpen, setIsOpen] = useState(initiallyOpen);
 
     const handleOpen = () => {
-        setToggled(!isOpen);
+        setIsOpen(!isOpen);
     };
 
     if (links.length === 1) {
@@ -81,7 +79,7 @@ export const Sidebar = ({
     const collapsedExternally = useRef<boolean>(false);
     const [collapsed, setCollapsed] = useState(false);
     const [isReportBugDialogOpen, setIsReportBugDialogOpen] = useState(false);
-    const { isAvailable: isBenchmarksAvailable, isLoading: isVersionLoading } = useIsFeatureAvailable(Features.BENCHMARKS);
+    const { isAvailable: isBenchmarksAvailable } = useIsFeatureAvailable(Features.BENCHMARKS);
 
     useEffect(() => {
         // only react if explicitly defined
@@ -103,24 +101,28 @@ export const Sidebar = ({
                 <Sidenav>
                     <SidenavItems>
                         <SidebarNavLink to="/dashboard" label={i18n.t('Dashboard')} />
-                        {(isVersionLoading || isBenchmarksAvailable) && (
-                            <SidebarNavLink to="/guided" label={i18n.t('Guided setup (experimental)')} />
-                        )}
-                        {isBenchmarksAvailable && (
-                            <SidebarNavLink to="/evaluate/benchmarks" label={i18n.t('Benchmarks')} />
-                        )}
-                        <SidebarNavLink to="/predictions" label={i18n.t('Prediction setups')} />
+                        <SidebarNavLink to="/datasets" label={i18n.t('Datasets')} />
                         <SidebarParent
-                            label={i18n.t('All tools')}
+                            label={i18n.t('Evaluate')}
                             links={[
-                                { label: i18n.t('Datasets'), to: '/datasets' },
-                                { label: i18n.t('Evaluations'), to: '/evaluate' },
-                                { label: i18n.t('Compare'), to: '/evaluate/compare' },
-                                { label: i18n.t('Signal policies'), to: '/signals' },
-                                { label: i18n.t('Models'), to: '/models' },
-                                { label: i18n.t('Jobs'), to: '/jobs' },
+                                {
+                                    label: i18n.t('Overview'),
+                                    to: '/evaluate',
+                                },
+                                {
+                                    label: i18n.t('Compare'),
+                                    to: '/evaluate/compare',
+                                },
+                                ...(isBenchmarksAvailable ? [{ label: i18n.t('Benchmarks'), to: '/evaluate/benchmarks' }] : []),
                             ]}
                         />
+                        <SidebarNavLink to="/predictions" label={i18n.t('Predict')} />
+                        <SidebarNavLink to="/signals" label={i18n.t('Signal policies')} />
+                        <SidebarNavLink to="/models" label={i18n.t('Models')} />
+                        <SidebarNavLink to="/jobs" label={i18n.t('Jobs')} />
+                        {isBenchmarksAvailable && (
+                            <SidebarNavLink to="/guided" label={i18n.t('Decision support setup (experimental)')} />
+                        )}
                     </SidenavItems>
                     <SidenavFooter>
                         <SidenavItems>
