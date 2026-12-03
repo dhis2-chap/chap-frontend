@@ -20,6 +20,7 @@ import { THRESHOLDS_CACHE_TIME, useThresholdScope } from './useEndemicThresholds
 type Props = {
     datasetId: number;
     series: PredictionOrgUnitSeries[];
+    historyPeriods?: string[];
     policies: AlertPolicyRead[];
     enabled: boolean;
 };
@@ -36,8 +37,8 @@ const getDistinctThresholdParams = (policies: AlertPolicyRead[]) => {
 
 const getSeasonalMultiplier = (params: SeasonalParams) => single(params.stdMultiplier) ?? 2;
 
-export const useAlertPolicyThresholds = ({ datasetId, series, policies, enabled }: Props) => {
-    const { periodIds, locations } = useThresholdScope(series);
+export const useAlertPolicyThresholds = ({ datasetId, series, historyPeriods, policies, enabled }: Props) => {
+    const { periodIds, locations } = useThresholdScope(series, historyPeriods);
     const paramsList = useMemo(() => getDistinctThresholdParams(policies), [policies]);
     const isQueryEnabled = enabled && paramsList.length > 0 && periodIds.length > 0;
     const query = useQuery<Map<string, EndemicThresholdPoint[]>[], ApiError>({

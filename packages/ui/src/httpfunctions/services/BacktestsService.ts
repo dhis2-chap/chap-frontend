@@ -516,10 +516,14 @@ export class BacktestsService {
     /**
      * @deprecated
      * Deprecated camelCase alias of /actual-cases/{backtestId}
+     * **Needs `read:backtests`.**
+     *
      * Deprecated camelCase alias of ``GET /v1/analytics/actual-cases/{backtestId}``. Behaviour is identical; new integrations should call the kebab-case path, which matches the rest of the API's URL style.
      * @param backtestId
      * @param orgUnits
      * @param isDatasetId
+     * @param startPeriod First period to return, inclusive, such as `2023W01` or `202301`. Omit for no lower bound.
+     * @param endPeriod Last period to return, inclusive, of the same period type as the dataset. Omit for no upper bound.
      * @returns DataList Successful Response
      * @throws ApiError
      */
@@ -527,6 +531,8 @@ export class BacktestsService {
         backtestId: number,
         orgUnits?: Array<string>,
         isDatasetId: boolean = false,
+        startPeriod?: (string | null),
+        endPeriod?: (string | null),
     ): CancelablePromise<DataList> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -537,6 +543,8 @@ export class BacktestsService {
             query: {
                 'orgUnits': orgUnits,
                 'isDatasetId': isDatasetId,
+                'startPeriod': startPeriod,
+                'endPeriod': endPeriod,
             },
             errors: {
                 422: `Validation Error`,
@@ -545,16 +553,24 @@ export class BacktestsService {
     }
     /**
      * Read the observed disease cases a backtest was scored against
+     * **Needs `read:backtests`.**
+     *
      * Pull the actual target series from the dataset that backs a backtest, so a plot can show forecast vs. reality on the same axes.
      *
      * Filter to specific regions with ``orgUnits``, or pass ``orgUnits=["adm0"]`` to get
      * one summed series across every region (useful for national-level views). Set
      * ``isDatasetId=true`` to skip the backtest lookup and read directly from a dataset
-     * id. 404 if the backtest, or with ``isDatasetId=true`` the dataset, is unknown, or if
-     * the dataset has no observations of the target for the requested regions.
+     * id. Limit the periods with ``startPeriod`` and ``endPeriod``, both inclusive and in
+     * the dataset's period type; a range with no observations returns an empty list.
+     * 404 if the backtest, or with ``isDatasetId=true`` the dataset, is unknown, or if no
+     * range is given and the dataset has no observations of the target for the requested
+     * regions. 422 if a period cannot be parsed, is of another period type than the
+     * dataset's, or ``startPeriod`` is after ``endPeriod``.
      * @param backtestId
      * @param orgUnits
      * @param isDatasetId
+     * @param startPeriod First period to return, inclusive, such as `2023W01` or `202301`. Omit for no lower bound.
+     * @param endPeriod Last period to return, inclusive, of the same period type as the dataset. Omit for no upper bound.
      * @returns DataList Successful Response
      * @throws ApiError
      */
@@ -562,6 +578,8 @@ export class BacktestsService {
         backtestId: number,
         orgUnits?: Array<string>,
         isDatasetId: boolean = false,
+        startPeriod?: (string | null),
+        endPeriod?: (string | null),
     ): CancelablePromise<DataList> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -572,6 +590,8 @@ export class BacktestsService {
             query: {
                 'orgUnits': orgUnits,
                 'isDatasetId': isDatasetId,
+                'startPeriod': startPeriod,
+                'endPeriod': endPeriod,
             },
             errors: {
                 422: `Validation Error`,

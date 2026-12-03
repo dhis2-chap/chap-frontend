@@ -199,15 +199,15 @@ export const getLastNPeriodIds = ({
 
     const period = createFixedPeriodFromPeriodId({ periodId, calendar, locale });
 
-    const periods = [period];
+    const periodIds: string[] = [];
+    // Generate each year once, even for a chart showing hundreds of days.
+    for (let year = getPeriodIdYear(period); periodIds.length < count; year--) {
+        const periods = generateSortedPeriodsForYear({ periodType: period.periodType, year, calendar, locale });
+        const end = periodIds.length ? periods.length : periods.findIndex(item => item.id === period.id) + 1;
+        if (!end) throw new Error(`Could not find periods before or at "${period.id}" in ${year}`);
 
-    while (periods.length < count) {
-        periods.unshift(getPreviousFixedPeriod({
-            period: periods[0],
-            calendar,
-            locale,
-        }));
+        const start = Math.max(0, end - (count - periodIds.length));
+        periodIds.unshift(...periods.slice(start, end).map(item => item.id));
     }
-
-    return periods.map(fixedPeriod => fixedPeriod.id);
+    return periodIds;
 };
