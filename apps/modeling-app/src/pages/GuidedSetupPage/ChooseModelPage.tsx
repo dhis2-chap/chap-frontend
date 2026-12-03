@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import i18n from '@dhis2/d2-i18n';
-import { Button, CircularLoader, NoticeBox, Radio } from '@dhis2/ui';
+import { Button, NoticeBox, Radio } from '@dhis2/ui';
 import { Card, LeaderboardBacktestRead } from '@dhis2-chap/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -15,35 +15,19 @@ import { BenchmarkRunsIndicator } from '../BenchmarksPage/BenchmarkRunsIndicator
 import { GuidedBenchmarkTable } from './GuidedBenchmarkTable';
 import { getMetricIds } from '../BenchmarksPage/benchmarkUtils';
 import { GuidedSignalPolicy } from './GuidedSignalPolicy';
-import { useDatasetSignalPolicy } from './useDatasetSignalPolicy';
 import { ModelTrustCheck } from './ModelTrustCheck';
 import { StepNav } from './StepNav';
 import { getRunModelName, useGuided } from './useGuidedProgress';
 import styles from './GuidedSetupPage.module.css';
 
 export const ChooseModelPage = () => {
-    const { dataset } = useGuided();
-    const policy = useDatasetSignalPolicy(dataset?.id);
-    if (policy.isLoading) return <CircularLoader small />;
-    return (
-        <>
-            {policy.error && (
-                <NoticeBox warning>{i18n.t('Could not load the saved signal policy.')}</NoticeBox>
-            )}
-            {policy.isMissing && <NoticeBox warning>{i18n.t('The original signal policy was deleted. Choose another policy or continue without signals.')}</NoticeBox>}
-            <ChooseModelForm key={dataset?.id} defaultPolicyId={policy.policy?.id} />
-        </>
-    );
-};
-
-const ChooseModelForm = ({ defaultPolicyId }: { defaultPolicyId?: number }) => {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const [searchParams, setSearchParams] = useSearchParams();
     const { dataset, specification, runs, runningJobs, chosenRuns, predictionSetupIds, pathTo } = useGuided();
     // The guided setup ends with a prediction setup, and predictions are run from its own page. The newest one where the setup has several.
     const predictionSetupPath = predictionSetupIds.length ? `/predictions/${predictionSetupIds[0]}` : undefined;
-    const form = usePredictionSetupForm({ name: dataset?.name, alert_policy_id: defaultPolicyId ? String(defaultPolicyId) : '' });
+    const form = usePredictionSetupForm({ name: dataset?.name });
     const { createPredictionSetup, isCreating, error } = useCreatePredictionSetup();
     // A weather provider that reads observed future weather is fine for a backtest, but Chap Core refuses to run predictions with it.
     const { data: providers } = useWeatherProviders();

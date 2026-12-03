@@ -470,9 +470,13 @@ a.stepperLink:hover {
     border-radius: var(--spacers-dp4);
 }
 
-.forecastSummary {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--colors-grey900);
+
+/* The forecast comparison under the evaluation table. */
+.comparison {
+    margin-block-start: var(--spacers-dp16);
+    scroll-margin-block-start: var(--spacers-dp16);
+}
+
+.comparisonContent {
+    padding: 0 var(--spacers-dp16) var(--spacers-dp16);
 }

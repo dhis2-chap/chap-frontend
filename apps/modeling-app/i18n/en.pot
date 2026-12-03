@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-02T22:20:03.481Z\n"
-"PO-Revision-Date: 2026-12-02T22:20:03.481Z\n"
+"POT-Creation-Date: 2026-12-02T22:59:48.917Z\n"
+"PO-Revision-Date: 2026-12-02T22:59:48.917Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -2899,6 +2899,9 @@ msgstr "Evaluate"
 msgid "Overview"
 msgstr "Overview"
 
+msgid "Decision support setup (experimental)"
+msgstr "Decision support setup (experimental)"
+
 msgid "Report a bug"
 msgstr "Report a bug"
 
@@ -2907,9 +2910,6 @@ msgstr "Guides"
 
 msgid "Settings"
 msgstr "Settings"
-
-msgid "Decision support setup (experimental)"
-msgstr "Decision support setup (experimental)"
 
 msgid ""
 "This is an alpha version of the Modeling App. Some features may change or "
@@ -2968,9 +2968,6 @@ msgstr ""
 
 msgid "Compare evaluations to assess model, co-variates and data performance."
 msgstr "Compare evaluations to assess model, co-variates and data performance."
-
-msgid "Close comparison"
-msgstr "Close comparison"
 
 msgid "Back to evaluation details"
 msgstr "Back to evaluation details"
@@ -3465,16 +3462,6 @@ msgstr "Route and servers are configured on the settings page."
 msgid "View guides"
 msgstr "View guides"
 
-msgid "Could not load the saved signal policy."
-msgstr "Could not load the saved signal policy."
-
-msgid ""
-"The original signal policy was deleted. Choose another policy or continue "
-"without signals."
-msgstr ""
-"The original signal policy was deleted. Choose another policy or continue "
-"without signals."
-
 msgid "Choose"
 msgstr "Choose"
 
@@ -3573,11 +3560,11 @@ msgid "What should the predictions help decide?"
 msgstr "What should the predictions help decide?"
 
 msgid ""
-"Choose what to predict and when a forecast should raise a signal. Then add "
-"the locations, periods and covariates to import from DHIS2."
+"Choose what to predict, then the locations, periods and covariates to "
+"import from DHIS2."
 msgstr ""
-"Choose what to predict and when a forecast should raise a signal. Then add "
-"the locations, periods and covariates to import from DHIS2."
+"Choose what to predict, then the locations, periods and covariates to "
+"import from DHIS2."
 
 msgid "Decision to support"
 msgstr "Decision to support"
@@ -3587,9 +3574,6 @@ msgstr "Alert signals for suspected malaria"
 
 msgid "Import data"
 msgstr "Import data"
-
-msgid "Data imported, but the signal policy could not be saved"
-msgstr "Data imported, but the signal policy could not be saved"
 
 msgid "Decision and data of this setup"
 msgstr "Decision and data of this setup"
@@ -3810,13 +3794,6 @@ msgstr "Could not load the forecasts"
 msgid "No forecasts for this location."
 msgstr "No forecasts for this location."
 
-msgid ""
-"The observed value was between the 10th and 90th percentiles in {{inside}} "
-"of {{scored}} periods at this location."
-msgstr ""
-"The observed value was between the 10th and 90th percentiles in {{inside}} "
-"of {{scored}} periods at this location."
-
 msgid "Forecast comparison"
 msgstr "Forecast comparison"
 
@@ -3946,12 +3923,8 @@ msgstr "Not evaluated"
 msgid "Decision and data"
 msgstr "Decision and data"
 
-msgid ""
-"Choose the decision, target data and optional signal policy, then import "
-"the data from DHIS2."
-msgstr ""
-"Choose the decision, target data and optional signal policy, then import "
-"the data from DHIS2."
+msgid "Say what the predictions should help decide, and import the data from DHIS2."
+msgstr "Say what the predictions should help decide, and import the data from DHIS2."
 
 msgid ""
 "Choose how far ahead to predict, test modeling packages on the data with a "

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import { FormProvider, useFieldArray, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
@@ -41,17 +41,17 @@ import styles from './NewDatasetForm.module.css';
 type Props = {
     /** Called with the new dataset, instead of offering where to go next. */
     onCreated?: (datasetId: number) => void;
-    /** Guided setup asks for the target data first, next to this signal policy field. */
-    guidedSetup?: { signalField: ReactNode };
+    /** Guided setup asks for the target data first and prefills the covariates the models read. */
+    guidedSetup?: boolean;
     /** What the name stands for, where the page asks for something more specific than a dataset name. */
     nameLabel?: string;
     namePlaceholder?: string;
     submitLabel?: string;
 };
 
-export const NewDatasetForm = ({ onCreated, guidedSetup, nameLabel, namePlaceholder, submitLabel }: Props) => {
+export const NewDatasetForm = ({ onCreated, guidedSetup = false, nameLabel, namePlaceholder, submitLabel }: Props) => {
     const { settings, isLoading: isSettingsLoading, error: settingsError } = useDhis2PeriodSettings();
-    const methods = useDatasetFormState(settings, !!guidedSetup);
+    const methods = useDatasetFormState(settings, guidedSetup);
     const [progress, setProgress] = useState('');
     const {
         createDataset,
@@ -174,7 +174,6 @@ export const NewDatasetForm = ({ onCreated, guidedSetup, nameLabel, namePlacehol
                                                 label={i18n.t('Target data to predict')}
                                                 suggestedItemIds={previousDataItems.get('disease_cases')}
                                             />
-                                            {guidedSetup.signalField}
                                         </div>
                                     )}
 
@@ -187,7 +186,7 @@ export const NewDatasetForm = ({ onCreated, guidedSetup, nameLabel, namePlacehol
                                     <LocationSelector />
 
                                     <DatasetColumns
-                                        separateTarget={!!guidedSetup}
+                                        separateTarget={guidedSetup}
                                         columns={columns}
                                         suggestions={suggestions}
                                         onAddColumn={name => addColumns([name])}

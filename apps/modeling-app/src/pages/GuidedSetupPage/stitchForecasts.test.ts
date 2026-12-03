@@ -15,7 +15,9 @@ const forecastWindow = (start: number, median: number): HighChartsData => ({
 
 describe('stitchForecasts', () => {
     it('joins the windows into one series with the history before them', () => {
-        const { data } = stitchForecasts([forecastWindow(2, 30), forecastWindow(3, 50)]);
+        // A window without an interval is skipped.
+        const missingInterval = { ...forecastWindow(0, 0), ranges: PERIODS.map(() => null) };
+        const data = stitchForecasts([missingInterval, forecastWindow(2, 30), forecastWindow(3, 50)]);
 
         expect(data.periods).toEqual(PERIODS);
         expect(data.realValues).toEqual(ACTUAL);
@@ -23,16 +25,10 @@ describe('stitchForecasts', () => {
     });
 
     it('keeps the forecast made longest before a period', () => {
-        const { data } = stitchForecasts([forecastWindow(2, 30), forecastWindow(3, 50)]);
+        const data = stitchForecasts([forecastWindow(2, 30), forecastWindow(3, 50)]);
 
         // 202404 is in both windows; the first one predicted it two periods ahead.
         expect(data.averages[3]).toEqual([30]);
-    });
-
-    it('counts the periods where the actual value was inside the predicted range', () => {
-        // Ranges: 202403 25-35 (actual 30, inside), 202404 25-35 (actual 40, outside), 202405 45-55 (actual 50, inside).
-        const missingInterval = { ...forecastWindow(0, 0), ranges: PERIODS.map(() => null) };
-        expect(stitchForecasts([missingInterval, forecastWindow(2, 30), forecastWindow(3, 50)])).toMatchObject({ scored: 3, inside: 2 });
     });
 
     it('keeps the periods between windows that are further apart than they forecast', () => {
@@ -42,15 +38,14 @@ describe('stitchForecasts', () => {
             ranges: PERIODS.map((_, index) => (index === start ? [0, 100] : null)),
             averages: PERIODS.map((_, index) => (index === start ? [50] : null)),
         });
-        const { data, scored } = stitchForecasts([oneAhead(1), oneAhead(4)]);
+        const data = stitchForecasts([oneAhead(1), oneAhead(4)]);
 
         expect(data.periods).toEqual(PERIODS);
         expect(data.ranges).toEqual([null, [0, 100], null, null, [0, 100]]);
-        expect(scored).toBe(2);
     });
 
     it('is empty without forecasts', () => {
-        expect(stitchForecasts([])).toMatchObject({ scored: 0, inside: 0 });
-        expect(stitchForecasts([{ periods: PERIODS, realValues: ACTUAL, ranges: PERIODS.map(() => null), averages: PERIODS.map(() => null) }]).data.periods).toEqual([]);
+        expect(stitchForecasts([]).periods).toEqual([]);
+        expect(stitchForecasts([{ periods: PERIODS, realValues: ACTUAL, ranges: PERIODS.map(() => null), averages: PERIODS.map(() => null) }]).periods).toEqual([]);
     });
 });

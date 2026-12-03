@@ -31,7 +31,8 @@ import { shouldIgnoreHotkey } from './shouldIgnoreHotkey';
 
 const MAX_SELECTED_ORG_UNITS = 10;
 
-export const EvaluationCompare = ({ runs, onClose }: { runs?: BacktestRead[]; onClose?: () => void }) => {
+/** With `runs`, compares only those runs and their baselines. `inline` drops the page header, for use inside another page. */
+export const EvaluationCompare = ({ runs, inline = false }: { runs?: BacktestRead[]; inline?: boolean }) => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const returnTo = searchParams.get('returnTo') || '/evaluate';
@@ -179,23 +180,27 @@ export const EvaluationCompare = ({ runs, onClose }: { runs?: BacktestRead[]; on
     };
 
     return (
-        <div className={cx(css.wrapper, { [css.inline]: !!onClose })}>
+        <div className={cx(css.wrapper, { [css.inline]: inline })}>
             <div className={css.selectionToolbar}>
-                <PageHeader
-                    pageTitle={i18n.t('Compare evaluations')}
-                    pageDescription={i18n.t(
-                        'Compare evaluations to assess model, co-variates and data performance.',
-                    )}
-                />
-                <div>
-                    <Button
-                        small
-                        icon={<IconArrowLeft16 />}
-                        onClick={onClose ?? (() => navigate(returnTo))}
-                    >
-                        {onClose ? i18n.t('Close comparison') : isFromDetails ? i18n.t('Back to evaluation details') : i18n.t('Back to evaluation')}
-                    </Button>
-                </div>
+                {!inline && (
+                    <>
+                        <PageHeader
+                            pageTitle={i18n.t('Compare evaluations')}
+                            pageDescription={i18n.t(
+                                'Compare evaluations to assess model, co-variates and data performance.',
+                            )}
+                        />
+                        <div>
+                            <Button
+                                small
+                                icon={<IconArrowLeft16 />}
+                                onClick={() => navigate(returnTo)}
+                            >
+                                {isFromDetails ? i18n.t('Back to evaluation details') : i18n.t('Back to evaluation')}
+                            </Button>
+                        </div>
+                    </>
+                )}
                 {plotDataLoading && (
                     <div className={css.loaderWrapper}>
                         <CircularLoader small className={css.loader} />

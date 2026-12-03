@@ -15,7 +15,7 @@ export const ForecastCheck = ({ run }: { run: LeaderboardBacktestRead }) => {
     const locations = [...orgUnits?.organisationUnits ?? []].sort((a, b) => a.displayName.localeCompare(b.displayName));
     const orgUnitId = chosenOrgUnitId ?? locations[0]?.id;
     const { viewData, isLoading, error } = usePlotDataForEvaluationsByOrgUnit(run, orgUnitId);
-    const overview = useMemo(() => stitchForecasts(viewData.flatMap(window => window.evaluation[0]?.models[0]?.data ?? [])), [viewData]);
+    const forecasts = useMemo(() => stitchForecasts(viewData.flatMap(window => window.evaluation[0]?.models[0]?.data ?? [])), [viewData]);
 
     return (
         <div className={styles.forecast} data-test="guided-forecast-check">
@@ -32,17 +32,10 @@ export const ForecastCheck = ({ run }: { run: LeaderboardBacktestRead }) => {
             </div>
             {isLoading ? <CircularLoader small /> : error ? (
                 <NoticeBox warning title={i18n.t('Could not load the forecasts')} />
-            ) : !overview.data.periods.length ? (
+            ) : !forecasts.periods.length ? (
                 <p className={styles.muted}>{i18n.t('No forecasts for this location.')}</p>
             ) : (
-                <>
-                    <ResultPlot data={overview.data} modelName={getRunModelName(run)} nameLabel={i18n.t('Model')} />
-                    {overview.scored > 0 && (
-                        <p className={styles.forecastSummary}>
-                            {i18n.t('The observed value was between the 10th and 90th percentiles in {{inside}} of {{scored}} periods at this location.', { inside: overview.inside, scored: overview.scored })}
-                        </p>
-                    )}
-                </>
+                <ResultPlot data={forecasts} modelName={getRunModelName(run)} nameLabel={i18n.t('Model')} />
             )}
         </div>
     );

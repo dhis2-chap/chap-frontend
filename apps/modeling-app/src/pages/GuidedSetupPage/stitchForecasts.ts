@@ -3,23 +3,15 @@ import type { HighChartsData } from '@dhis2-chap/ui';
 /** Periods of history drawn before the first forecast, for context. */
 const HISTORY_PERIODS = 12;
 
-export type ForecastOverview = {
-    data: HighChartsData;
-    /** Forecast periods with an actual value. */
-    scored: number;
-    /** Of those, the periods where the actual value was inside the predicted range. */
-    inside: number;
-};
-
 /**
  * One series over every evaluated period, from an evaluation's forecast windows ordered by when
  * they were made. A period that several windows predicted keeps the forecast made longest before
  * it, the hardest one, so the picture does not flatter the model.
  */
-export const stitchForecasts = (windows: HighChartsData[]): ForecastOverview => {
+export const stitchForecasts = (windows: HighChartsData[]): HighChartsData => {
     const data: Required<HighChartsData> = { periods: [], ranges: [], averages: [], midranges: [], realValues: [] };
     const first = windows.find(window => window.ranges.some(range => range != null));
-    if (!first) return { data, scored: 0, inside: 0 };
+    if (!first) return data;
     const firstForecast = first.ranges.findIndex(range => range != null);
 
     /** A period without a forecast: history before the first one, or a period between windows. */
@@ -48,9 +40,5 @@ export const stitchForecasts = (windows: HighChartsData[]): ForecastOverview => 
         data.realValues.push(window.realValues?.[index] ?? null);
     }));
 
-    const scored = data.ranges.flatMap((range, index) => {
-        const actual = data.realValues[index];
-        return range && actual != null ? [actual >= range[0] && actual <= range[1]] : [];
-    });
-    return { data, scored: scored.length, inside: scored.filter(Boolean).length };
+    return data;
 };

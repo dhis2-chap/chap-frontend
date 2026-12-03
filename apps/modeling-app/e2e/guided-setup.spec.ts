@@ -33,9 +33,6 @@ test('goes from DHIS2 data to a prediction setup through the three guided steps'
     }
     await expect(page.getByText('What should the predictions help decide?', { exact: true })).toBeVisible();
     await nameInput.fill(name);
-    await page.locator('[data-test="prediction-setup-alert-policy-select"]').click();
-    await page.getByText(policy.name, { exact: true }).click();
-    await expect(page.getByText(/^Watch · /)).toBeVisible();
     await selectPeriod(page, 'evaluation-from-period-input', '202001');
     await selectPeriod(page, 'evaluation-to-period-input', '202412');
     await page.getByRole('button', { name: 'Select organisation units' }).click();
@@ -104,17 +101,19 @@ test('goes from DHIS2 data to a prediction setup through the three guided steps'
     await expect(page.locator('[data-test="guided-step-model"]')).toContainText('Create prediction setup');
     await expect(page.locator('[data-test^="guided-choose-model-"] input')).toBeChecked();
     // Before the model is put to use, the page says whether it can be trusted and shows its forecasts.
-    await expect(page.locator('[data-test="guided-forecast-check"]')).toContainText(/between the 10th and 90th percentiles in \d+ of \d+ periods at this location/);
-    // Opening and closing the comparison keeps the chosen model and the setup form.
-    await page.getByRole('button', { name: 'Compare forecasts' }).click();
-    await expect(page).toHaveURL(/\/guided\/model\?.*baseEvaluation=\d+/);
+    await expect(page.locator('[data-test="guided-forecast-check"] .highcharts-root')).toBeVisible();
+    // The comparison under the table opens from a row and collapses again, keeping the chosen model.
     const comparison = page.getByRole('region', { name: 'Forecast comparison' });
+    await page.getByRole('button', { name: 'Compare forecasts' }).first().click();
+    await expect(page).toHaveURL(/\/guided\/model\?.*baseEvaluation=\d+/);
     await expect(comparison.locator('.highcharts-subtitle').first()).toContainText(name);
-    await page.getByRole('button', { name: 'Close comparison' }).click();
+    await comparison.locator('[data-test="widget-open-close-toggle-button"]').click();
+    await expect(comparison.locator('.highcharts-subtitle')).toHaveCount(0);
     await expect(page.locator('[data-test^="guided-choose-model-"] input')).toBeChecked();
-    await page.reload();
     await expect(page.locator('[data-test="ready-configuration-name-input"] input')).toHaveValue(name);
-    await expect(page.locator('[data-test="prediction-setup-alert-policy-select"]')).toContainText(policy.name);
+    await page.locator('[data-test="prediction-setup-alert-policy-select"]').click();
+    await page.getByText(policy.name, { exact: true }).click();
+    await expect(page.getByText(/^Watch · /)).toBeVisible();
     const setupResponse = page.waitForResponse(response => response.request().method() === 'POST' && response.url().includes('/v1/crud/prediction-setups'));
     await page.locator('[data-test="guided-choose-submit"]').click();
     const setupRequest = (await setupResponse).request().postDataJSON() as PredictionSetupCreate;

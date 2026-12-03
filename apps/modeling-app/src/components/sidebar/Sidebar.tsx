@@ -120,6 +120,9 @@ export const Sidebar = ({
                         <SidebarNavLink to="/signals" label={i18n.t('Signal policies')} />
                         <SidebarNavLink to="/models" label={i18n.t('Models')} />
                         <SidebarNavLink to="/jobs" label={i18n.t('Jobs')} />
+                        {isBenchmarksAvailable && (
+                            <SidebarNavLink to="/guided" label={i18n.t('Decision support setup (experimental)')} />
+                        )}
                     </SidenavItems>
                     <SidenavFooter>
                         <SidenavItems>
@@ -131,9 +134,6 @@ export const Sidebar = ({
                             />
                             <SidebarNavLink to="/guides" label={i18n.t('Guides')} />
                             <SidebarNavLink to="/settings" label={i18n.t('Settings')} />
-                            {isBenchmarksAvailable && (
-                                <SidebarNavLink to="/guided" label={i18n.t('Decision support setup (experimental)')} />
-                            )}
                         </SidenavItems>
                     </SidenavFooter>
                 </Sidenav>
