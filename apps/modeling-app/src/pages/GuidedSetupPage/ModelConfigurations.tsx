@@ -16,7 +16,7 @@ export type ModelChoice = {
     selected: ConfigurationChoice;
     /** Configured models already evaluated with the setup in view. */
     evaluatedIds: number[];
-    /** For making a configuration of its own; unknown for models without a template. */
+    /** For tuning and for making a configuration of its own; unknown for models without a template. */
     template?: ModelTemplateRead;
     /** How many configurations tuning tries; not a number while the field is empty, which stands for the default. */
     trials: number;

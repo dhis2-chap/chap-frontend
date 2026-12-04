@@ -12,7 +12,7 @@ import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate } from 'react-router-dom';
-import { ApiError, BacktestsService, Card, type JobResponse } from '@dhis2-chap/ui';
+import { ApiError, BacktestsService, Card, type JobResponse, type ModelSpecRead } from '@dhis2-chap/ui';
 import { useNavigationBlocker } from '@/hooks/useNavigationBlocker';
 import { Features, useIsFeatureAvailable } from '@/hooks/useIsFeatureAvailable';
 import { NavigationConfirmModal } from '../../NavigationConfirmModal';
@@ -106,6 +106,8 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
     const setSelections = (next: FormValues['models']) => methods.setValue('models', next, { shouldDirty: true });
     const updateSelection = (name: string, next: FormValues['models'][number]) =>
         setSelections(methods.getValues('models').map(selection => selection.name === name ? next : selection));
+    const isTuned = (model: ModelSpecRead) => canTune && selectionByName.get(model.name)?.tuningTrials !== undefined &&
+        getTunedOptions(findModelTemplate(modelTemplates, model)).length > 0;
     const forecastHorizon = useForecastHorizonValidation(selectedModels, effectiveParameters?.nPeriods);
     const canSubmit = selectedModels.length > 0 && !!selectedTargetColumn && !selectedModels.some(hasRevisionMismatch) &&
         !!dataset?.periodType && !isTooShort && dataset?.id != null && !forecastHorizon.isBlocked;
@@ -150,19 +152,14 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
         },
         onSettled: () => queryClient.invalidateQueries({ queryKey: ['jobs'] }),
         onSuccess: (specificationId, { name }) => {
-            const requests = specificationId == null || !canTune ? [] : selectedModels.flatMap((model) => {
-                const trials = selectionByName.get(model.name)?.tuningTrials;
-                const template = findModelTemplate(modelTemplates, model);
-                if (trials === undefined || !template || !getTunedOptions(template).length) return [];
-                return [{
-                    name,
-                    modelName: model.displayName || model.name,
-                    modelTemplateId: template.id,
-                    backtestSpecificationId: specificationId,
-                    additionalContinuousCovariates: model.additionalContinuousCovariates ?? [],
-                    nTrials: trials,
-                }];
-            });
+            const requests = specificationId == null ? [] : selectedModels.filter(isTuned).map(model => ({
+                name,
+                modelName: model.displayName || model.name,
+                modelTemplateId: findModelTemplate(modelTemplates, model)!.id,
+                backtestSpecificationId: specificationId,
+                additionalContinuousCovariates: model.additionalContinuousCovariates ?? [],
+                nTrials: selectionByName.get(model.name)?.tuningTrials,
+            }));
             if (requests.length) tuning.mutate(requests);
             else openResults(specificationId);
         },
@@ -300,25 +297,26 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
                             renderConfiguration={(model) => {
                                 const templateName = getTemplateName(model);
                                 const template = findModelTemplate(modelTemplates, model);
-                                const trials = selectionByName.get(model.name)?.tuningTrials;
-                                const isTuning = trials !== undefined && canTune && !!getTunedOptions(template).length;
+                                const trials = selectionByName.get(model.name)?.tuningTrials ?? DEFAULT_TRIALS;
+                                const configurations = compatibleModels.filter(other => (
+                                    getTemplateName(other) === templateName && other.version === model.version &&
+                                    (other.id === model.id || !selectionByName.has(other.name))
+                                ));
                                 return (
                                     <div>
                                         <ModelConfigurationSelect
-                                            configurations={compatibleModels.filter(other => (
-                                                getTemplateName(other) === templateName && other.version === model.version &&
-                                                (other.id === model.id || !selectionByName.has(other.name))
-                                            ))}
-                                            selected={isTuning ? TUNE : model.id}
+                                            configurations={configurations}
+                                            selected={isTuned(model) ? TUNE : model.id}
                                             template={template}
                                             columns={backtestColumns}
                                             disabled={createEvaluation.isLoading}
                                             dataTest={`evaluation-configuration-${toDataTestKey(model.name)}`}
                                             onChange={choice => updateSelection(model.name, choice === TUNE
-                                                ? { name: model.name, tuningTrials: DEFAULT_TRIALS }
+                                                // Tuning is compared with the default configuration, as in the guided setup.
+                                                ? { name: configurations.find(other => other.name === templateName)?.name ?? model.name, tuningTrials: DEFAULT_TRIALS }
                                                 : { name: choice.name })}
                                         />
-                                        {isTuning && (
+                                        {isTuned(model) && (
                                             <TuningFields
                                                 options={getTunedOptions(template)}
                                                 trials={trials}

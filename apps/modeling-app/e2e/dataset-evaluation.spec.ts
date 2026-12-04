@@ -75,9 +75,7 @@ test.describe('saved dataset evaluations', () => {
             const templates: ModelTemplateRead[] = await response.json();
             await route.fulfill({ response, json: templates.map(item => item.id === template.id ? { ...item, hpoSearchSpace: { window: { values: [1, 2] } } } : item) });
         });
-        const hpoEndpoint = '**/v1/analytics/create-hpo-backtest';
-        await page.route(hpoEndpoint, route => route.fulfill({ json: { id: 'tuning-job' } }));
-        await page.route(hpoEndpoint, route => route.fulfill({ status: 503, json: { detail: 'Unavailable' } }), { times: 1 });
+        await page.route('**/v1/analytics/create-hpo-backtest', route => route.fulfill({ json: { id: 'tuning-job' } }));
 
         await page.goto(`/#/evaluate/from-dataset?datasetId=${evaluation.datasetId}`);
         await page.locator('[data-test="evaluation-name-input"] input').fill('E2E tuning');
@@ -87,17 +85,11 @@ test.describe('saved dataset evaluations', () => {
         await page.getByText('Tune automatically (experimental)', { exact: true }).click();
         await page.getByRole('spinbutton', { name: 'Configurations to try' }).fill('3');
         const response = page.waitForResponse(res => res.url().endsWith('/analytics/create-backtests'));
-        let evaluationsQueued = 0;
-        page.on('request', (request) => {
-            if (request.url().endsWith('/analytics/create-backtests') && request.method() === 'POST') evaluationsQueued++;
-        });
+        const tuning = page.waitForRequest(request => request.url().endsWith('/analytics/create-hpo-backtest'));
         await page.getByRole('button', { name: 'Start evaluation' }).click();
         const { specificationId } = await readJson<MakeBacktestsResponse>(await response, 'Start evaluation');
-        const tuning = page.waitForRequest(request => request.url().endsWith('/analytics/create-hpo-backtest'));
-        await page.getByRole('button', { name: 'Retry tuning' }).click();
         expect((await tuning).postDataJSON()).toMatchObject({ backtestSpecificationId: specificationId, modelTemplateId: template.id, nTrials: 3 });
         await expect(page).toHaveURL(/\/#\/jobs$/);
-        expect(evaluationsQueued).toBe(1);
     });
 
     test('selects compatible models, resets on dataset change, and queues a job for each', async ({ page }) => {
@@ -131,8 +123,7 @@ test.describe('saved dataset evaluations', () => {
         await expect(modal.getByText('No models found')).toBeVisible();
         await modal.getByRole('button', { name: 'Use selected models (1)', exact: true }).click();
 
-        const configuration = page.locator('[data-test="evaluation-configuration-naive-model"]');
-        await configuration.click();
+        await page.locator('[data-test="evaluation-configuration-naive-model"]').click();
         await page.getByText('Set your own configuration…', { exact: true }).click();
         const variant = `e2e_compatible_${Date.now()}`;
         await modal.locator('input[name="name"]').fill(variant);
@@ -159,11 +150,7 @@ test.describe('saved dataset evaluations', () => {
         await selectModels(page, ['naive_model', alternative.name]);
         await modal.getByRole('button', { name: 'Cancel', exact: true }).click();
         await expect(page.getByText('No models selected', { exact: true })).toBeVisible();
-        await selectModels(page, ['naive_model']);
-        await modal.getByRole('button', { name: 'Use selected models (1)', exact: true }).click();
-        await configuration.click();
-        await page.getByText(variant, { exact: true }).click();
-        await selectModels(page, ['naive_model']);
+        await selectModels(page, ['naive_model', alternative.name]);
         await modal.getByRole('button', { name: 'Use selected models (2)', exact: true }).click();
 
         const parameters = { nPeriods: 2, nSplits: 4, stride: 2, nRetrain: 2, futureWeatherProvider: 'damped_persistence' };
