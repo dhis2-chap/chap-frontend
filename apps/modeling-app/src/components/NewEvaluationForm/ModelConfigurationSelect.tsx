@@ -18,11 +18,13 @@ type Props = {
     columns: string[];
     evaluatedIds?: number[];
     disabled?: boolean;
+    /** For a configuration under another one of the same modeling package. */
+    hideLabel?: boolean;
     dataTest: string;
     onChange: (model: Pick<ModelSpecRead, 'id' | 'name'> | typeof TUNE) => void;
 };
 
-export const ModelConfigurationSelect = ({ configurations, selected, template, columns, evaluatedIds, disabled, dataTest, onChange }: Props) => {
+export const ModelConfigurationSelect = ({ configurations, selected, template, columns, evaluatedIds, disabled, hideLabel, dataTest, onChange }: Props) => {
     const { isAvailable: canTune } = useIsFeatureAvailable(Features.HYPERPARAMETER_TUNING);
     const tuningUnavailable = !canTune
         ? i18n.t('needs Chap Core 2.9.0 or newer')
@@ -35,7 +37,7 @@ export const ModelConfigurationSelect = ({ configurations, selected, template, c
             <SingleSelectField
                 dense
                 inputWidth="280px"
-                label={i18n.t('Model configuration')}
+                label={hideLabel ? undefined : i18n.t('Model configuration')}
                 disabled={disabled}
                 // A newly created configuration may still be loading.
                 selected={selected === TUNE || configurations.some(model => model.id === selected) ? String(selected) : undefined}

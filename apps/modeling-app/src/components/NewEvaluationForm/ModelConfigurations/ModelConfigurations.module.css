@@ -17,13 +17,24 @@
 .modelRow,
 .row {
     display: flex;
-    align-items: center;
     flex-wrap: wrap;
     gap: var(--spacers-dp8) var(--spacers-dp16);
 }
 
 .modelRow {
     justify-content: space-between;
+}
+
+/* The Remove button lines up with its select, below the label. */
+.row {
+    align-items: flex-end;
+}
+
+.configurations {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacers-dp8);
 }
 
 .itemLabel {

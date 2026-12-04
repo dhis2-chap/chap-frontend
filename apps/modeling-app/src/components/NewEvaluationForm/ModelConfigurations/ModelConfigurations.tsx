@@ -1,18 +1,28 @@
 import i18n from '@dhis2/d2-i18n';
-import { Button } from '@dhis2/ui';
+import { Button, IconAdd16 } from '@dhis2/ui';
 import type { ModelSpecRead, ModelTemplateRead } from '@dhis2-chap/ui';
-import { getTunedOptions } from '@/utils/modelTuning';
+import { getDefaultModel } from '@/utils/configuredModelName';
+import { findModelTemplate, getTunedOptions } from '@/utils/modelTuning';
 import { toDataTestKey } from '@/utils/dataTestKey';
 import { ModelConfigurationSelect, type ConfigurationChoice, TUNE } from '../ModelConfigurationSelect';
 import { TuningFields } from '../TuningFields';
 import styles from './ModelConfigurations.module.css';
+
+/** One model per modeling package for the package picker: its default configuration, named and described as the package. */
+export const getPackageModels = (packages: Map<string, ModelSpecRead[]>, templates?: ModelTemplateRead[]) =>
+    [...packages.values()].flatMap((items) => {
+        const model = getDefaultModel(items);
+        const template = findModelTemplate(templates, model);
+        if (!model) return [];
+        return [{ ...model, displayName: template?.displayName || model.displayName, description: template?.description ?? model.description }];
+    });
 
 export type ModelChoice = {
     templateName: string;
     displayName: string;
     /** The configured models the modeling package comes with, and any made for it. */
     configurations: ModelSpecRead[];
-    /** What to evaluate; nothing yet for a row just added. */
+    /** What to evaluate; nothing yet for a configuration just added. */
     selected?: ConfigurationChoice;
     /** Configured models already evaluated with the setup in view. */
     evaluatedIds?: number[];
@@ -25,6 +35,7 @@ export type ModelChoice = {
 };
 
 type Props = {
+    /** One per configuration to evaluate; those of the same modeling package are shown together. */
     choices: ModelChoice[];
     columns: string[];
     disabled?: boolean;
@@ -35,52 +46,59 @@ type Props = {
     onAdd?: (index: number) => void;
 };
 
-/** Each chosen modeling package with the configuration that makes it the configured model to evaluate. */
+/** Each chosen modeling package with the configurations that make it the configured models to evaluate. */
 export const ModelConfigurations = ({ choices, columns, disabled, onChange, onTrialsChange, onRemove, onAdd }: Props) => {
     if (!choices.length) return null;
+    const packages = new Map<string, number[]>();
+    choices.forEach((choice, index) => packages.set(choice.templateName, [...(packages.get(choice.templateName) ?? []), index]));
 
     return (
         <ul className={styles.list}>
-            {choices.map((choice, index) => {
-                const dataTestKey = toDataTestKey(choice.templateName);
-                const isLastOfPackage = !choices.slice(index + 1).some(other => other.templateName === choice.templateName);
+            {[...packages].map(([templateName, indexes]) => {
+                const dataTestKey = toDataTestKey(templateName);
                 return (
-                    <li key={index} className={styles.listItem}>
+                    <li key={templateName} className={styles.listItem}>
                         <div className={styles.modelRow}>
                             <span className={styles.itemLabel}>
-                                <span className={styles.itemName}>{choice.displayName}</span>
+                                <span className={styles.itemName}>{choices[indexes[0]].displayName}</span>
                                 <span className={styles.muted}>{i18n.t('Modeling package')}</span>
                             </span>
-                            <div className={styles.row}>
-                                <ModelConfigurationSelect
-                                    configurations={choice.configurations}
-                                    selected={choice.selected}
-                                    template={choice.template}
-                                    columns={columns}
-                                    evaluatedIds={choice.evaluatedIds}
-                                    disabled={disabled}
-                                    onChange={selected => onChange(index, selected)}
-                                    dataTest={`model-configuration-${dataTestKey}`}
-                                />
-                                {onAdd && isLastOfPackage && (
-                                    <Button small secondary disabled={disabled} onClick={() => onAdd(index)} dataTest={`model-add-${dataTestKey}`}>
+                            <div className={styles.configurations}>
+                                {indexes.map((index, position) => (
+                                    <div key={index} className={styles.row}>
+                                        <ModelConfigurationSelect
+                                            configurations={choices[index].configurations}
+                                            selected={choices[index].selected}
+                                            template={choices[index].template}
+                                            columns={columns}
+                                            evaluatedIds={choices[index].evaluatedIds}
+                                            disabled={disabled}
+                                            hideLabel={position > 0}
+                                            onChange={selected => onChange(index, selected)}
+                                            dataTest={`model-configuration-${dataTestKey}`}
+                                        />
+                                        <Button small secondary disabled={disabled} onClick={() => onRemove(index)} dataTest={`model-remove-${dataTestKey}`}>
+                                            {i18n.t('Remove')}
+                                        </Button>
+                                    </div>
+                                ))}
+                                {onAdd && (
+                                    <Button small secondary icon={<IconAdd16 />} disabled={disabled} onClick={() => onAdd(indexes[indexes.length - 1])} dataTest={`model-add-${dataTestKey}`}>
                                         {i18n.t('Add configuration')}
                                     </Button>
                                 )}
-                                <Button small secondary disabled={disabled} onClick={() => onRemove(index)} dataTest={`model-remove-${dataTestKey}`}>
-                                    {i18n.t('Remove')}
-                                </Button>
                             </div>
                         </div>
-                        {choice.selected === TUNE && (
+                        {indexes.filter(index => choices[index].selected === TUNE).map(index => (
                             <TuningFields
-                                trials={choice.trials}
-                                options={getTunedOptions(choice.template)}
+                                key={index}
+                                trials={choices[index].trials}
+                                options={getTunedOptions(choices[index].template)}
                                 onChange={value => onTrialsChange(index, value)}
                                 disabled={disabled}
-                                comparesWithDefault={choice.comparesWithDefault}
+                                comparesWithDefault={choices[index].comparesWithDefault}
                             />
-                        )}
+                        ))}
                     </li>
                 );
             })}

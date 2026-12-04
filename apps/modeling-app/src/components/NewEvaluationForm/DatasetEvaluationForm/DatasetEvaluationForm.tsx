@@ -19,7 +19,7 @@ import { NavigationConfirmModal } from '../../NavigationConfirmModal';
 import { NameInput } from '../../ModelExecutionForm/Sections/NameInput';
 import { ChapErrorNotice } from '../../ChapErrorNotice';
 import { TUNE } from '../ModelConfigurationSelect';
-import { type ModelChoice, ModelConfigurations } from '../ModelConfigurations/ModelConfigurations';
+import { getPackageModels, type ModelChoice, ModelConfigurations } from '../ModelConfigurations/ModelConfigurations';
 import { getDefaultModel, getTemplateName, groupByTemplate } from '@/utils/configuredModelName';
 import { DEFAULT_TRIALS, findModelTemplate, getTunedOptions, startTuning } from '@/utils/modelTuning';
 import { useDatasets } from '@/hooks/useDatasets';
@@ -105,7 +105,7 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
     )) ?? [];
     // The picker offers each modeling package once, with its default configuration; the configurations are chosen below it.
     const packages = groupByTemplate(compatibleModels);
-    const pickerModels = [...packages.values()].flatMap(items => getDefaultModel(items) ?? []);
+    const pickerModels = getPackageModels(packages, modelTemplates);
     // A copied model that this data cannot run is left out, as it is from the picker.
     const rows = chosenRows.filter(row => packages.has(row.templateName));
     const choices = rows.map((row): ModelChoice & { model?: ModelSpecRead; defaultModel?: ModelSpecRead } => {

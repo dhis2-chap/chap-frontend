@@ -29,7 +29,7 @@ import { getModelsWithRun, makeBenchmarkRequest } from '../BenchmarksPage/benchm
 import { backtestSpecificationQuery } from '../BenchmarksPage/useBacktestSpecification';
 import { type ConfigurationChoice, TUNE } from '@/components/NewEvaluationForm/ModelConfigurationSelect';
 import { FailedRunsNotice } from './FailedRunsNotice';
-import { type ModelChoice, ModelConfigurations } from '../../components/NewEvaluationForm/ModelConfigurations/ModelConfigurations';
+import { getPackageModels, type ModelChoice, ModelConfigurations } from '../../components/NewEvaluationForm/ModelConfigurations/ModelConfigurations';
 import { DEFAULT_TRIALS, findModelTemplate, startTuning } from '../../utils/modelTuning';
 import { StepNav } from './StepNav';
 import { isSameParameters, pickParameters } from './guidedStatus';
@@ -69,7 +69,7 @@ export const EvaluatePage = () => {
     const evaluatedModels = getModelsWithRun(runs, compatibleModels);
     // The picker offers each model once, with its default configuration where it has one; the configuration is chosen below it.
     const configurations = groupByTemplate(compatibleModels);
-    const pickerModels = [...configurations.values()].flatMap(items => getDefaultModel(items) ?? []);
+    const pickerModels = getPackageModels(configurations, modelTemplates);
     // A model that is running has no result yet, but does not need to be started again.
     const runningModelIds = runningJobs.map(({ job }) => job.model_id);
     const modelChoices: ModelChoice[] = Object.entries(choices).map(([templateName, selected]) => {
