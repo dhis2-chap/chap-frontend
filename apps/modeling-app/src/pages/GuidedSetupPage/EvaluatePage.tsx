@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import { Button, ButtonStrip, CircularLoader, NoticeBox } from '@dhis2/ui';
-import { ApiError, BacktestsService, Card, MakeBacktestsRequest } from '@dhis2-chap/ui';
+import { ApiError, BacktestsService, Card, MakeBacktestsRequest, type ModelSpecRead } from '@dhis2-chap/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
@@ -49,10 +49,9 @@ export const EvaluatePage = () => {
     const draftParameters = useWatch({ control: parametersForm.control, name: 'backtestParameters' });
     const parameters = savedParameters ?? draftParameters;
     const { models: allModels = [], modelTemplates, isLoading, error } = useModelsToEvaluate();
-    // What to evaluate for each chosen modeling package, by its name: one of its configured models, or tuning.
-    const [choices, setChoices] = useState<Record<string, ConfigurationChoice>>({});
-    // How many configurations to try for the modeling packages that are tuned.
-    const [trials, setTrials] = useState<Record<string, number>>({});
+    // What to evaluate, one row per configuration of a chosen modeling package: one of its configured models, or tuning
+    // with how many configurations to try. A row just added has nothing chosen yet.
+    const [rows, setRows] = useState<{ templateName: string; selected?: ConfigurationChoice; trials?: number }[]>([]);
 
     const columns = dataset?.covariates ?? [];
     const source = specification ?? copySource;
@@ -72,29 +71,30 @@ export const EvaluatePage = () => {
     const pickerModels = getPackageModels(configurations, modelTemplates);
     // A model that is running has no result yet, but does not need to be started again.
     const runningModelIds = runningJobs.map(({ job }) => job.model_id);
-    const modelChoices: ModelChoice[] = Object.entries(choices).map(([templateName, selected]) => {
+    const modelChoices = rows.map(({ templateName, selected, trials }): ModelChoice & { defaultModel?: ModelSpecRead } => {
         const items = configurations.get(templateName) ?? [];
         const defaultModel = getDefaultModel(items);
-        const template = findModelTemplate(modelTemplates, defaultModel ?? items[0]);
+        const template = findModelTemplate(modelTemplates, defaultModel);
         return {
             templateName,
             selected,
-            configurations: items,
+            // A configuration chosen in another row is not offered again.
+            configurations: items.filter(item => item.id === selected || !rows.some(row => row.selected === item.id)),
             evaluatedIds: items.filter(item => evaluatedModels.includes(item)).map(item => item.id),
             template,
             displayName: template?.displayName || items[0]?.displayName || templateName,
             author: defaultModel ? getAuthorLine(defaultModel) : '',
-            trials: trials[templateName] ?? DEFAULT_TRIALS,
+            trials: trials ?? DEFAULT_TRIALS,
             comparesWithDefault: !!defaultModel && !evaluatedModels.includes(defaultModel) && !runningModelIds.includes(defaultModel.id),
+            defaultModel,
         };
     });
     const tunedChoices = modelChoices.filter(choice => choice.selected === TUNE);
     // Tuning is compared with the default configuration. Evaluating it also makes the setup the tuned model is filed under.
-    const selectedModels = modelChoices.flatMap((choice) => {
+    const selectedModels = [...new Set(modelChoices.flatMap((choice) => {
         if (choice.selected !== TUNE) return choice.configurations.filter(model => model.id === choice.selected);
-        const defaultModel = getDefaultModel(choice.configurations);
-        return defaultModel && choice.comparesWithDefault ? [defaultModel] : [];
-    });
+        return choice.defaultModel && choice.comparesWithDefault ? [choice.defaultModel] : [];
+    }))];
     const evaluationCount = selectedModels.length + tunedChoices.length;
     const forecastHorizon = useForecastHorizonValidation(selectedModels, parameters?.nPeriods);
 
@@ -129,21 +129,20 @@ export const EvaluatePage = () => {
             // Tuning adds to a setup that Chap Core has, which the request above makes when there was none.
             const tuning = await Promise.allSettled(tunedChoices.map(async (choice) => {
                 if (specificationId == null || !choice.template) throw new Error(i18n.t('Tuning adds to the results of a setup. Evaluate a model first.'));
-                const defaultModel = getDefaultModel(choice.configurations);
                 return startTuning({
                     name: dataset!.name,
                     modelName: choice.displayName,
                     modelTemplateId: choice.template.id,
                     backtestSpecificationId: specificationId,
                     // Tuned with the covariates the default configuration comes with.
-                    additionalContinuousCovariates: defaultModel?.additionalContinuousCovariates ?? [],
+                    additionalContinuousCovariates: choice.defaultModel?.additionalContinuousCovariates ?? [],
                     nTrials: choice.trials,
                 });
             }));
             const failed = tunedChoices.filter((_, index) => tuning[index].status === 'rejected');
             if (runnable.length || failed.length < tunedChoices.length) {
                 // What could not start stays chosen, so it can be tried again without starting the rest twice.
-                setChoices(Object.fromEntries(failed.map(choice => [choice.templateName, TUNE])));
+                setRows(failed.map(({ templateName, trials }) => ({ templateName, selected: TUNE, trials })));
                 // Read the setup the models were filed under before following it: this one, now saved, or an earlier one with the
                 // same parameters. The layout shows a loader in place of the step for a setup it has not read, which would drop what is kept here.
                 if (specificationId != null && specificationId !== specification?.id) {
@@ -229,24 +228,29 @@ export const EvaluatePage = () => {
                         {compatibleModels.length ? (
                             <ModelsSelector
                                 models={pickerModels}
-                                selectedModels={pickerModels.filter(model => getTemplateName(model) in choices)}
+                                selectedModels={pickerModels.filter(model => rows.some(row => row.templateName === getTemplateName(model)))}
                                 evaluatedIds={pickerModels
                                     .filter(model => configurations.get(getTemplateName(model))?.some(item => evaluatedModels.includes(item)))
                                     .map(model => model.id)}
                                 disabled={start.isLoading}
                                 packages
-                                onChange={selected => setChoices(previous => Object.fromEntries(selected.map(model => (
-                                    [getTemplateName(model), previous[getTemplateName(model)] ?? model.id]
-                                ))))}
+                                onChange={selected => setRows(previous => selected.flatMap((model) => {
+                                    const templateName = getTemplateName(model);
+                                    const kept = previous.filter(row => row.templateName === templateName);
+                                    return kept.length ? kept : [{ templateName, selected: model.id }];
+                                }))}
                             >
                                 {modelChoices.length > 0 && (
                                     <ModelConfigurations
                                         choices={modelChoices}
                                         disabled={start.isLoading}
                                         columns={getBacktestColumns(columns, targetColumn)}
-                                        onChange={(index, selected) => setChoices(previous => ({ ...previous, [modelChoices[index].templateName]: selected === TUNE ? TUNE : selected.id }))}
-                                        onTrialsChange={(index, count) => setTrials(previous => ({ ...previous, [modelChoices[index].templateName]: count }))}
-                                        onRemove={index => setChoices(previous => Object.fromEntries(Object.entries(previous).filter(([name]) => name !== modelChoices[index].templateName)))}
+                                        onChange={(index, selected) => setRows(previous => previous.map((row, at) => (
+                                            at === index ? { ...row, selected: selected === TUNE ? TUNE : selected.id } : row
+                                        )))}
+                                        onTrialsChange={(index, trials) => setRows(previous => previous.map((row, at) => at === index ? { ...row, trials } : row))}
+                                        onRemove={index => setRows(previous => previous.filter((_, at) => at !== index))}
+                                        onAdd={index => setRows(previous => [...previous.slice(0, index + 1), { templateName: previous[index].templateName }, ...previous.slice(index + 1)])}
                                     />
                                 )}
                             </ModelsSelector>
