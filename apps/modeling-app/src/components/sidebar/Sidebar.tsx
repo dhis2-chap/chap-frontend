@@ -15,6 +15,7 @@ import {
 } from '@dhis2-chap/ui';
 import { ReportBugDialog } from '../../features/common-features/ReportBugDialog/ReportBugDialog';
 import { Features, useIsFeatureAvailable } from '../../hooks/useIsFeatureAvailable';
+import { FEATURES, useExperimentalFeature } from '../../features/settings/Experimental';
 
 type LinkItem = {
     to: string;
@@ -80,6 +81,7 @@ export const Sidebar = ({
     const [collapsed, setCollapsed] = useState(false);
     const [isReportBugDialogOpen, setIsReportBugDialogOpen] = useState(false);
     const { isAvailable: isBenchmarksAvailable } = useIsFeatureAvailable(Features.BENCHMARKS);
+    const { enabled: isGuidedSetupEnabled } = useExperimentalFeature(FEATURES.GUIDED_SETUP);
 
     useEffect(() => {
         // only react if explicitly defined
@@ -120,7 +122,7 @@ export const Sidebar = ({
                         <SidebarNavLink to="/signals" label={i18n.t('Signal policies')} />
                         <SidebarNavLink to="/models" label={i18n.t('Models')} />
                         <SidebarNavLink to="/jobs" label={i18n.t('Jobs')} />
-                        {isBenchmarksAvailable && (
+                        {isBenchmarksAvailable && isGuidedSetupEnabled && (
                             <SidebarNavLink to="/guided" label={i18n.t('Decision support setup (experimental)')} />
                         )}
                     </SidenavItems>

@@ -23,6 +23,7 @@ export const DATASTORE_RESOURCE = 'dataStore/modeling/experimental';
 
 export const FEATURES = {
     SCHEDULING: 'scheduling',
+    GUIDED_SETUP: 'guidedSetup',
 } as const;
 
 export type FeatureKey = typeof FEATURES[keyof typeof FEATURES];

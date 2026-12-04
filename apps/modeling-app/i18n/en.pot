@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-04T09:19:06.962Z\n"
-"PO-Revision-Date: 2026-12-04T09:19:06.963Z\n"
+"POT-Creation-Date: 2026-12-04T10:27:43.236Z\n"
+"PO-Revision-Date: 2026-12-04T10:27:43.237Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -3197,6 +3197,12 @@ msgstr "Available features"
 msgid "Show scheduling information in the prediction setup dashboard"
 msgstr "Show scheduling information in the prediction setup dashboard"
 
+msgid "Decision support setup"
+msgstr "Decision support setup"
+
+msgid "Show the decision support setup in the menu"
+msgstr "Show the decision support setup in the menu"
+
 msgid "Settings saved successfully"
 msgstr "Settings saved successfully"
 
@@ -3804,9 +3810,6 @@ msgstr "No forecasts for this location."
 
 msgid "Forecast comparison"
 msgstr "Forecast comparison"
-
-msgid "Decision support setup"
-msgstr "Decision support setup"
 
 msgid "Three steps from your DHIS2 data to a prediction setup."
 msgstr "Three steps from your DHIS2 data to a prediction setup."
