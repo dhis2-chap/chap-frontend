@@ -298,23 +298,28 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
                                 const templateName = getTemplateName(model);
                                 const template = findModelTemplate(modelTemplates, model);
                                 const trials = selectionByName.get(model.name)?.tuningTrials ?? DEFAULT_TRIALS;
-                                const configurations = compatibleModels.filter(other => (
-                                    getTemplateName(other) === templateName && other.version === model.version &&
-                                    (other.id === model.id || !selectionByName.has(other.name))
-                                ));
                                 return (
                                     <div>
                                         <ModelConfigurationSelect
-                                            configurations={configurations}
+                                            configurations={compatibleModels.filter(other => (
+                                                getTemplateName(other) === templateName && other.version === model.version &&
+                                                (other.id === model.id || !selectionByName.has(other.name))
+                                            ))}
                                             selected={isTuned(model) ? TUNE : model.id}
                                             template={template}
                                             columns={backtestColumns}
                                             disabled={createEvaluation.isLoading}
                                             dataTest={`evaluation-configuration-${toDataTestKey(model.name)}`}
-                                            onChange={choice => updateSelection(model.name, choice === TUNE
-                                                // Tuning is compared with the default configuration, as in the guided setup.
-                                                ? { name: configurations.find(other => other.name === templateName)?.name ?? model.name, tuningTrials: DEFAULT_TRIALS }
-                                                : { name: choice.name })}
+                                            onChange={(choice) => {
+                                                if (choice !== TUNE) return updateSelection(model.name, { name: choice.name });
+                                                // Tuning is compared with the default configuration, as in the guided setup, so the row becomes the default,
+                                                // merged with the default's own row when that is selected too.
+                                                const name = compatibleModels.find(other => other.name === templateName && other.version === model.version)?.name ?? model.name;
+                                                const next = methods.getValues('models').map(selection => (
+                                                    selection.name === model.name || selection.name === name ? { name, tuningTrials: DEFAULT_TRIALS } : selection
+                                                ));
+                                                setSelections(next.filter((selection, index) => next.findIndex(other => other.name === selection.name) === index));
+                                            }}
                                         />
                                         {isTuned(model) && (
                                             <TuningFields
