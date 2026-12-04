@@ -345,7 +345,7 @@ const router = createHashRouter([
 const userSettingsQuery = { userSettings: { resource: 'userSettings' } };
 
 const App = () => {
-    // Read the app shell's cached user settings before switching to the Modeling App's query client.
+    // The app shell has already loaded user settings; this reads its cache.
     const { data, loading } = useDataQuery<{ userSettings: { keyUiLocale?: string } }>(userSettingsQuery);
     const locale = loading ? undefined : data?.userSettings.keyUiLocale || 'en';
     return (
