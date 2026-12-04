@@ -20,6 +20,8 @@ export const getPackageModels = (packages: Map<string, ModelSpecRead[]>, templat
 export type ModelChoice = {
     templateName: string;
     displayName: string;
+    /** Who made the modeling package, as the package picker shows it. */
+    author: string;
     /** The configured models the modeling package comes with, and any made for it. */
     configurations: ModelSpecRead[];
     /** What to evaluate; nothing yet for a configuration just added. */
@@ -61,7 +63,7 @@ export const ModelConfigurations = ({ choices, columns, disabled, onChange, onTr
                         <div className={styles.modelRow}>
                             <span className={styles.itemLabel}>
                                 <span className={styles.itemName}>{choices[indexes[0]].displayName}</span>
-                                <span className={styles.muted}>{i18n.t('Modeling package')}</span>
+                                <span className={styles.muted}>{choices[indexes[0]].author}</span>
                             </span>
                             <div className={styles.configurations}>
                                 {indexes.map((index, position) => (

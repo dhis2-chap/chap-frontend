@@ -114,7 +114,7 @@ const getReadiness = (model: ModelSpecRead): ReadinessConfig | undefined =>
         ? READINESS_BY_STATUS[model.authorAssessedStatus]
         : undefined;
 
-const getAuthorLine = (model: ModelSpecRead): string => (
+export const getAuthorLine = (model: ModelSpecRead): string => (
     [model.author || i18n.t('Unknown'), model.organization].filter(Boolean).join(' · ')
 );
 

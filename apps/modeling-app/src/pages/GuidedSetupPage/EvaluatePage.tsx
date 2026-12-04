@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { useGuidedReturnQuery } from '../../components/BackToGuidedSetup/BackToGuidedSetup';
 import { ChapErrorNotice } from '../../components/ChapErrorNotice';
 import { ModelHealthNotice } from '../../components/ModelHealth/ModelHealth';
-import { sortByReadiness } from '../../components/ModelExecutionForm/Sections/ModelSelector/ModelSelectionModal/ModelSelectionModal';
+import { getAuthorLine, sortByReadiness } from '../../components/ModelExecutionForm/Sections/ModelSelector/ModelSelectionModal/ModelSelectionModal';
 import { datasetSupportsModel, getBacktestColumns } from '../../components/NewDatasetForm/utils/datasetModels';
 import { BacktestParameterFields } from '../../components/NewEvaluationForm/BacktestParameterFields';
 import { ForecastHorizonNotice } from '../../components/NewEvaluationForm/ForecastHorizonNotice';
@@ -83,6 +83,7 @@ export const EvaluatePage = () => {
             evaluatedIds: items.filter(item => evaluatedModels.includes(item)).map(item => item.id),
             template,
             displayName: template?.displayName || items[0]?.displayName || templateName,
+            author: defaultModel ? getAuthorLine(defaultModel) : '',
             trials: trials[templateName] ?? DEFAULT_TRIALS,
             comparesWithDefault: !!defaultModel && !evaluatedModels.includes(defaultModel) && !runningModelIds.includes(defaultModel.id),
         };
@@ -226,29 +227,29 @@ export const EvaluatePage = () => {
                 ) : (
                     <>
                         {compatibleModels.length ? (
-                            <>
-                                <ModelsSelector
-                                    models={pickerModels}
-                                    selectedModels={pickerModels.filter(model => getTemplateName(model) in choices)}
-                                    evaluatedIds={pickerModels
-                                        .filter(model => configurations.get(getTemplateName(model))?.some(item => evaluatedModels.includes(item)))
-                                        .map(model => model.id)}
-                                    disabled={start.isLoading}
-                                    hideSelection={modelChoices.length > 0}
-                                    packages
-                                    onChange={selected => setChoices(previous => Object.fromEntries(selected.map(model => (
-                                        [getTemplateName(model), previous[getTemplateName(model)] ?? model.id]
-                                    ))))}
-                                />
-                                <ModelConfigurations
-                                    choices={modelChoices}
-                                    disabled={start.isLoading}
-                                    columns={getBacktestColumns(columns, targetColumn)}
-                                    onChange={(index, selected) => setChoices(previous => ({ ...previous, [modelChoices[index].templateName]: selected === TUNE ? TUNE : selected.id }))}
-                                    onTrialsChange={(index, count) => setTrials(previous => ({ ...previous, [modelChoices[index].templateName]: count }))}
-                                    onRemove={index => setChoices(previous => Object.fromEntries(Object.entries(previous).filter(([name]) => name !== modelChoices[index].templateName)))}
-                                />
-                            </>
+                            <ModelsSelector
+                                models={pickerModels}
+                                selectedModels={pickerModels.filter(model => getTemplateName(model) in choices)}
+                                evaluatedIds={pickerModels
+                                    .filter(model => configurations.get(getTemplateName(model))?.some(item => evaluatedModels.includes(item)))
+                                    .map(model => model.id)}
+                                disabled={start.isLoading}
+                                packages
+                                onChange={selected => setChoices(previous => Object.fromEntries(selected.map(model => (
+                                    [getTemplateName(model), previous[getTemplateName(model)] ?? model.id]
+                                ))))}
+                            >
+                                {modelChoices.length > 0 && (
+                                    <ModelConfigurations
+                                        choices={modelChoices}
+                                        disabled={start.isLoading}
+                                        columns={getBacktestColumns(columns, targetColumn)}
+                                        onChange={(index, selected) => setChoices(previous => ({ ...previous, [modelChoices[index].templateName]: selected === TUNE ? TUNE : selected.id }))}
+                                        onTrialsChange={(index, count) => setTrials(previous => ({ ...previous, [modelChoices[index].templateName]: count }))}
+                                        onRemove={index => setChoices(previous => Object.fromEntries(Object.entries(previous).filter(([name]) => name !== modelChoices[index].templateName)))}
+                                    />
+                                )}
+                            </ModelsSelector>
                         ) : (
                             <NoticeBox warning title={i18n.t('No modeling package can use this data')}>
                                 {i18n.t('No modeling package matches the columns and period type of this data. Import data with the columns the modeling packages need.')}

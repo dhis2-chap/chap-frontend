@@ -20,6 +20,7 @@ import { NameInput } from '../../ModelExecutionForm/Sections/NameInput';
 import { ChapErrorNotice } from '../../ChapErrorNotice';
 import { TUNE } from '../ModelConfigurationSelect';
 import { getPackageModels, type ModelChoice, ModelConfigurations } from '../ModelConfigurations/ModelConfigurations';
+import { getAuthorLine } from '../../ModelExecutionForm/Sections/ModelSelector/ModelSelectionModal/ModelSelectionModal';
 import { getDefaultModel, getTemplateName, groupByTemplate } from '@/utils/configuredModelName';
 import { DEFAULT_TRIALS, findModelTemplate, getTunedOptions, startTuning } from '@/utils/modelTuning';
 import { useDatasets } from '@/hooks/useDatasets';
@@ -116,6 +117,7 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
         return {
             templateName: row.templateName,
             displayName: template?.displayName || defaultModel?.displayName || row.templateName,
+            author: defaultModel ? getAuthorLine(defaultModel) : '',
             // A configuration chosen in another row is not offered again.
             configurations: items.filter(item => item === model || !rows.some(other => other.name === item.name)),
             selected: row.tuningTrials !== undefined ? TUNE : model?.id,
@@ -317,25 +319,27 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
                             selectedModels={pickerModels.filter(model => rows.some(row => row.templateName === getTemplateName(model)))}
                             disabled={createEvaluation.isLoading}
                             disabledReason={!dataset ? i18n.t('Pick a dataset first') : !selectedTargetColumn ? i18n.t('Pick a target column first') : undefined}
-                            hideSelection={rows.length > 0}
                             packages
                             onChange={selected => setRows(selected.flatMap((model) => {
                                 const templateName = getTemplateName(model);
                                 const kept = rows.filter(row => row.templateName === templateName);
                                 return kept.length ? kept : [{ templateName, name: model.name }];
                             }))}
-                        />
-                        <ModelConfigurations
-                            choices={choices}
-                            columns={backtestColumns}
-                            disabled={createEvaluation.isLoading}
-                            onChange={(index, selected) => updateRow(index, selected === TUNE
-                                ? { templateName: rows[index].templateName, tuningTrials: DEFAULT_TRIALS }
-                                : { templateName: rows[index].templateName, name: selected.name })}
-                            onTrialsChange={(index, count) => updateRow(index, { templateName: rows[index].templateName, tuningTrials: count })}
-                            onRemove={index => setRows(rows.filter((_, at) => at !== index))}
-                            onAdd={index => setRows([...rows.slice(0, index + 1), { templateName: rows[index].templateName }, ...rows.slice(index + 1)])}
-                        />
+                        >
+                            {rows.length > 0 && (
+                                <ModelConfigurations
+                                    choices={choices}
+                                    columns={backtestColumns}
+                                    disabled={createEvaluation.isLoading}
+                                    onChange={(index, selected) => updateRow(index, selected === TUNE
+                                        ? { templateName: rows[index].templateName, tuningTrials: DEFAULT_TRIALS }
+                                        : { templateName: rows[index].templateName, name: selected.name })}
+                                    onTrialsChange={(index, count) => updateRow(index, { templateName: rows[index].templateName, tuningTrials: count })}
+                                    onRemove={index => setRows(rows.filter((_, at) => at !== index))}
+                                    onAdd={index => setRows([...rows.slice(0, index + 1), { templateName: rows[index].templateName }, ...rows.slice(index + 1)])}
+                                />
+                            )}
+                        </ModelsSelector>
 
                         {selectedModels.map(model => (
                             <ModelHealthNotice key={model.id} model={model} />
