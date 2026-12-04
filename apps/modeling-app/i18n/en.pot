@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-04T12:08:56.277Z\n"
-"PO-Revision-Date: 2026-12-04T12:08:56.278Z\n"
+"POT-Creation-Date: 2026-12-03T06:16:29.660Z\n"
+"PO-Revision-Date: 2026-12-03T06:16:29.660Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -1344,6 +1344,19 @@ msgstr "Pick a dataset first"
 msgid "Pick a target column first"
 msgstr "Pick a target column first"
 
+msgid "Tune automatically (experimental)"
+msgstr "Tune automatically (experimental)"
+
+msgid ""
+"Choose a model to evaluate a tuned configuration alongside the selected "
+"models."
+msgstr ""
+"Choose a model to evaluate a tuned configuration alongside the selected "
+"models."
+
+msgid "No tuning"
+msgstr "No tuning"
+
 msgid "No compatible model"
 msgstr "No compatible model"
 
@@ -1386,52 +1399,6 @@ msgstr "Could not check model forecast limits"
 
 msgid "Unsupported forecast periods"
 msgstr "Unsupported forecast periods"
-
-msgid "needs Chap Core 2.9.0 or newer"
-msgstr "needs Chap Core 2.9.0 or newer"
-
-msgid "not supported by this modeling package"
-msgstr "not supported by this modeling package"
-
-msgid "Model configuration"
-msgstr "Model configuration"
-
-msgid "{{configuration}} (evaluated)"
-msgstr "{{configuration}} (evaluated)"
-
-msgid "Tune automatically ({{reason}})"
-msgstr "Tune automatically ({{reason}})"
-
-msgid "Tune automatically (experimental)"
-msgstr "Tune automatically (experimental)"
-
-msgid "Set your own configuration…"
-msgstr "Set your own configuration…"
-
-msgid "Set your own configuration for {{modelingPackage}}"
-msgstr "Set your own configuration for {{modelingPackage}}"
-
-msgid "The configuration {{name}} is saved, but cannot be used with this data"
-msgstr "The configuration {{name}} is saved, but cannot be used with this data"
-
-msgid ""
-"This data has no columns named {{columns}}. The configuration is kept for "
-"data that has them."
-msgid_plural ""
-"This data has no columns named {{columns}}. The configuration is kept for "
-"data that has them."
-msgstr[0] ""
-"This data has no column named {{columns}}. The configuration is kept for "
-"data that has it."
-msgstr[1] ""
-"This data has no columns named {{columns}}. The configuration is kept for "
-"data that has them."
-
-msgid "Remove"
-msgstr "Remove"
-
-msgid "Add configuration"
-msgstr "Add configuration"
 
 msgid "Configurations to try"
 msgstr "Configurations to try"
@@ -2347,6 +2314,9 @@ msgstr "Additional continuous covariates"
 msgid "Enter covariate name"
 msgstr "Enter covariate name"
 
+msgid "Remove"
+msgstr "Remove"
+
 msgid "Select the base model template"
 msgstr "Select the base model template"
 
@@ -3200,12 +3170,6 @@ msgstr "Available features"
 msgid "Show scheduling information in the prediction setup dashboard"
 msgstr "Show scheduling information in the prediction setup dashboard"
 
-msgid "Decision support setup"
-msgstr "Decision support setup"
-
-msgid "Show the decision support setup in the menu"
-msgstr "Show the decision support setup in the menu"
-
 msgid "Settings saved successfully"
 msgstr "Settings saved successfully"
 
@@ -3583,6 +3547,9 @@ msgstr "{{model}}, with the signals, DHIS2 output and name above"
 msgid "Choose a model first"
 msgstr "Choose a model first"
 
+msgid "Set your own configuration for {{modelingPackage}}"
+msgstr "Set your own configuration for {{modelingPackage}}"
+
 msgid "Open another setup"
 msgstr "Open another setup"
 
@@ -3622,6 +3589,12 @@ msgstr "Another decision or other data has a setup of its own."
 
 msgid "Continue to evaluation"
 msgstr "Continue to evaluation"
+
+msgid "needs Chap Core 2.9.0 or newer"
+msgstr "needs Chap Core 2.9.0 or newer"
+
+msgid "not supported by this modeling package"
+msgstr "not supported by this modeling package"
 
 msgid "Tuning adds to the results of a setup. Evaluate a model first."
 msgstr "Tuning adds to the results of a setup. Evaluate a model first."
@@ -3713,6 +3686,22 @@ msgstr[0] ""
 msgstr[1] ""
 "{{count}} other models need columns or a period type this data does not "
 "have."
+
+msgid "The configuration {{name}} is saved, but cannot be used with this data"
+msgstr "The configuration {{name}} is saved, but cannot be used with this data"
+
+msgid ""
+"This data has no columns named {{columns}}. The configuration is kept for "
+"data that has them."
+msgid_plural ""
+"This data has no columns named {{columns}}. The configuration is kept for "
+"data that has them."
+msgstr[0] ""
+"This data has no column named {{columns}}. The configuration is kept for "
+"data that has it."
+msgstr[1] ""
+"This data has no columns named {{columns}}. The configuration is kept for "
+"data that has them."
 
 msgid "This setup predicts another column than its data"
 msgstr "This setup predicts another column than its data"
@@ -3814,6 +3803,9 @@ msgstr "No forecasts for this location."
 msgid "Forecast comparison"
 msgstr "Forecast comparison"
 
+msgid "Decision support setup"
+msgstr "Decision support setup"
+
 msgid "Three steps from your DHIS2 data to a prediction setup."
 msgstr "Three steps from your DHIS2 data to a prediction setup."
 
@@ -3835,6 +3827,21 @@ msgstr "All setups"
 
 msgid "Copy, saved with its first evaluation"
 msgstr "Copy, saved with its first evaluation"
+
+msgid "Modeling package"
+msgstr "Modeling package"
+
+msgid "Model configuration"
+msgstr "Model configuration"
+
+msgid "{{configuration}} (evaluated)"
+msgstr "{{configuration}} (evaluated)"
+
+msgid "Tune automatically ({{reason}})"
+msgstr "Tune automatically ({{reason}})"
+
+msgid "Set your own configuration…"
+msgstr "Set your own configuration…"
 
 msgid "Does it beat a simple baseline?"
 msgstr "Does it beat a simple baseline?"
