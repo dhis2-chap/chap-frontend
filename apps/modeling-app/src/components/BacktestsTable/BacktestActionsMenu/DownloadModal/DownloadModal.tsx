@@ -8,7 +8,10 @@ import {
     IconDownload16,
 } from '@dhis2/ui';
 import i18n from '@dhis2/d2-i18n';
-import { OpenAPI } from '@dhis2-chap/ui';
+import { useAlert } from '@dhis2/app-runtime';
+import { DatasetsService, MetricsService } from '@dhis2-chap/ui';
+import { useMutation } from '@tanstack/react-query';
+import { saveAs } from 'file-saver';
 import styles from './DownloadModal.module.css';
 
 interface DownloadModalProps {
@@ -28,13 +31,20 @@ export const DownloadModal = ({
     isMetricsDownloadAvailable,
     onClose,
 }: DownloadModalProps) => {
-    // Base URL is set in SetChapUrl.tsx and uses the correct route API
-    const datasetDownloadUrl = `${OpenAPI.BASE}/v1/crud/datasets/${datasetId}/csv`;
-    const metricsDownloadUrl = `${OpenAPI.BASE}/v1/crud/metric/csv?backtestId=${backtestId}`;
-
     const safeName = (backtestName ?? `backtest-${backtestId}`)
         .replace(/[^a-z0-9-_]+/gi, '-')
         .replace(/^-+|-+$/g, '') || `backtest-${backtestId}`;
+    const { show: showDownloadError } = useAlert(i18n.t('Could not download CSV. Try again.'), { critical: true });
+    const download = useMutation({
+        mutationFn: async (file: 'dataset' | 'metrics') => {
+            const csv = file === 'dataset'
+                ? await DatasetsService.getDatasetCsvV1CrudDatasetsDatasetIdCsvGet(datasetId)
+                : await MetricsService.getMetricsCsvV1CrudMetricCsvGet(backtestId);
+            const filename = file === 'dataset' ? `dataset-${datasetId}.csv` : `${safeName}-metrics.csv`;
+            saveAs(new Blob([csv], { type: 'text/csv;charset=utf-8' }), filename);
+        },
+        onError: () => showDownloadError(),
+    });
 
     return (
         <Modal
@@ -53,34 +63,26 @@ export const DownloadModal = ({
                 </p>
                 <div className={styles.buttons}>
                     {isDatasetDownloadAvailable && (
-                        <a
-                            href={datasetDownloadUrl}
-                            download={`dataset-${datasetId}.csv`}
-                            className={styles.downloadLink}
+                        <Button
+                            secondary
+                            icon={<IconDownload16 />}
+                            dataTest="download-dataset-button"
+                            disabled={download.isLoading}
+                            onClick={() => download.mutate('dataset')}
                         >
-                            <Button
-                                secondary
-                                icon={<IconDownload16 />}
-                                dataTest="download-dataset-button"
-                            >
-                                {i18n.t('Dataset (CSV)')}
-                            </Button>
-                        </a>
+                            {i18n.t('Dataset (CSV)')}
+                        </Button>
                     )}
                     {isMetricsDownloadAvailable && (
-                        <a
-                            href={metricsDownloadUrl}
-                            download={`${safeName}-metrics.csv`}
-                            className={styles.downloadLink}
+                        <Button
+                            secondary
+                            icon={<IconDownload16 />}
+                            dataTest="download-metrics-button"
+                            disabled={download.isLoading}
+                            onClick={() => download.mutate('metrics')}
                         >
-                            <Button
-                                secondary
-                                icon={<IconDownload16 />}
-                                dataTest="download-metrics-button"
-                            >
-                                {i18n.t('Metrics (CSV)')}
-                            </Button>
-                        </a>
+                            {i18n.t('Metrics (CSV)')}
+                        </Button>
                     )}
                 </div>
             </ModalContent>

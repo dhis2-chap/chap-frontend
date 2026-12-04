@@ -10,7 +10,3 @@
     gap: var(--spacers-dp8);
     flex-wrap: wrap;
 }
-
-.downloadLink {
-    text-decoration: none;
-}

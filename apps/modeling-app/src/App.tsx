@@ -7,6 +7,7 @@ import {
 } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import ErrorPage from './components/ErrorPage';
+import { useDataQuery } from '@dhis2/app-runtime';
 import i18n from '@dhis2/d2-i18n';
 import './locales';
 import './App.module.css';
@@ -341,13 +342,18 @@ const router = createHashRouter([
     },
 ]);
 
+const userSettingsQuery = { userSettings: { resource: 'userSettings' } };
+
 const App = () => {
+    // Read the app shell's cached user settings before switching to the Modeling App's query client.
+    const { data, loading } = useDataQuery<{ userSettings: { keyUiLocale?: string } }>(userSettingsQuery);
+    const locale = loading ? undefined : data?.userSettings.keyUiLocale || 'en';
     return (
         <>
             <QueryClientProvider client={queryClient}>
                 <CssReset />
                 <CssVariables theme spacers colors elevations />
-                <SetChapUrl>
+                <SetChapUrl locale={locale}>
                     <RouterProvider router={router} />
                 </SetChapUrl>
                 <ReactQueryDevtools position="bottom-right" />
