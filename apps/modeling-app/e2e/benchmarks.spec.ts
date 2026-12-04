@@ -40,10 +40,10 @@ test('starts model runs from New benchmark and groups them by dataset and parame
     }
     const name = `E2E benchmark runs ${Date.now()}`;
     await page.locator('[data-test="evaluation-name-input"] input').fill(name);
-    await page.getByRole('button', { name: 'Select models', exact: true }).click();
+    await page.getByRole('button', { name: 'Select modeling packages', exact: true }).click();
     const modal = page.getByRole('dialog');
     await modal.locator(`[data-test="model-toggle-${toDataTestKey('naive_model')}"]`).click();
-    await modal.getByRole('button', { name: 'Use selected models (1)', exact: true }).click();
+    await modal.getByRole('button', { name: 'Use selected modeling packages (1)', exact: true }).click();
 
     const responsePromise = page.waitForResponse(response => response.url().endsWith('/v1/analytics/create-backtests') && response.request().method() === 'POST');
     await start.click();

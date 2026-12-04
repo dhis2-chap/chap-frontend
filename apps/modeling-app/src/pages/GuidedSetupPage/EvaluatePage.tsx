@@ -290,7 +290,7 @@ export const EvaluatePage = () => {
                             <Button
                                 primary
                                 loading={start.isLoading}
-                                disabled={start.isLoading || !parameters || !!sameSetup || hasTargetMismatch || !evaluationCount || isTooShort || selectedModels.some(hasRevisionMismatch) || forecastHorizon.isBlocked}
+                                disabled={start.isLoading || !parameters || !!sameSetup || hasTargetMismatch || !evaluationCount || rows.some(row => row.selected === undefined) || isTooShort || selectedModels.some(hasRevisionMismatch) || forecastHorizon.isBlocked}
                                 // A new setup's parameters are checked before its first evaluation saves them.
                                 onClick={() => (specification ? start.mutate(undefined) : parametersForm.handleSubmit(values => start.mutate(values.backtestParameters))())}
                                 dataTest="guided-start-evaluation"

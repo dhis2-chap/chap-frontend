@@ -134,7 +134,8 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
     const setRows = (next: FormValues['models']) => methods.setValue('models', next, { shouldDirty: true });
     const updateRow = (index: number, row: FormValues['models'][number]) => setRows(rows.map((other, at) => at === index ? row : other));
     const forecastHorizon = useForecastHorizonValidation(selectedModels, effectiveParameters?.nPeriods);
-    const canSubmit = selectedModels.length > 0 && !!selectedTargetColumn && !selectedModels.some(hasRevisionMismatch) &&
+    // A configuration row added but left empty must be filled in or removed first.
+    const canSubmit = selectedModels.length > 0 && choices.every(choice => choice.selected !== undefined) && !!selectedTargetColumn && !selectedModels.some(hasRevisionMismatch) &&
         !!dataset?.periodType && !isTooShort && dataset?.id != null && !forecastHorizon.isBlocked;
 
     const openResults = (id?: number) => navigate(benchmarkContext && id != null ? `/evaluate/benchmarks/${id}` : '/jobs');
