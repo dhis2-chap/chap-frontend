@@ -1,17 +1,11 @@
 import i18n from '@dhis2/d2-i18n';
-import { Button, SingleSelectField, SingleSelectOption } from '@dhis2/ui';
-import type { ModelSpecRead } from '@dhis2-chap/ui';
-import { getConfigurationName } from '../../utils/configuredModelName';
+import { Button } from '@dhis2/ui';
+import type { ModelSpecRead, ModelTemplateRead } from '@dhis2-chap/ui';
+import { ModelConfigurationSelect, type ConfigurationChoice, TUNE } from '@/components/NewEvaluationForm/ModelConfigurationSelect';
+import { getTunedOptions } from '@/utils/modelTuning';
 import { toDataTestKey } from '../../utils/dataTestKey';
 import { TuningFields } from '../../components/NewEvaluationForm/TuningFields';
 import styles from './GuidedSetupPage.module.css';
-
-/** Chap finds the configuration instead of the user choosing one. */
-export const TUNE = 'tune';
-const CUSTOM = 'custom';
-
-/** A configured model of the modeling package, or tuning that makes one. */
-export type ConfigurationChoice = number | typeof TUNE;
 
 export type ModelChoice = {
     templateName: string;
@@ -23,11 +17,7 @@ export type ModelChoice = {
     /** Configured models already evaluated with the setup in view. */
     evaluatedIds: number[];
     /** For making a configuration of its own; unknown for models without a template. */
-    templateId?: number;
-    /** Why the modeling package cannot be tuned, in a few words for the option; undefined when it can. */
-    tuningUnavailable?: string;
-    /** The hyperparameters tuning searches over. */
-    tunedOptions: string[];
+    template?: ModelTemplateRead;
     /** How many configurations tuning tries; not a number while the field is empty, which stands for the default. */
     trials: number;
     /** Whether tuning also evaluates the default configuration, which the setup has no result for yet. */
@@ -39,13 +29,12 @@ type Props = {
     disabled?: boolean;
     onChange: (templateName: string, selected: ConfigurationChoice) => void;
     onTrialsChange: (templateName: string, trials: number) => void;
-    /** Opens the form for a configuration of the user's own. */
-    onCustomise: (choice: ModelChoice) => void;
+    columns: string[];
     onRemove: (templateName: string) => void;
 };
 
 /** Each chosen modeling package with the configuration that makes it the configured model to evaluate. */
-export const ModelConfigurations = ({ choices, disabled, onChange, onTrialsChange, onCustomise, onRemove }: Props) => {
+export const ModelConfigurations = ({ choices, disabled, onChange, onTrialsChange, columns, onRemove }: Props) => {
     if (!choices.length) return null;
 
     return (
@@ -61,42 +50,16 @@ export const ModelConfigurations = ({ choices, disabled, onChange, onTrialsChang
                                 <span className={styles.muted}>{i18n.t('Modeling package')}</span>
                             </span>
                             <div className={styles.row}>
-                                <SingleSelectField
-                                    dense
-                                    className={styles.configurationSelect}
-                                    label={i18n.t('Model configuration')}
+                                <ModelConfigurationSelect
+                                    configurations={choice.configurations}
+                                    selected={choice.selected}
+                                    template={choice.template}
+                                    columns={columns}
+                                    evaluatedIds={choice.evaluatedIds}
                                     disabled={disabled}
-                                    // A configuration just made shows once the models are read again; an unknown value makes the select throw.
-                                    selected={isTuning || choice.configurations.some(model => model.id === choice.selected) ? String(choice.selected) : undefined}
-                                    onChange={({ selected }) => {
-                                        if (selected === CUSTOM) {
-                                            onCustomise(choice);
-                                        } else {
-                                            onChange(choice.templateName, selected === TUNE ? TUNE : Number(selected));
-                                        }
-                                    }}
+                                    onChange={model => onChange(choice.templateName, model === TUNE ? TUNE : model.id)}
                                     dataTest={`guided-configuration-${dataTestKey}`}
-                                >
-                                    {choice.configurations.map(model => (
-                                        <SingleSelectOption
-                                            key={model.id}
-                                            value={String(model.id)}
-                                            label={choice.evaluatedIds.includes(model.id)
-                                                ? i18n.t('{{configuration}} (evaluated)', { configuration: getConfigurationName(model), interpolation: { escapeValue: false } })
-                                                : getConfigurationName(model)}
-                                        />
-                                    ))}
-                                    <SingleSelectOption
-                                        value={TUNE}
-                                        disabled={!!choice.tuningUnavailable}
-                                        label={choice.tuningUnavailable
-                                            ? i18n.t('Tune automatically ({{reason}})', { reason: choice.tuningUnavailable, interpolation: { escapeValue: false } })
-                                            : i18n.t('Tune automatically (experimental)')}
-                                    />
-                                    {choice.templateId != null && (
-                                        <SingleSelectOption value={CUSTOM} label={i18n.t('Set your own configuration…')} />
-                                    )}
-                                </SingleSelectField>
+                                />
                                 <Button small secondary disabled={disabled} onClick={() => onRemove(choice.templateName)} dataTest={`guided-remove-${dataTestKey}`}>
                                     {i18n.t('Remove')}
                                 </Button>
@@ -105,7 +68,7 @@ export const ModelConfigurations = ({ choices, disabled, onChange, onTrialsChang
                         {isTuning && (
                             <TuningFields
                                 trials={choice.trials}
-                                options={choice.tunedOptions}
+                                options={getTunedOptions(choice.template)}
                                 onChange={value => onTrialsChange(choice.templateName, value)}
                                 disabled={disabled}
                                 comparesWithDefault={choice.comparesWithDefault}

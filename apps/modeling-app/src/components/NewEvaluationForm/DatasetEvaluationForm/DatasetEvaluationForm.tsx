@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import {
     Button,
@@ -19,6 +18,9 @@ import { Features, useIsFeatureAvailable } from '@/hooks/useIsFeatureAvailable';
 import { NavigationConfirmModal } from '../../NavigationConfirmModal';
 import { NameInput } from '../../ModelExecutionForm/Sections/NameInput';
 import { ChapErrorNotice } from '../../ChapErrorNotice';
+import { ModelConfigurationSelect, TUNE } from '../ModelConfigurationSelect';
+import { getTemplateName } from '@/utils/configuredModelName';
+import { toDataTestKey } from '@/utils/dataTestKey';
 import { TuningFields } from '../TuningFields';
 import { DEFAULT_TRIALS, findModelTemplate, getTunedOptions, startTuning } from '@/utils/modelTuning';
 import { useDatasets } from '@/hooks/useDatasets';
@@ -42,14 +44,18 @@ const schema = z.object({
     datasetId: z.string(),
     targetColumn: z.string(),
     backtestParameters: backtestParametersSchema.optional(),
-    modelNames: z.array(z.string()).min(1),
+    models: z.array(z.object({
+        name: z.string(),
+        // An empty trial count uses the backend default. An absent count means tuning is off.
+        tuningTrials: z.number().or(z.nan()).optional(),
+    })).min(1),
 });
 
 type FormValues = z.infer<typeof schema>;
 
 type Props = {
     initialDatasetId?: string;
-    initialValues?: Partial<Pick<FormValues, 'name' | 'modelNames'>>;
+    initialValues?: { name?: string; modelNames?: string[] };
     benchmarkContext?: boolean;
 };
 
@@ -60,18 +66,20 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
     const queryClient = useQueryClient();
     const { isAvailable: isMultiModelAvailable, isLoading: isVersionLoading } = useIsFeatureAvailable(Features.MULTI_MODEL_BACKTESTS);
     const { isAvailable: isTargetColumnAvailable } = useIsFeatureAvailable(Features.BACKTEST_TARGET_COLUMN);
-
     const { isAvailable: canTune } = useIsFeatureAvailable(Features.HYPERPARAMETER_TUNING);
-    const [tuneModelId, setTuneModelId] = useState('');
-    const [trials, setTrials] = useState(DEFAULT_TRIALS);
 
     const methods = useForm<FormValues>({
         resolver: zodResolver(schema),
-        defaultValues: { name: '', datasetId: initialDatasetId, targetColumn: '', modelNames: [], ...initialValues },
+        defaultValues: {
+            name: initialValues?.name ?? '',
+            datasetId: initialDatasetId,
+            targetColumn: '',
+            models: initialValues?.modelNames?.map(name => ({ name })) ?? [],
+        },
     });
-    const [datasetId, targetColumn, modelNames, backtestParameters] = useWatch({
+    const [datasetId, targetColumn, selections, backtestParameters] = useWatch({
         control: methods.control,
-        name: ['datasetId', 'targetColumn', 'modelNames', 'backtestParameters'],
+        name: ['datasetId', 'targetColumn', 'models', 'backtestParameters'],
     });
 
     const dataset = datasets.data?.find(item => String(item.id) === datasetId);
@@ -88,26 +96,28 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
     const datasetTargetColumn = dataset?.targetColumn;
     const selectedTargetColumn = datasetTargetColumn
         ?? (isTargetColumnAvailable && columns.includes(targetColumn) ? targetColumn : defaultTargetColumn);
+    const backtestColumns = getBacktestColumns(columns, selectedTargetColumn);
     const compatibleModels = models?.filter(model => (
         dataset && selectedTargetColumn &&
-        datasetSupportsModel(getBacktestColumns(columns, selectedTargetColumn), dataset.periodType ?? '', model)
+        datasetSupportsModel(backtestColumns, dataset.periodType ?? '', model)
     )) ?? [];
-    const selectedModels = compatibleModels.filter(model => modelNames.includes(model.name));
-    const tunableModels = !canTune ? [] : selectedModels.flatMap((model) => {
-        const template = findModelTemplate(modelTemplates, model);
-        return template && getTunedOptions(template).length ? [{ model, template }] : [];
-    });
-    const toTune = tunableModels.find(({ model }) => String(model.id) === tuneModelId);
+    const selectedModels = selections.flatMap(({ name }) => compatibleModels.find(model => model.name === name) ?? []);
+    const selectionByName = new Map(selections.map(selection => [selection.name, selection]));
+    const setSelections = (next: FormValues['models']) => methods.setValue('models', next, { shouldDirty: true });
+    const updateSelection = (name: string, next: FormValues['models'][number]) =>
+        setSelections(methods.getValues('models').map(selection => selection.name === name ? next : selection));
     const forecastHorizon = useForecastHorizonValidation(selectedModels, effectiveParameters?.nPeriods);
     const canSubmit = selectedModels.length > 0 && !!selectedTargetColumn && !selectedModels.some(hasRevisionMismatch) &&
         !!dataset?.periodType && !isTooShort && dataset?.id != null && !forecastHorizon.isBlocked;
 
     const openResults = (id?: number) => navigate(benchmarkContext && id != null ? `/evaluate/benchmarks/${id}` : '/jobs');
-    const tuning = useMutation<JobResponse, Error, Parameters<typeof startTuning>[0]>({
-        mutationFn: startTuning,
-        onSuccess: (_, request) => {
+    const tuning = useMutation<JobResponse, Error, Parameters<typeof startTuning>[0][]>({
+        // After a failure the mutation retains the remaining requests, so retry never repeats a queued job.
+        mutationFn: ([request]) => startTuning(request),
+        onSuccess: (_, [request, ...remaining]) => {
             queryClient.invalidateQueries({ queryKey: ['jobs'] });
-            openResults(request.backtestSpecificationId);
+            if (remaining.length) tuning.mutate(remaining);
+            else openResults(request.backtestSpecificationId);
         },
     });
 
@@ -134,24 +144,27 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
             )));
             const failed = results.filter((result): result is PromiseRejectedResult => result.status === 'rejected');
             if (failed.length) {
-                methods.setValue('modelNames', modelIds.filter((_, index) => results[index].status === 'rejected'));
+                setSelections(selectedModels.filter((_, index) => results[index].status === 'rejected').map(({ name }) => ({ name })));
                 throw failed[0].reason;
             }
         },
         onSettled: () => queryClient.invalidateQueries({ queryKey: ['jobs'] }),
         onSuccess: (specificationId, { name }) => {
-            if (specificationId != null && toTune) {
-                tuning.mutate({
+            const requests = specificationId == null || !canTune ? [] : selectedModels.flatMap((model) => {
+                const trials = selectionByName.get(model.name)?.tuningTrials;
+                const template = findModelTemplate(modelTemplates, model);
+                if (trials === undefined || !template || !getTunedOptions(template).length) return [];
+                return [{
                     name,
-                    modelName: toTune.model.displayName || toTune.model.name,
-                    modelTemplateId: toTune.template.id,
+                    modelName: model.displayName || model.name,
+                    modelTemplateId: template.id,
                     backtestSpecificationId: specificationId,
-                    additionalContinuousCovariates: toTune.model.additionalContinuousCovariates ?? [],
+                    additionalContinuousCovariates: model.additionalContinuousCovariates ?? [],
                     nTrials: trials,
-                });
-            } else {
-                openResults(specificationId);
-            }
+                }];
+            });
+            if (requests.length) tuning.mutate(requests);
+            else openResults(specificationId);
         },
     });
 
@@ -185,12 +198,12 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
     // The regular evaluations are already queued. Retry only the tuning request if it failed.
     if (tuning.isLoading) return <CircularLoader small />;
     if (tuning.isError && tuning.variables) {
-        const request = tuning.variables;
+        const remaining = tuning.variables;
         return (
             <ChapErrorNotice error={tuning.error} title={i18n.t('Evaluation queued, but tuning could not start')}>
                 <ButtonStrip>
-                    <Button onClick={() => tuning.mutate(request)}>{i18n.t('Retry tuning')}</Button>
-                    <Button onClick={() => openResults(request.backtestSpecificationId)}>{i18n.t('Continue without tuning')}</Button>
+                    <Button onClick={() => tuning.mutate(remaining)}>{i18n.t('Retry tuning')}</Button>
+                    <Button onClick={() => openResults(remaining[0].backtestSpecificationId)}>{i18n.t('Continue without tuning')}</Button>
                 </ButtonStrip>
             </ChapErrorNotice>
         );
@@ -245,11 +258,10 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
                                 dataTest="evaluation-dataset-select"
                                 helpText={datasetOptions.length ? undefined : i18n.t('No imported datasets yet')}
                                 onChange={({ selected }) => {
-                                    setTuneModelId('');
                                     methods.setValue('datasetId', selected, { shouldDirty: true });
                                     methods.setValue('targetColumn', '', { shouldDirty: true });
                                     // Keep a copied model when choosing the first dataset.
-                                    methods.setValue('modelNames', datasetId ? [] : modelNames, { shouldDirty: true });
+                                    if (datasetId) setSelections([]);
                                     createEvaluation.reset();
                                 }}
                             >
@@ -284,36 +296,41 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
                             selectedModels={selectedModels}
                             disabled={createEvaluation.isLoading}
                             disabledReason={!dataset ? i18n.t('Pick a dataset first') : !selectedTargetColumn ? i18n.t('Pick a target column first') : undefined}
-                            onChange={(selected) => {
-                                methods.setValue('modelNames', selected.map(model => model.name), { shouldDirty: true });
-                                if (!selected.some(model => String(model.id) === tuneModelId)) setTuneModelId('');
+                            onChange={selected => setSelections(selected.map(({ name }) => selectionByName.get(name) ?? { name }))}
+                            renderConfiguration={(model) => {
+                                const templateName = getTemplateName(model);
+                                const template = findModelTemplate(modelTemplates, model);
+                                const trials = selectionByName.get(model.name)?.tuningTrials;
+                                const isTuning = trials !== undefined && canTune && !!getTunedOptions(template).length;
+                                return (
+                                    <div>
+                                        <ModelConfigurationSelect
+                                            configurations={compatibleModels.filter(other => (
+                                                getTemplateName(other) === templateName && other.version === model.version &&
+                                                (other.id === model.id || !selectionByName.has(other.name))
+                                            ))}
+                                            selected={isTuning ? TUNE : model.id}
+                                            template={template}
+                                            columns={backtestColumns}
+                                            disabled={createEvaluation.isLoading}
+                                            dataTest={`evaluation-configuration-${toDataTestKey(model.name)}`}
+                                            onChange={choice => updateSelection(model.name, choice === TUNE
+                                                ? { name: model.name, tuningTrials: DEFAULT_TRIALS }
+                                                : { name: choice.name })}
+                                        />
+                                        {isTuning && (
+                                            <TuningFields
+                                                options={getTunedOptions(template)}
+                                                trials={trials}
+                                                onChange={count => updateSelection(model.name, { name: model.name, tuningTrials: count })}
+                                                disabled={createEvaluation.isLoading}
+                                                comparesWithDefault={model.name === templateName}
+                                            />
+                                        )}
+                                    </div>
+                                );
                             }}
                         />
-
-                        {tunableModels.length > 0 && (
-                            <SingleSelectField
-                                label={i18n.t('Tune automatically (experimental)')}
-                                helpText={i18n.t('Choose a model to evaluate a tuned configuration alongside the selected models.')}
-                                placeholder={i18n.t('No tuning')}
-                                clearable
-                                selected={toTune ? tuneModelId : ''}
-                                disabled={createEvaluation.isLoading}
-                                onChange={({ selected }) => setTuneModelId(selected ?? '')}
-                                dataTest="evaluation-tune-model"
-                            >
-                                {tunableModels.map(({ model }) => (
-                                    <SingleSelectOption key={model.id} value={String(model.id)} label={model.displayName || model.name} />
-                                ))}
-                            </SingleSelectField>
-                        )}
-                        {toTune && (
-                            <TuningFields
-                                options={getTunedOptions(toTune.template)}
-                                trials={trials}
-                                onChange={setTrials}
-                                disabled={createEvaluation.isLoading}
-                            />
-                        )}
 
                         {selectedModels.map(model => (
                             <ModelHealthNotice key={model.id} model={model} />

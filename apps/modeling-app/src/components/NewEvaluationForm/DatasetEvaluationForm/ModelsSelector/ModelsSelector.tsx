@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { Fragment, type ReactNode, useRef, useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import { Button, Chip, IconSettings16, Label, Tooltip } from '@dhis2/ui';
 import type { ModelSpecRead } from '@dhis2-chap/ui';
@@ -10,6 +10,7 @@ import styles from './ModelsSelector.module.css';
 type Props = {
     models: ModelSpecRead[];
     selectedModels: ModelSpecRead[];
+    renderConfiguration?: (model: ModelSpecRead) => ReactNode;
     disabled?: boolean;
     disabledReason?: string;
     /** Open the model picker right away instead of waiting for a click on Select models. */
@@ -25,7 +26,7 @@ type Props = {
     packages?: boolean;
 };
 
-export const ModelsSelector = ({ models, selectedModels, disabled, disabledReason, openOnMount, onCancel, onChange, evaluatedIds, hideSelection, packages }: Props) => {
+export const ModelsSelector = ({ models, selectedModels, disabled, disabledReason, openOnMount, onCancel, onChange, evaluatedIds, hideSelection, packages, renderConfiguration }: Props) => {
     const [isModalOpen, setIsModalOpen] = useState(() => !!openOnMount && models.length > 0 && !disabledReason && !disabled);
     const confirmed = useRef(false);
     const [infoModel, setInfoModel] = useState<ModelSpecRead>();
@@ -46,17 +47,19 @@ export const ModelsSelector = ({ models, selectedModels, disabled, disabledReaso
         <div className={styles.container}>
             <Label>{packages ? i18n.t('Modeling packages') : i18n.t('Models')}</Label>
             {hideSelection ? null : selectedModels.length ? (
-                <div className={styles.chips}>
+                <div className={renderConfiguration ? styles.configurations : styles.chips}>
                     {selectedModels.map(model => (
-                        <Chip
-                            key={model.id}
-                            disabled={disabled}
-                            onClick={() => setInfoModel(model)}
-                            onRemove={() => onChange(selectedModels.filter(({ id }) => id !== model.id))}
-                            dataTest={`selected-model-${toDataTestKey(model.name)}`}
-                        >
-                            {model.displayName || model.name}
-                        </Chip>
+                        <Fragment key={model.id}>
+                            <Chip
+                                disabled={disabled}
+                                onClick={() => setInfoModel(model)}
+                                onRemove={() => onChange(selectedModels.filter(({ id }) => id !== model.id))}
+                                dataTest={`selected-model-${toDataTestKey(model.name)}`}
+                            >
+                                {model.displayName || model.name}
+                            </Chip>
+                            {renderConfiguration?.(model)}
+                        </Fragment>
                     ))}
                 </div>
             ) : (

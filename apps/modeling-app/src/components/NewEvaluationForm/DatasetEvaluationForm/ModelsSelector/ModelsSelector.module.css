@@ -18,3 +18,17 @@
   margin: 0;
   color: var(--colors-grey700);
 }
+
+.configurations {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  gap: var(--spacers-dp8) var(--spacers-dp16);
+}
+
+@media (max-width: 640px) {
+  .configurations {
+    grid-template-columns: 1fr;
+  }
+}
