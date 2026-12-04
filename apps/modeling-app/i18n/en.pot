@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-04T10:27:43.236Z\n"
-"PO-Revision-Date: 2026-12-04T10:27:43.237Z\n"
+"POT-Creation-Date: 2026-12-04T11:36:34.403Z\n"
+"PO-Revision-Date: 2026-12-04T11:36:34.403Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -1427,6 +1427,15 @@ msgstr[1] ""
 "This data has no columns named {{columns}}. The configuration is kept for "
 "data that has them."
 
+msgid "Modeling package"
+msgstr "Modeling package"
+
+msgid "Add configuration"
+msgstr "Add configuration"
+
+msgid "Remove"
+msgstr "Remove"
+
 msgid "Configurations to try"
 msgstr "Configurations to try"
 
@@ -2340,9 +2349,6 @@ msgstr "Additional continuous covariates"
 
 msgid "Enter covariate name"
 msgstr "Enter covariate name"
-
-msgid "Remove"
-msgstr "Remove"
 
 msgid "Select the base model template"
 msgstr "Select the base model template"
@@ -3832,9 +3838,6 @@ msgstr "All setups"
 
 msgid "Copy, saved with its first evaluation"
 msgstr "Copy, saved with its first evaluation"
-
-msgid "Modeling package"
-msgstr "Modeling package"
 
 msgid "Does it beat a simple baseline?"
 msgstr "Does it beat a simple baseline?"

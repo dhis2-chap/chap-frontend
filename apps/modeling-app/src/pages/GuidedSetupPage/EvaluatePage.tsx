@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import { Button, ButtonStrip, CircularLoader, NoticeBox } from '@dhis2/ui';
-import { ApiError, BacktestsService, Card, MakeBacktestsRequest, ModelSpecRead } from '@dhis2-chap/ui';
+import { ApiError, BacktestsService, Card, MakeBacktestsRequest } from '@dhis2-chap/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
@@ -20,7 +20,7 @@ import { useForecastHorizonValidation } from '../../components/NewEvaluationForm
 import { ModelsSelector } from '../../components/NewEvaluationForm/DatasetEvaluationForm/ModelsSelector/ModelsSelector';
 import { fetchRunnableModel } from '../../hooks/modelsQuery';
 import { useModelsToEvaluate } from '../../hooks/useModelsToEvaluate';
-import { getTemplateName } from '../../utils/configuredModelName';
+import { getDefaultModel, getTemplateName, groupByTemplate } from '../../utils/configuredModelName';
 import { hasRevisionMismatch } from '../../utils/modelHealth';
 import { countPeriods } from '../../utils/periods';
 import { BenchmarkRunsIndicator } from '../BenchmarksPage/BenchmarkRunsIndicator';
@@ -29,22 +29,12 @@ import { getModelsWithRun, makeBenchmarkRequest } from '../BenchmarksPage/benchm
 import { backtestSpecificationQuery } from '../BenchmarksPage/useBacktestSpecification';
 import { type ConfigurationChoice, TUNE } from '@/components/NewEvaluationForm/ModelConfigurationSelect';
 import { FailedRunsNotice } from './FailedRunsNotice';
-import { type ModelChoice, ModelConfigurations } from './ModelConfigurations';
+import { type ModelChoice, ModelConfigurations } from '../../components/NewEvaluationForm/ModelConfigurations/ModelConfigurations';
 import { DEFAULT_TRIALS, findModelTemplate, startTuning } from '../../utils/modelTuning';
 import { StepNav } from './StepNav';
 import { isSameParameters, pickParameters } from './guidedStatus';
 import { useGuided } from './useGuidedProgress';
 import styles from './GuidedSetupPage.module.css';
-
-/** The configured models of each modeling package, in the order of their first one. */
-const groupByTemplate = (models: ModelSpecRead[]) => {
-    const groups = new Map<string, ModelSpecRead[]>();
-    models.forEach(model => groups.set(getTemplateName(model), [...(groups.get(getTemplateName(model)) ?? []), model]));
-    return groups;
-};
-
-/** The configured model that runs a modeling package as it comes, or the first one where it has none. */
-const getDefaultModel = (models: ModelSpecRead[]): ModelSpecRead | undefined => models.find(model => !model.name.includes(':')) ?? models[0];
 
 const parametersSchema = z.object({ backtestParameters: backtestParametersSchema });
 
@@ -254,9 +244,9 @@ export const EvaluatePage = () => {
                                     choices={modelChoices}
                                     disabled={start.isLoading}
                                     columns={getBacktestColumns(columns, targetColumn)}
-                                    onChange={(templateName, selected) => setChoices(previous => ({ ...previous, [templateName]: selected }))}
-                                    onTrialsChange={(templateName, count) => setTrials(previous => ({ ...previous, [templateName]: count }))}
-                                    onRemove={templateName => setChoices(previous => Object.fromEntries(Object.entries(previous).filter(([name]) => name !== templateName)))}
+                                    onChange={(index, selected) => setChoices(previous => ({ ...previous, [modelChoices[index].templateName]: selected === TUNE ? TUNE : selected.id }))}
+                                    onTrialsChange={(index, count) => setTrials(previous => ({ ...previous, [modelChoices[index].templateName]: count }))}
+                                    onRemove={index => setChoices(previous => Object.fromEntries(Object.entries(previous).filter(([name]) => name !== modelChoices[index].templateName)))}
                                 />
                             </>
                         ) : (

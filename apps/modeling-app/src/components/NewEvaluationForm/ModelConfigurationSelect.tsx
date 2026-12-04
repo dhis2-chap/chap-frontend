@@ -13,7 +13,7 @@ export type ConfigurationChoice = number | typeof TUNE;
 
 type Props = {
     configurations: ModelSpecRead[];
-    selected: ConfigurationChoice;
+    selected?: ConfigurationChoice;
     template?: ModelTemplateRead;
     columns: string[];
     evaluatedIds?: number[];

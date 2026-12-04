@@ -15,8 +15,8 @@ import { chapUrl, getChap, createCompletedNaiveEvaluation, pollEvaluationJob, re
 import { isVersionCompatible } from '../src/utils/compareVersions';
 import { toDataTestKey } from '../src/utils/dataTestKey';
 
-const selectModels = async (page: Page, names: string[]) => {
-    await page.getByRole('button', { name: 'Select models', exact: true }).click();
+const selectPackages = async (page: Page, names: string[]) => {
+    await page.getByRole('button', { name: 'Select modeling packages', exact: true }).click();
     const modal = page.getByRole('dialog');
     for (const name of names) {
         await modal.locator(`[data-test="model-toggle-${toDataTestKey(name)}"]`).click();
@@ -24,7 +24,8 @@ const selectModels = async (page: Page, names: string[]) => {
     return modal;
 };
 
-const removeChips = (page: Page) => page.locator('[data-test^="selected-model-"][data-test$="-remove"]');
+const removeButtons = (page: Page) => page.locator('[data-test^="model-remove-"]');
+const configurations = (page: Page) => page.locator('[data-test="model-configuration-naive-model"]');
 
 test.describe('saved dataset evaluations', () => {
     test('copies an evaluation into the saved-dataset form', async ({ page }) => {
@@ -46,7 +47,7 @@ test.describe('saved dataset evaluations', () => {
         await openCopyForm();
         await expect(dataset).toContainText(evaluation.dataset.name);
         await expect(name).toHaveValue(`${evaluation.name} (Copy)`);
-        await expect(page.locator(`[data-test="selected-model-${toDataTestKey(evaluation.modelId)}"]`)).toBeVisible();
+        await expect(removeButtons(page)).toHaveCount(1);
         const submitted = page.waitForRequest(request =>
             /\/analytics\/create-backtests?$/.test(request.url()) && request.method() === 'POST',
         );
@@ -59,7 +60,7 @@ test.describe('saved dataset evaluations', () => {
         await expect(dataset).not.toContainText(evaluation.dataset.name);
         await dataset.click();
         await page.getByText(evaluation.dataset.name, { exact: true }).click();
-        await expect(removeChips(page)).toHaveCount(1);
+        await expect(removeButtons(page)).toHaveCount(1);
     });
 
     test('tunes a selected model on the saved specification', async ({ page }) => {
@@ -79,9 +80,9 @@ test.describe('saved dataset evaluations', () => {
 
         await page.goto(`/#/evaluate/from-dataset?datasetId=${evaluation.datasetId}`);
         await page.locator('[data-test="evaluation-name-input"] input').fill('E2E tuning');
-        const modal = await selectModels(page, [evaluation.modelId]);
-        await modal.getByRole('button', { name: 'Use selected models (1)' }).click();
-        await page.locator(`[data-test="evaluation-configuration-${toDataTestKey(evaluation.modelId)}"]`).click();
+        const modal = await selectPackages(page, [evaluation.modelId]);
+        await modal.getByRole('button', { name: 'Use selected modeling packages (1)' }).click();
+        await page.locator(`[data-test="model-configuration-${toDataTestKey(evaluation.modelId)}"]`).click();
         await page.getByText('Tune automatically (experimental)', { exact: true }).click();
         await page.getByRole('spinbutton', { name: 'Configurations to try' }).fill('3');
         const response = page.waitForResponse(res => res.url().endsWith('/analytics/create-backtests'));
@@ -92,7 +93,7 @@ test.describe('saved dataset evaluations', () => {
         await expect(page).toHaveURL(/\/#\/jobs$/);
     });
 
-    test('selects compatible models, resets on dataset change, and queues a job for each', async ({ page }) => {
+    test('selects configurations, resets on dataset change, and queues a job for each', async ({ page }) => {
         test.setTimeout(240_000);
         // Stable Chap releases predate configurable backtest parameters and use their own defaults.
         const parametersResponse = await getChap(page, '/v1/analytics/backtest-parameters');
@@ -117,41 +118,41 @@ test.describe('saved dataset evaluations', () => {
         await page.goto(`/#/evaluate/from-dataset?datasetId=${evaluation.datasetId}`);
         const start = page.getByRole('button', { name: 'Start evaluation', exact: true });
         await expect(start).toBeDisabled();
-        const modal = await selectModels(page, ['naive_model']);
-        await expect(modal.locator(`[data-test="model-inspect-${toDataTestKey(incompatible.name)}"]`)).toHaveCount(0);
-        await modal.getByPlaceholder('Search models').fill('no matching model');
-        await expect(modal.getByText('No models found')).toBeVisible();
-        await modal.getByRole('button', { name: 'Use selected models (1)', exact: true }).click();
+        const modal = await selectPackages(page, ['naive_model']);
+        await modal.getByPlaceholder('Search modeling packages').fill('no matching model');
+        await expect(modal.getByText('No modeling packages found')).toBeVisible();
+        await modal.getByRole('button', { name: 'Use selected modeling packages (1)', exact: true }).click();
 
-        await page.locator('[data-test="evaluation-configuration-naive-model"]').click();
+        // A second configuration of the same modeling package, made in place.
+        await page.getByRole('button', { name: 'Add configuration', exact: true }).click();
+        await configurations(page).nth(1).click();
+        await expect(page.locator(`[data-test="dhis2-uicore-singleselectoption"][data-value="${incompatible.id}"]`)).toHaveCount(0);
         await page.getByText('Set your own configuration…', { exact: true }).click();
         const variant = `e2e_compatible_${Date.now()}`;
         await modal.locator('input[name="name"]').fill(variant);
         const saved = page.waitForResponse(res => res.url().endsWith('/v1/crud/configured-models') && res.request().method() === 'POST');
         await modal.getByRole('button', { name: 'Save', exact: true }).click();
         const alternative = await readJson<ConfiguredModelDB>(await saved, 'Save custom configuration');
-        await expect(page.locator(`[data-test="evaluation-configuration-${toDataTestKey(alternative.name)}"]`)).toContainText(variant);
-        await selectModels(page, ['naive_model']);
-        await modal.getByRole('button', { name: 'Use selected models (2)', exact: true }).click();
-        await expect(removeChips(page)).toHaveCount(2);
-        await removeChips(page).last().click();
-        await expect(removeChips(page)).toHaveCount(1);
-        await selectModels(page, []);
-        await modal.getByRole('button', { name: 'Use selected models (1)', exact: true }).click();
+        await expect(configurations(page).nth(1)).toContainText(variant);
+        await removeButtons(page).last().click();
+        await expect(removeButtons(page)).toHaveCount(1);
 
         await page.locator('[data-test="evaluation-dataset-select"]').click();
         await page.getByText(otherEvaluation.dataset.name, { exact: true }).click();
-        await expect(page.getByText('No models selected', { exact: true })).toBeVisible();
+        await expect(page.getByText('No modeling packages selected', { exact: true })).toBeVisible();
         await expect(start).toBeDisabled();
         await page.locator('[data-test="evaluation-dataset-select"]').click();
         await page.getByText(evaluation.dataset.name, { exact: true }).click();
         const name = `E2E multi-model ${Date.now()}`;
         await page.locator('[data-test="evaluation-name-input"] input').fill(name);
-        await selectModels(page, ['naive_model', alternative.name]);
+        await selectPackages(page, ['naive_model']);
         await modal.getByRole('button', { name: 'Cancel', exact: true }).click();
-        await expect(page.getByText('No models selected', { exact: true })).toBeVisible();
-        await selectModels(page, ['naive_model', alternative.name]);
-        await modal.getByRole('button', { name: 'Use selected models (2)', exact: true }).click();
+        await expect(page.getByText('No modeling packages selected', { exact: true })).toBeVisible();
+        await selectPackages(page, ['naive_model']);
+        await modal.getByRole('button', { name: 'Use selected modeling packages (1)', exact: true }).click();
+        await page.getByRole('button', { name: 'Add configuration', exact: true }).click();
+        await configurations(page).nth(1).click();
+        await page.getByText(variant, { exact: true }).click();
 
         const parameters = { nPeriods: 2, nSplits: 4, stride: 2, nRetrain: 2, futureWeatherProvider: 'damped_persistence' };
         if (supportsParameters) {

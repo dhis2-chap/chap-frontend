@@ -2,4 +2,4 @@
 '@dhis2-chap/modeling-app': minor
 ---
 
-Choose a saved configuration, create a custom configuration, or tune a model automatically when evaluating a saved dataset [CLIM-1752].
+Choose modeling packages when evaluating a saved dataset, then one or more configurations of each: a saved configuration, a custom one, or automatic tuning [CLIM-1752].

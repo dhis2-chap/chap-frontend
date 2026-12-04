@@ -83,7 +83,7 @@ test('goes from DHIS2 data to a prediction setup through the three guided steps'
     await expect(picker).toContainText('Select modeling packages');
     await picker.getByRole('button', { name: 'Use selected modeling packages (1)', exact: true }).click();
     // The modeling package runs its default configuration; tuning is only offered where the package supports it.
-    await page.locator('[data-test="guided-configuration-naive-model"]').click();
+    await page.locator('[data-test="model-configuration-naive-model"]').click();
     await expect(page.getByText('Default configuration', { exact: true }).last()).toBeVisible();
     await expect(page.getByText(/^Tune automatically \(/)).toBeVisible();
     await page.keyboard.press('Escape');
