@@ -254,10 +254,6 @@ a.stepperLink:hover {
     overflow-wrap: anywhere;
 }
 
-.configurationSelect {
-    inline-size: 280px;
-}
-
 /* What tuning does for a modeling package, under its row. */
 .experimental {
     display: flex;

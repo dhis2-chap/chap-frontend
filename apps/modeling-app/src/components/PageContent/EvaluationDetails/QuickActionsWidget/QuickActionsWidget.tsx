@@ -10,6 +10,7 @@ import {
 } from '../../../PredictionSetup/MarkReadyForForecastingModal';
 import { buildQuantileTargetsFromForm } from '@/utils/predictionSetupImportMapping';
 import { Features, useIsFeatureAvailable } from '../../../../hooks/useIsFeatureAvailable';
+import { FEATURES, useExperimentalFeature } from '../../../../features/settings/Experimental';
 import { useGuidedReturnPath } from '../../../BackToGuidedSetup/BackToGuidedSetup';
 import { useCreatePredictionSetup } from './hooks/useCreatePredictionSetup';
 import styles from './QuickActionsWidget.module.css';
@@ -30,6 +31,7 @@ export const QuickActionsWidget = ({
     const navigate = useNavigate();
     // The guided setup needs the evaluations of Chap Core 2.4.0+.
     const { isAvailable: isGuidedSetupAvailable } = useIsFeatureAvailable(Features.BENCHMARKS);
+    const { enabled: isGuidedSetupEnabled } = useExperimentalFeature(FEATURES.GUIDED_SETUP);
     const [markReadyModalIsOpen, setMarkReadyModalIsOpen] = useState(false);
     const [copyModalIsOpen, setCopyModalIsOpen] = useState(false);
     const {
@@ -125,7 +127,7 @@ export const QuickActionsWidget = ({
                         >
                             {i18n.t('Create new based on...')}
                         </Button>
-                        {isGuidedSetupAvailable && !predictionSetupId && !isFromGuidedSetup && (
+                        {isGuidedSetupAvailable && isGuidedSetupEnabled && !predictionSetupId && !isFromGuidedSetup && (
                             <Button
                                 onClick={handleContinueInGuidedSetup}
                                 dataTest="quick-action-guided-setup"

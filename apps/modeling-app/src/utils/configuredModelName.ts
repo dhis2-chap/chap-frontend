@@ -8,6 +8,16 @@ const TUNED_CONFIGURATION = /^hpo_([0-9a-f]{6})[0-9a-f]*$/;
 /** A configured model is named "<modeling package>:<configuration>"; without a configuration it runs the defaults. */
 export const getTemplateName = (model: Named) => model.name.split(':')[0];
 
+/** The configured models of each modeling package, in the order of their first one. */
+export const groupByTemplate = <T extends Named>(models: T[]) => {
+    const groups = new Map<string, T[]>();
+    models.forEach(model => groups.set(getTemplateName(model), [...(groups.get(getTemplateName(model)) ?? []), model]));
+    return groups;
+};
+
+/** The configured model that runs a modeling package as it comes, or the first one where it has none. */
+export const getDefaultModel = <T extends Named>(models: T[]): T | undefined => models.find(model => !model.name.includes(':')) ?? models[0];
+
 const getConfigurationStub = (model: Named): string | undefined => model.name.split(':')[1] || undefined;
 
 /** Whether the configuration of a configured model was found by tuning. */

@@ -6,6 +6,7 @@ import { ChapErrorNotice } from '../../components/ChapErrorNotice';
 import { ID_MAIN_LAYOUT } from '../../components/layout/Layout';
 import { PageHeader } from '../../features/common-features/PageHeader/PageHeader';
 import { ReportBugDialog } from '../../features/common-features/ReportBugDialog/ReportBugDialog';
+import { FEATURES, useExperimentalFeature } from '../../features/settings/Experimental';
 import { SpecificationParameters } from '../BenchmarksPage/SpecificationParameters';
 import { OverviewPage } from './OverviewPage';
 import { Stepper } from './Stepper';
@@ -17,6 +18,7 @@ export const GuidedSetupLayout = () => {
     const { pathname, search } = useLocation();
     const navigate = useNavigate();
     const [isReportingBug, setIsReportingBug] = useState(false);
+    const experimental = useExperimentalFeature(FEATURES.GUIDED_SETUP);
     const step = GUIDED_STEPS.find(item => pathname.endsWith(`/${item}`));
     const isOverview = /^\/guided\/?$/.test(pathname);
     // Each step is a page of its own, so it opens at the top.
@@ -24,8 +26,10 @@ export const GuidedSetupLayout = () => {
         document.getElementById(ID_MAIN_LAYOUT)?.scrollTo(0, 0);
     }, [pathname]);
 
-    // Chap Core before 2.4.0 has no evaluations to follow, so those servers open the dashboard instead.
-    if (!progress.isVersionLoading && !progress.isAvailable) return <Navigate to="/dashboard" replace />;
+    // Chap Core before 2.4.0 has no evaluations to follow, and the setup is off unless turned on under experimental features.
+    if ((!progress.isVersionLoading && !progress.isAvailable) || (!experimental.isLoading && !experimental.enabled)) {
+        return <Navigate to="/dashboard" replace />;
+    }
 
     return (
         <>
