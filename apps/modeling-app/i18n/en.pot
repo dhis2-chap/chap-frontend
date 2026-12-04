@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-04T11:36:34.403Z\n"
-"PO-Revision-Date: 2026-12-04T11:36:34.403Z\n"
+"POT-Creation-Date: 2026-12-04T11:57:35.080Z\n"
+"PO-Revision-Date: 2026-12-04T11:57:35.080Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -1430,11 +1430,11 @@ msgstr[1] ""
 msgid "Modeling package"
 msgstr "Modeling package"
 
-msgid "Add configuration"
-msgstr "Add configuration"
-
 msgid "Remove"
 msgstr "Remove"
+
+msgid "Add configuration"
+msgstr "Add configuration"
 
 msgid "Configurations to try"
 msgstr "Configurations to try"
