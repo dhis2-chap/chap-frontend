@@ -17,7 +17,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: i18next-conv\n"
-"POT-Creation-Date: 2026-11-19T10:34:36.877Z\n"
+"POT-Creation-Date: 2026-12-04T12:08:56.277Z\n"
 "PO-Revision-Date: 2025-12-03 08:49+0000\n"
 "Last-Translator: Fernando Domingos Inacio <nando.inaciio1996@gmail.com>, 2026\n"
 "Language-Team: Portuguese (https://app.transifex.com/hisp-uio/teams/100509/pt/)\n"
@@ -80,6 +80,9 @@ msgstr "Modelos"
 
 msgid "New model"
 msgstr "Novo modelo"
+
+msgid "Back to decision support setup"
+msgstr ""
 
 msgid "Colour"
 msgstr "Cor"
@@ -462,14 +465,8 @@ msgstr "Nenhum conjunto de dados encontrado"
 msgid "No manually created datasets"
 msgstr "Nenhum conjunto de dados criado manualmente"
 
-msgid "Origin"
-msgstr "Origem"
-
-msgid "Created manually"
-msgstr "Criado manualmente"
-
-msgid "Created by evaluations or predictions"
-msgstr "Criado por avaliações ou previsões"
+msgid "Dataset {{id}}"
+msgstr "Conjunto de dados {{id}}"
 
 msgid "Until {{date}}"
 msgstr "Até {{date}}"
@@ -792,11 +789,17 @@ msgstr "Selecionado"
 msgid "Use this model"
 msgstr "Utilizar este modelo"
 
+msgid "Select modeling packages"
+msgstr ""
+
 msgid "Select Models"
 msgstr "Selecionar modelos"
 
 msgid "Select Model"
 msgstr "Selecionar modelo"
+
+msgid "Search modeling packages"
+msgstr ""
 
 msgid "Search models"
 msgstr "Procurar modelos"
@@ -806,6 +809,12 @@ msgstr "Tipo de periodo"
 
 msgid "Clear statuses"
 msgstr "Limpar estados"
+
+msgid "Evaluated"
+msgstr ""
+
+msgid "No modeling packages found"
+msgstr ""
 
 msgid "Version"
 msgstr "Versão"
@@ -828,8 +837,17 @@ msgstr "Autor"
 msgid "Author note"
 msgstr "Nota do autor"
 
+msgid "Select a modeling package to see details"
+msgstr ""
+
 msgid "Select a model to see details"
 msgstr "Selecione um modelo para ver os detalhes"
+
+msgid "Use selected modeling packages ({{count}})"
+msgid_plural "Use selected modeling packages ({{count}})"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "Use selected models ({{count}})"
 msgid_plural "Use selected models ({{count}})"
@@ -968,6 +986,12 @@ msgstr ""
 "Camada de dados não encontrada para o item de dados id{{escape}} "
 "{{dataItemId}}"
 
+msgid "Fetching data for locations {{start}}–{{end}} of {{total}}"
+msgstr ""
+
+msgid "Fetching geometry for locations {{start}}–{{end}} of {{total}}"
+msgstr ""
+
 msgid "Needs update"
 msgstr "Requer atualização"
 
@@ -1026,11 +1050,9 @@ msgid "Metrics"
 msgstr "Métricas"
 
 msgid ""
-"Selected metrics are shown by default on benchmarks and evaluations, and "
-"rank models in the order listed."
+"The default metrics are shown first on benchmarks and evaluations, and rank "
+"models in the order listed."
 msgstr ""
-"As métricas selecionadas são apresentadas por predefinição nos benchmarks e "
-"nas avaliações, e classificam os modelos pela ordem indicada."
 
 msgid "Learn how to add custom metrics"
 msgstr "Saiba como adicionar métricas personalizadas"
@@ -1038,8 +1060,8 @@ msgstr "Saiba como adicionar métricas personalizadas"
 msgid "Available metrics"
 msgstr "Métricas disponíveis"
 
-msgid "Selected metrics"
-msgstr "Métricas selecionadas"
+msgid "Default metrics"
+msgstr ""
 
 msgid "Baseline"
 msgstr "Referência"
@@ -1087,6 +1109,9 @@ msgstr "Nome do conjunto de dados"
 msgid "EWARS data 22-24"
 msgstr "Dados EWARS 22-24"
 
+msgid "Target data to predict"
+msgstr ""
+
 msgid "Target column"
 msgstr "Coluna-alvo"
 
@@ -1102,12 +1127,10 @@ msgid "Too short to evaluate"
 msgstr "Demasiado curto para avaliar"
 
 msgid ""
-"This range has {{periodCount}} periods, but an evaluation needs at least "
-"{{minimumEvaluationPeriods}}. You can still create the dataset."
+"This range has {{periodCount}} periods, but an evaluation with the default "
+"backtest parameters needs at least {{minimumEvaluationPeriods}}. You can "
+"still create the dataset."
 msgstr ""
-"Este intervalo tem {{periodCount}} períodos, mas uma avaliação precisa de "
-"pelo menos {{minimumEvaluationPeriods}}. Pode ainda assim criar o conjunto "
-"de dados."
 
 msgid "Check data"
 msgstr "Verificar dados"
@@ -1144,6 +1167,9 @@ msgstr "Resumo da importação"
 msgid "View details"
 msgstr "Ver detalhes"
 
+msgid "Continue"
+msgstr ""
+
 msgid "Creating dataset"
 msgstr "A criar o conjunto de dados"
 
@@ -1178,6 +1204,12 @@ msgstr[0] "Lida por {{count}} modelo"
 msgstr[1] "Lida por {{count}} modelos"
 msgstr[2] "Lida por {{count}} modelos"
 
+msgid "DHIS2 data item"
+msgstr "Item de dados do DHIS2"
+
+msgid "Select a data item"
+msgstr "Selecione um item de dados"
+
 msgid "Data columns"
 msgstr "Colunas de dados"
 
@@ -1194,12 +1226,6 @@ msgstr ""
 msgid "Column name"
 msgstr "Nome da coluna"
 
-msgid "DHIS2 data item"
-msgstr "Item de dados do DHIS2"
-
-msgid "Select a data item"
-msgstr "Selecione um item de dados"
-
 msgid "Remove column"
 msgstr "Remover coluna"
 
@@ -1208,6 +1234,37 @@ msgstr "Adicionar coluna"
 
 msgid "Suggested"
 msgstr "Sugestões"
+
+msgid "Masked ranges"
+msgstr ""
+
+msgid ""
+"Leave out disease cases from periods that do not reflect normal "
+"transmission, such as an outbreak response or a reporting gap, so models do "
+"not learn from them."
+msgstr ""
+
+msgid "Currently only available when the target column is {{column}}."
+msgstr ""
+
+msgid ""
+"Disease cases in these ranges are left empty. DHIS2 data is not changed."
+msgstr ""
+
+msgid "Start period"
+msgstr "Período inicial"
+
+msgid "End period"
+msgstr "Período final"
+
+msgid "Name (optional)"
+msgstr ""
+
+msgid "Remove range"
+msgstr ""
+
+msgid "Add masked range"
+msgstr ""
 
 msgid "Weekly data"
 msgstr "Dados semanais"
@@ -1264,6 +1321,12 @@ msgstr "Requer {{columns}}"
 msgid "A different period type"
 msgstr "Um tipo de período diferente"
 
+msgid "Preparing data"
+msgstr ""
+
+msgid "Sending data to Chap"
+msgstr ""
+
 msgid "Dataset import was rejected"
 msgstr "A importação do conjunto de dados foi rejeitada"
 
@@ -1272,6 +1335,12 @@ msgstr "O nome da covariável é obrigatório"
 
 msgid "Add at least one data column"
 msgstr "Adicione pelo menos uma coluna de dados"
+
+msgid "Select a start period"
+msgstr ""
+
+msgid "Select an end period"
+msgstr ""
 
 msgid "Covariate names must be unique"
 msgstr "Os nomes das covariáveis têm de ser únicos"
@@ -1300,6 +1369,15 @@ msgstr "Não há provedores de meteorologia futura disponíveis."
 msgid "Error loading datasets or models"
 msgstr "Erro ao carregar conjuntos de dados ou modelos"
 
+msgid "Evaluation queued, but tuning could not start"
+msgstr ""
+
+msgid "Retry tuning"
+msgstr ""
+
+msgid "Continue without tuning"
+msgstr ""
+
 msgid "No saved datasets yet"
 msgstr "Ainda não existem conjuntos de dados gravados"
 
@@ -1316,22 +1394,18 @@ msgstr "Como funcionam os benchmarks"
 
 msgid ""
 "Runs with the same dataset, target column and backtest parameters appear in "
-"the same benchmark. The run name labels your model runs; it does not create "
+"the same benchmark. The job name labels your model runs; it does not create "
 "a separate benchmark."
 msgstr ""
-"As execuções com o mesmo conjunto de dados, a mesma coluna-alvo e os mesmos "
-"parâmetros de teste retrospetivo aparecem no mesmo benchmark. O nome da "
-"execução serve para identificar as suas execuções de modelos; não cria um "
-"benchmark separado."
 
-msgid "Run name"
-msgstr "Nome da execução"
+msgid "Job name"
+msgstr ""
 
 msgid "Benchmark model runs"
 msgstr "Execuções de modelos do benchmark"
 
-msgid "No datasets match the origin filter"
-msgstr "Nenhum conjunto de dados corresponde ao filtro de origem"
+msgid "No imported datasets yet"
+msgstr ""
 
 msgid "Set on the dataset."
 msgstr "Definida no conjunto de dados."
@@ -1377,6 +1451,12 @@ msgstr "Não foi possível iniciar a avaliação"
 msgid "Select models"
 msgstr "Selecionar modelos"
 
+msgid "Modeling packages"
+msgstr ""
+
+msgid "No modeling packages selected"
+msgstr ""
+
 msgid "No models selected"
 msgstr "Nenhum modelo selecionado"
 
@@ -1385,6 +1465,63 @@ msgstr "Não foi possível verificar os limites de previsão dos modelos"
 
 msgid "Unsupported forecast periods"
 msgstr "Períodos de previsão não suportados"
+
+msgid "needs Chap Core 2.9.0 or newer"
+msgstr ""
+
+msgid "not supported by this modeling package"
+msgstr ""
+
+msgid "Model configuration"
+msgstr ""
+
+msgid "{{configuration}} (evaluated)"
+msgstr ""
+
+msgid "Tune automatically ({{reason}})"
+msgstr ""
+
+msgid "Tune automatically (experimental)"
+msgstr ""
+
+msgid "Set your own configuration…"
+msgstr ""
+
+msgid "Set your own configuration for {{modelingPackage}}"
+msgstr ""
+
+msgid "The configuration {{name}} is saved, but cannot be used with this data"
+msgstr ""
+
+msgid ""
+"This data has no columns named {{columns}}. The configuration is kept for "
+"data that has them."
+msgid_plural ""
+"This data has no columns named {{columns}}. The configuration is kept for "
+"data that has them."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "Add configuration"
+msgstr ""
+
+msgid "Configurations to try"
+msgstr ""
+
+msgid ""
+"Chap tries {{trials}} configurations with different values of {{options}}. "
+"It scores each on the periods the evaluation trains on and evaluates the "
+"best one as a new configured model."
+msgstr ""
+
+msgid ""
+"The default configuration is evaluated as well, so you can see what tuning "
+"adds."
+msgstr ""
 
 msgid "Enter a whole number greater than zero"
 msgstr "Introduza um número inteiro superior a zero"
@@ -1815,6 +1952,9 @@ msgstr[2] "{{count}} {{label}}"
 msgid "Configuration"
 msgstr "Configuração"
 
+msgid "View model settings"
+msgstr ""
+
 msgid "location"
 msgstr "local"
 
@@ -1839,6 +1979,9 @@ msgid ""
 msgstr ""
 "Criado em {{created}} · {{first}} a {{last}} · {{locations}} locais · alvo "
 "{{target}}"
+
+msgid "{{start}} to {{end}}"
+msgstr ""
 
 msgid "Error loading datasets"
 msgstr "Erro ao carregar os conjuntos de dados"
@@ -1980,11 +2123,8 @@ msgstr "Não foi possível carregar as comparações"
 msgid "Show fewer metrics"
 msgstr "Mostrar menos métricas"
 
-msgid "Show all {{count}} metrics"
-msgid_plural "Show all {{count}} metrics"
-msgstr[0] "Mostrar todas as métricas do « {{count}} »"
-msgstr[1] "Mostrar todas as métricas do « {{count}} »"
-msgstr[2] "Mostrar todas as métricas do {{count}} "
+msgid "Show all metrics"
+msgstr "Mostrar todas as métricas"
 
 msgid ""
 "Relative improvement over {{reference}}. +20% means 20% better than it, -20%"
@@ -2128,9 +2268,6 @@ msgstr "Dividir por horizonte"
 msgid "Compare with baseline model"
 msgstr "Comparar com o modelo de referência"
 
-msgid "Show all metrics"
-msgstr "Mostrar todas as métricas"
-
 msgid "Could not score outbreak detection"
 msgstr "Não foi possível pontual a deteção de surtos"
 
@@ -2144,12 +2281,6 @@ msgstr ""
 "Cada pontuação é comparada com o modelo de referência {{reference}} com a "
 "mesma política."
 
-msgid "Start period"
-msgstr "Período inicial"
-
-msgid "End period"
-msgstr "Período final"
-
 msgid "Predict"
 msgstr "Prever"
 
@@ -2158,6 +2289,9 @@ msgstr "Criar configuração de previsão"
 
 msgid "Compare with..."
 msgstr "Comparar com..."
+
+msgid "Continue in decision support setup"
+msgstr ""
 
 msgid "Prediction setup created"
 msgstr "Configuração de previsão criada"
@@ -2323,9 +2457,6 @@ msgstr "Covariáveis contínuas adicionais"
 msgid "Enter covariate name"
 msgstr "Introduza o nome da covariável"
 
-msgid "Remove"
-msgstr "Remover"
-
 msgid "Select the base model template"
 msgstr "Selecione o template do modelo base"
 
@@ -2344,17 +2475,14 @@ msgstr "Introduzir um valor"
 msgid "The model name will be \"{{displayName}} [{{variantName}}]\""
 msgstr "O nome do modelo será \"{{displayName}} [{{variantName}}]\""
 
-msgid "Provide a descriptive name for this variant"
-msgstr "Forneça um nome descritivo para esta variante"
-
-msgid "Variant name"
-msgstr "Nome da variante"
+msgid "Provide a descriptive name for this configuration"
+msgstr ""
 
 msgid "Model template is required"
 msgstr "O template do modelo é obrigatório"
 
-msgid "Model created successfully"
-msgstr "Modelo criado com sucesso"
+msgid "Configuration saved"
+msgstr ""
 
 msgid "Failed to create model"
 msgstr "Falha na criação do modelo"
@@ -2773,9 +2901,6 @@ msgstr "Sem política de sinais"
 msgid "Unable to load signal policies{{colon}} {{message}}"
 msgstr "Não foi possível carregar as políticas de sinais{{colon}} {{message}}"
 
-msgid "You can change this configuration at any point."
-msgstr "Pode alterar esta configuração a qualquer momento."
-
 msgid "Set default import mapping"
 msgstr "Defina o mapeamento de importação predefinido"
 
@@ -2786,11 +2911,53 @@ msgstr ""
 "Escolha os elementos de dados do DHIS2 a utilizar por predefinição quando os"
 " resultados da previsão forem importados."
 
+msgid "You can change this configuration at any point."
+msgstr "Pode alterar esta configuração a qualquer momento."
+
 msgid "There are running jobs in the background"
 msgstr "Existem tarefas em execução em segundo plano"
 
 msgid "Running jobs"
 msgstr "Tarefas em curso"
+
+msgid "Selection bias"
+msgstr ""
+
+msgid "Not estimated{{colon}} {{reason}}"
+msgstr ""
+
+msgid "Estimating the selection bias…"
+msgstr ""
+
+msgid "Best model"
+msgstr ""
+
+msgid "In the evaluation"
+msgstr ""
+
+msgid "Estimated bias"
+msgstr ""
+
+msgid "Expected on new data"
+msgstr ""
+
+msgid "{{metric}} compared with {{baseline}}, where positive is better."
+msgstr ""
+
+msgid ""
+"The bias is how much of the lead of the best model is expected to be "
+"luck{{colon}} Chap drew the evaluation splits again {{draws}} times, and "
+"another model came out best in {{others}} of the draws."
+msgstr ""
+
+msgid ""
+"The bias is how much of the lead of the best model is expected to be "
+"luck{{colon}} Chap drew the evaluation splits again {{draws}} times, and the"
+" same model came out best every time."
+msgstr ""
+
+msgid "The estimate is rough."
+msgstr ""
 
 msgid "Review the threshold parameters and apply your changes."
 msgstr "Reveja os parâmetros de limiar e aplique as suas alterações."
@@ -2855,6 +3022,12 @@ msgstr "Unidades organizacionais sem surtos"
 msgid "Organisation units with unavailable thresholds"
 msgstr "Unidades organizacionais com limiares não disponíveis"
 
+msgid "Unable to load observed cases"
+msgstr ""
+
+msgid "Loading observed cases"
+msgstr ""
+
 msgid "Remove filter"
 msgstr "Remover filtro "
 
@@ -2890,6 +3063,9 @@ msgstr "Avaliar"
 
 msgid "Overview"
 msgstr "Visão geral"
+
+msgid "Decision support setup (experimental)"
+msgstr ""
 
 msgid "Report a bug"
 msgstr "Comunicar um erro"
@@ -2970,6 +3146,9 @@ msgstr "Voltar à avaliação"
 msgid "Select base evaluation"
 msgstr "Selecionar a avaliação de base"
 
+msgid "Select evaluation to compare with"
+msgstr "Selecionar a avaliação para comparar com"
+
 msgid "Location(s)"
 msgstr "Local(is)"
 
@@ -3029,9 +3208,6 @@ msgstr "Todos os itens de dados"
 
 msgid "No compatible evaluations found"
 msgstr "Não foram encontradas avaliações compatíveis"
-
-msgid "Select evaluation to compare with"
-msgstr "Selecionar a avaliação para comparar com"
 
 msgid "No evaluations found"
 msgstr "Não foram encontradas avaliações"
@@ -3165,6 +3341,12 @@ msgstr "Funcionalidades disponíveis"
 msgid "Show scheduling information in the prediction setup dashboard"
 msgstr ""
 "Mostrar informações de agendamento no painel da configuração de previsão"
+
+msgid "Decision support setup"
+msgstr ""
+
+msgid "Show the decision support setup in the menu"
+msgstr ""
 
 msgid "Settings saved successfully"
 msgstr "Definições gravadas com sucesso"
@@ -3308,12 +3490,18 @@ msgstr[0] "{{count}} modelo em execução"
 msgstr[1] "{{count}} modelos em execução"
 msgstr[2] "{{count}} modelos em execução"
 
+msgid "In use"
+msgstr ""
+
 msgid "Score of {{reference}}, which the other rows are compared with"
 msgstr ""
 "Pontuação de {{reference}}, com a qual as outras linhas são comparadas"
 
 msgid "Best score among these runs"
 msgstr "Melhor pontuação entre estas execuções"
+
+msgid "Compare forecasts"
+msgstr ""
 
 msgid ""
 "Scores compared with {{reference}}, aggregated across all splits and "
@@ -3442,9 +3630,6 @@ msgstr "Erro ao carregar as configurações de previsão"
 msgid "Review the saved data and where values are missing."
 msgstr "Reveja os dados gravados e onde faltam valores."
 
-msgid "Dataset {{id}}"
-msgstr "Conjunto de dados {{id}}"
-
 msgid "Import data once and reuse it across evaluations."
 msgstr "Importe os dados uma vez e reutilize-os em várias avaliações."
 
@@ -3478,6 +3663,435 @@ msgstr "A rota e os servidores são configurados na página de definições."
 
 msgid "View guides"
 msgstr "Ver guiões"
+
+msgid "Choose"
+msgstr ""
+
+msgid "In use{{colon}} {{models}}"
+msgstr ""
+
+msgid "Open the prediction setup"
+msgstr ""
+
+msgid "Choose the configured model to use"
+msgstr ""
+
+msgid "Evaluate more modeling packages"
+msgstr ""
+
+msgid ""
+"The configured model you choose makes the predictions of the prediction "
+"setup. Nothing runs until you start a prediction."
+msgstr ""
+
+msgid "Is {{model}} good enough?"
+msgstr ""
+
+msgid ""
+"A few checks and a look at its forecasts. They describe the past; the "
+"prediction setup keeps checking the model once it is in use."
+msgstr ""
+
+msgid "Signals (optional)"
+msgstr ""
+
+msgid ""
+"A signal says that a prediction is high enough to act on, for example that "
+"an outbreak is likely. The signal policy sets how high that is. A person "
+"reviews every signal before it goes out."
+msgstr ""
+
+msgid "DHIS2 output (optional)"
+msgstr ""
+
+msgid ""
+"Predictions are imported into DHIS2 data elements after you have reviewed "
+"them. You can choose the data elements now or at the first import."
+msgstr ""
+
+msgid "You can change the name, the signal policy and the DHIS2 output later."
+msgstr ""
+
+msgid "This setup cannot make predictions"
+msgstr ""
+
+msgid ""
+"Its backtest parameters use {{provider}}, which reads observed future "
+"weather. Copy the setup with a weather provider that forecasts."
+msgstr ""
+
+msgid "Copy setup with other backtest parameters"
+msgstr ""
+
+msgid "Could not create the prediction setup"
+msgstr ""
+
+msgid "{{model}}, with the signals, DHIS2 output and name above"
+msgstr ""
+
+msgid "Choose a model first"
+msgstr ""
+
+msgid "Open another setup"
+msgstr ""
+
+msgid "Start a new setup"
+msgstr ""
+
+msgid "This data no longer exists"
+msgstr ""
+
+msgid "Open another setup, or start a new one."
+msgstr ""
+
+msgid "What should the predictions help decide?"
+msgstr ""
+
+msgid ""
+"Choose what to predict, then the locations, periods and covariates to import"
+" from DHIS2."
+msgstr ""
+
+msgid "Decision to support"
+msgstr ""
+
+msgid "Alert signals for suspected malaria"
+msgstr ""
+
+msgid "Import data"
+msgstr ""
+
+msgid "Decision and data of this setup"
+msgstr ""
+
+msgid "Another decision or other data has a setup of its own."
+msgstr ""
+
+msgid "Continue to evaluation"
+msgstr ""
+
+msgid "Tuning adds to the results of a setup. Evaluate a model first."
+msgstr ""
+
+msgid ""
+"A setup keeps its backtest parameters, so its results can be compared. To "
+"try other ones, copy the setup. The copy keeps the decision and the data and"
+" gets results of its own."
+msgstr ""
+
+msgid ""
+"A backtest hides recent periods of the data and scores how well each model "
+"predicts them. The parameters are saved with the first evaluation and then "
+"stay the same for every model in this setup."
+msgstr ""
+
+msgid "Cancel the copy"
+msgstr ""
+
+msgid "Another setup of this data has these backtest parameters"
+msgstr ""
+
+msgid ""
+"Change a parameter to make a setup of its own, or add the models to that "
+"setup."
+msgstr ""
+
+msgid "Open that setup"
+msgstr ""
+
+msgid "Not enough history"
+msgstr ""
+
+msgid ""
+"This data has {{periodCount}} periods, but an evaluation needs at least "
+"{{requiredPeriodCount}}."
+msgstr ""
+
+msgid "Choose modeling packages to evaluate"
+msgstr ""
+
+msgid ""
+"A modeling package with its configuration chosen is a configured model, "
+"which is what gets evaluated. Simple baseline models are evaluated as well, "
+"so you can see whether a model beats them."
+msgstr ""
+
+msgid "This data has no target column"
+msgstr ""
+
+msgid "Choose what to predict when you start the evaluation."
+msgstr ""
+
+msgid "Open evaluation settings"
+msgstr ""
+
+msgid "No modeling package can use this data"
+msgstr ""
+
+msgid ""
+"No modeling package matches the columns and period type of this data. Import"
+" data with the columns the modeling packages need."
+msgstr ""
+
+msgid ""
+"{{count}} other models need columns or a period type this data does not "
+"have."
+msgid_plural ""
+"{{count}} other models need columns or a period type this data does not "
+"have."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "This setup predicts another column than its data"
+msgstr ""
+
+msgid ""
+"The setup predicts {{setupTarget}}, but new evaluations of this data predict"
+" {{datasetTarget}}. Import the data again with {{setupTarget}} as what to "
+"predict."
+msgstr ""
+
+msgid "Could not start tuning"
+msgstr ""
+
+msgid "Could not start the evaluation"
+msgstr ""
+
+msgid "Evaluate {{count}} configured models"
+msgid_plural "Evaluate {{count}} configured models"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "Evaluate configured models"
+msgstr ""
+
+msgid "Evaluation table"
+msgstr ""
+
+msgid "The copy has no results yet"
+msgstr ""
+
+msgid ""
+"Choose modeling packages above and evaluate them. The copy is saved as a "
+"setup of its own with its first evaluation."
+msgstr ""
+
+msgid ""
+"This can take a while. You can leave this page; the results will be here "
+"when you come back."
+msgstr ""
+
+msgid "View progress on the jobs page"
+msgstr ""
+
+msgid "Open in benchmarks"
+msgstr ""
+
+msgid "No results yet"
+msgstr ""
+
+msgid ""
+"No model has finished. See what happened, then evaluate the models again."
+msgstr ""
+
+msgid "Open the jobs page"
+msgstr ""
+
+msgid "Continue to create a prediction setup"
+msgstr ""
+
+msgid "Waiting for a model to finish"
+msgstr ""
+
+msgid "Evaluate a model first"
+msgstr ""
+
+msgid "{{count}} models failed"
+msgid_plural "{{count}} models failed"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "What it predicted, and what happened"
+msgstr ""
+
+msgid ""
+"The outer band shows the central 80% prediction interval, up to {{count}} "
+"periods ahead. The orange line shows what happened in this location."
+msgid_plural ""
+"The outer band shows the central 80% prediction interval, up to {{count}} "
+"periods ahead. The orange line shows what happened in this location."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "Could not load the forecasts"
+msgstr ""
+
+msgid "No forecasts for this location."
+msgstr ""
+
+msgid "Forecast comparison"
+msgstr ""
+
+msgid "Three steps from your DHIS2 data to a prediction setup."
+msgstr ""
+
+msgid ""
+"Decision support setup is new and will change. Everything it makes is also "
+"in the menu. Tell us what works and what does not."
+msgstr ""
+
+msgid "Could not load your setup"
+msgstr ""
+
+msgid "This setup no longer exists"
+msgstr ""
+
+msgid "All setups"
+msgstr ""
+
+msgid "Copy, saved with its first evaluation"
+msgstr ""
+
+msgid "Does it beat a simple baseline?"
+msgstr ""
+
+msgid "Yes, {{amount}} better than {{baseline}}"
+msgstr ""
+
+msgid "No, the same as {{baseline}}"
+msgstr ""
+
+msgid "No, {{amount}} worse than {{baseline}}"
+msgstr ""
+
+msgid ""
+"Measured with {{metric}}. A baseline is a rule of thumb, such as repeating "
+"last year. A model that does not beat it adds little."
+msgstr ""
+
+msgid "Worse"
+msgstr ""
+
+msgid "Better"
+msgstr ""
+
+msgid "Same"
+msgstr ""
+
+msgid "Not compared yet"
+msgstr ""
+
+msgid ""
+"Chap evaluates the baseline models in the background. Come back in a moment."
+msgstr ""
+
+msgid "Prediction setup with {{models}}"
+msgstr ""
+
+msgid "{{count}} models evaluated, none in use"
+msgid_plural "{{count}} models evaluated, none in use"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "No models evaluated yet"
+msgstr ""
+
+msgid "Your decision support setups"
+msgstr ""
+
+msgid ""
+"A setup is the decision to support, its data and the backtest parameters its"
+" models are evaluated with."
+msgstr ""
+
+msgid "Could not load your setups"
+msgstr ""
+
+msgid "Open prediction setup"
+msgstr ""
+
+msgid "From data to predictions"
+msgstr ""
+
+msgid ""
+"Three steps take a setup to a prediction setup. The tag on each setup above "
+"says which step it is waiting at."
+msgstr ""
+
+msgid "Has a prediction setup"
+msgstr ""
+
+msgid "Ready for a prediction setup"
+msgstr ""
+
+msgid "Evaluating"
+msgstr ""
+
+msgid "Not evaluated"
+msgstr ""
+
+msgid "Decision and data"
+msgstr ""
+
+msgid ""
+"Say what the predictions should help decide, and import the data from DHIS2."
+msgstr ""
+
+msgid ""
+"Choose how far ahead to predict, test modeling packages on the data with a "
+"backtest and compare them with simple baselines."
+msgstr ""
+
+msgid "A modeling package with its configuration chosen is a configured model"
+msgstr ""
+
+msgid ""
+"Choose the configured model to use, with its signals and where the results "
+"go in DHIS2."
+msgstr ""
+
+msgid "The configured model you choose"
+msgstr ""
+
+msgid ""
+"Run predictions from the prediction setup, review their signals and import "
+"them into DHIS2."
+msgstr ""
+
+msgid "A trained model, the configured model trained on your newest data"
+msgstr ""
+
+msgid "How a setup goes from data to predictions"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "{{count}} models evaluated"
+msgid_plural "{{count}} models evaluated"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "Setup steps"
+msgstr ""
+
+msgid "{{count}} forecast periods"
+msgid_plural "{{count}} forecast periods"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "{{count}} splits"
+msgid_plural "{{count}} splits"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "No guides available"
 msgstr "Não há guiões disponíveis"
@@ -3543,9 +4157,6 @@ msgstr ""
 "Aprove os sinais para autorizar a sua divulgação. Expanda uma unidade "
 "organizacional para ver a previsão que deu origem aos respetivos sinais."
 
-msgid "Ready to predict"
-msgstr "Pronto para prever"
-
 msgid ""
 "Saved model configurations that are ready to be used to generate "
 "predictions."
@@ -3577,6 +4188,12 @@ msgstr "Não autorizado. Verifique o token de API do Chap nas definições."
 msgid "Not authorized to access the Chap server"
 msgstr "Sem autorização para aceder ao servidor Chap"
 
+msgid "Default configuration"
+msgstr ""
+
+msgid "Tuned {{id}}"
+msgstr ""
+
 msgid ""
 "This model's service changed without a new version number, so it can't run."
 msgstr ""
@@ -3600,6 +4217,9 @@ msgid ""
 msgstr ""
 "{{model}} já não pode ser executado porque o respetivo serviço foi alterado "
 "depois de o ter selecionado. Escolha outro modelo e tente novamente."
+
+msgid "{{model}} (tuned)"
+msgstr ""
 
 msgid "{{stdMultiplier}} standard deviations above seasonal mean"
 msgstr "{{stdMultiplier}} desvios-padrão acima da média sazonal"
