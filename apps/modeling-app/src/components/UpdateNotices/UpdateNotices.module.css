@@ -1,0 +1,9 @@
+.links {
+    display: flex;
+    gap: 16px;
+}
+
+.link {
+    color: var(--colors-blue700);
+    text-decoration: underline;
+}

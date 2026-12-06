@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-06T18:12:56.347Z\n"
-"PO-Revision-Date: 2026-12-06T18:12:56.348Z\n"
+"POT-Creation-Date: 2026-12-06T18:19:43.335Z\n"
+"PO-Revision-Date: 2026-12-06T18:19:43.336Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -2944,6 +2944,24 @@ msgstr "Shift zoom right one period"
 msgid "No organisation units match the selected filters."
 msgstr "No organisation units match the selected filters."
 
+msgid "Ask an administrator to update it."
+msgstr "Ask an administrator to update it."
+
+msgid "Modeling App {{version}} is available"
+msgstr "Modeling App {{version}} is available"
+
+msgid "Update in App Management"
+msgstr "Update in App Management"
+
+msgid "Chap Core {{version}} is available"
+msgstr "Chap Core {{version}} is available"
+
+msgid "Update guide"
+msgstr "Update guide"
+
+msgid "Release notes"
+msgstr "Release notes"
+
 msgid "Dashboard"
 msgstr "Dashboard"
 
@@ -2955,6 +2973,9 @@ msgstr "Overview"
 
 msgid "Decision support setup (experimental)"
 msgstr "Decision support setup (experimental)"
+
+msgid "Update available"
+msgstr "Update available"
 
 msgid "Report a bug"
 msgstr "Report a bug"

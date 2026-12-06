@@ -3,7 +3,7 @@ import { IconChevronLeft24 } from '@dhis2/ui';
 import { IconMessages16 } from '@dhis2/ui-icons';
 import cx from 'classnames';
 import { useEffect, useRef, useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import styles from './Sidebar.module.css';
 import {
     Sidenav,
@@ -12,9 +12,11 @@ import {
     SidenavItems,
     SidenavLink,
     SidenavParent,
+    StatusIndicator,
 } from '@dhis2-chap/ui';
 import { ReportBugDialog } from '../../features/common-features/ReportBugDialog/ReportBugDialog';
 import { Features, useIsFeatureAvailable } from '../../hooks/useIsFeatureAvailable';
+import { useNewReleases } from '../../hooks/useNewReleases';
 import { FEATURES, useExperimentalFeature } from '../../features/settings/Experimental';
 
 type LinkItem = {
@@ -81,6 +83,7 @@ export const Sidebar = ({
     const [collapsed, setCollapsed] = useState(false);
     const [isReportBugDialogOpen, setIsReportBugDialogOpen] = useState(false);
     const { isAvailable: isBenchmarksAvailable } = useIsFeatureAvailable(Features.BENCHMARKS);
+    const newReleases = useNewReleases();
     const { enabled: isGuidedSetupEnabled } = useExperimentalFeature(FEATURES.GUIDED_SETUP);
 
     useEffect(() => {
@@ -128,6 +131,13 @@ export const Sidebar = ({
                     </SidenavItems>
                     <SidenavFooter>
                         <SidenavItems>
+                            {(newReleases.modelingApp || newReleases.chapCore) && (
+                                <SidenavLink
+                                    to="/settings"
+                                    LinkComponent={Link}
+                                    label={<StatusIndicator label={i18n.t('Update available')} variant="info" active />}
+                                />
+                            )}
                             <SidenavButton
                                 icon={<IconMessages16 />}
                                 label={i18n.t('Report a bug')}
