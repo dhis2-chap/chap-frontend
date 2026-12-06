@@ -28,7 +28,7 @@ export const LearnIndexPage = () => {
             <header className={styles.intro}>
                 <h1 className={styles.pageTitle}>{i18n.t('Learn')}</h1>
                 <p className={styles.introText}>
-                    {i18n.t('Short explanations of the ideas behind the Modeling App: how models are evaluated, what the scores mean and how forecasts become signals. Look for the question mark links across the app to open an article next to the page you are on.')}
+                    {i18n.t('Short explanations of the ideas behind the Modeling App, such as how models are evaluated, what the scores mean and how forecasts become signals. Look for the question mark links across the app to open an article next to the page you are on.')}
                 </p>
                 <div className={styles.search}>
                     <InputField
