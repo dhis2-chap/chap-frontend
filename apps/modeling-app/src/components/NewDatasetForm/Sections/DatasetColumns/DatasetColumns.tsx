@@ -8,6 +8,7 @@ import {
 } from '@dhis2/ui';
 import { Controller, type UseFieldArrayReturn, useFormContext, useWatch } from 'react-hook-form';
 import { SearchSelectField } from '@/features/search-dataitem/SearchSelectField';
+import { LearnLink } from '@/components/Learn';
 import { EMPTY_COLUMN, type DatasetFormValues } from '../../hooks/useDatasetFormState';
 import { type CovariateSuggestion } from '../../hooks/useCovariateSuggestions';
 import styles from './DatasetColumns.module.css';
@@ -89,7 +90,11 @@ export const DatasetColumns = ({ columns, suggestions, onAddColumn, previousData
     return (
         <section className={styles.section}>
             <div>
-                <h3 className={styles.title}>{separateTarget ? i18n.t('Covariates') : i18n.t('Data columns')}</h3>
+                <h3 className={styles.title}>
+                    {separateTarget ? i18n.t('Covariates') : i18n.t('Data columns')}
+                    {' '}
+                    <LearnLink article="covariates" variant="icon" />
+                </h3>
                 <p className={styles.description}>
                     {i18n.t('Models find their data by column name, so use the names they expect.')}
                 </p>

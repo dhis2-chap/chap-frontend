@@ -31,18 +31,6 @@ import ComparingEvaluations, {
 import Settings, {
     frontmatter as settingsFrontmatter,
 } from './user-guides/settings/index.md';
-import WhatIsAModel, {
-    frontmatter as whatIsAModelFrontmatter,
-} from './basics/what-is-a-model/index.mdx';
-import WhatIsAnEvaluation, {
-    frontmatter as whatIsAnEvaluationFrontmatter,
-} from './basics/what-is-an-evaluation/index.mdx';
-import WhatAreCovariates, {
-    frontmatter as whatAreCovariatesFrontmatter,
-} from './basics/what-are-covariates/index.mdx';
-import WhatIsAPredictionInterval, {
-    frontmatter as whatIsAPredictionIntervalFrontmatter,
-} from './basics/what-is-a-prediction-interval/index.mdx';
 
 export interface GuideFrontmatter {
     title: string;
@@ -68,10 +56,6 @@ const createGuide = (
 
 export const guides: Guide[] = [
     createGuide('getting-started', gettingStartedFrontmatter, GettingStarted),
-    createGuide('what-is-a-model', whatIsAModelFrontmatter, WhatIsAModel),
-    createGuide('what-is-an-evaluation', whatIsAnEvaluationFrontmatter, WhatIsAnEvaluation),
-    createGuide('what-are-covariates', whatAreCovariatesFrontmatter, WhatAreCovariates),
-    createGuide('what-is-a-prediction-interval', whatIsAPredictionIntervalFrontmatter, WhatIsAPredictionInterval),
     createGuide('configuring-a-model', configuringAModelFrontmatter, ConfiguringAModel),
     createGuide('creating-a-dataset', creatingADatasetFrontmatter, CreatingADataset),
     createGuide('creating-an-evaluation', creatingAnEvaluationFrontmatter, CreatingAnEvaluation),

@@ -12,6 +12,7 @@ import {
 import type { AlertPolicyRead, ApiError, OutbreakProbability } from '@dhis2-chap/ui';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { ThresholdCalculationStatus } from '../../../ThresholdTilesExplorer';
+import { LearnLink } from '@/components/Learn';
 import { DataItemSelect } from './DataItemSelect';
 import styles from './QuantileMappingForm.module.css';
 import type { usePolicyOutbreakIndicators } from '@/hooks/usePolicyOutbreakIndicators';
@@ -81,7 +82,12 @@ export const AlertOutputSection = ({
 
     return (
         <div className={styles.alertOutput}>
-            <h3>{i18n.t('Signal output')}</h3>
+            <h3>
+                {i18n.t('Signal output')}
+                {' '}
+                {/* With a policy the imported values are its level codes; without one they come from the thresholds set here. */}
+                <LearnLink article={policy ? 'signal-policies' : 'thresholds'} variant="icon" />
+            </h3>
             <div
                 className={styles.alertOutputToggle}
                 onClick={onToggleAlertOutputs}

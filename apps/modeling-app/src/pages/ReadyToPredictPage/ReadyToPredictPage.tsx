@@ -8,6 +8,7 @@ export const ReadyToPredictPage: React.FC = () => {
             <PageHeader
                 pageTitle={i18n.t('Prediction setups')}
                 pageDescription={i18n.t('Saved model configurations that are ready to be used to generate predictions.')}
+                learnArticle="prediction-setups"
             />
             <ReadyToPredictContent />
         </>

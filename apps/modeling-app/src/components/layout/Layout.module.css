@@ -52,8 +52,8 @@
     .wrapper {
         block-size: 100%;
         display: grid;
-        grid-template-columns: auto 1fr;
-        grid-template-areas: 'sidebar main' 'sidebar footer';
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas: 'sidebar main panel' 'sidebar footer footer';
         grid-template-rows: 1fr max-content;
     }
     .sidebar {
@@ -62,5 +62,6 @@
     }
     .main {
         overflow-y: auto;
+        min-inline-size: 0;
     }
 }

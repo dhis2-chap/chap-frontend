@@ -1,6 +1,7 @@
 import i18n from '@dhis2/d2-i18n';
 import { Button, CircularLoader, IconAdd16, NoticeBox } from '@dhis2/ui';
 import type { ModelSpecRead } from '@dhis2-chap/ui';
+import { LearnLink } from '@/components/Learn';
 import { type ModelSupport as ModelSupportResult } from '../../utils/datasetModels';
 import styles from './ModelSupport.module.css';
 
@@ -42,7 +43,11 @@ export const ModelSupport = ({ support, isLoading, error, onAddColumns }: Props)
     return (
         <div className={styles.panel} data-test="dataset-model-support">
             <div>
-                <h3 className={styles.title}>{i18n.t('Model support')}</h3>
+                <h3 className={styles.title}>
+                    {i18n.t('Model support')}
+                    {' '}
+                    <LearnLink article="models" variant="icon" />
+                </h3>
                 <p className={styles.summary}>
                     <span className={styles.count}>{supported.length}</span>
                     {' '}

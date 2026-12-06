@@ -3,6 +3,7 @@ import { Sidebar } from '../sidebar';
 import css from './Layout.module.css';
 import { RouteHandle } from '../../App';
 import cx from 'classnames';
+import { LearnPanel } from '../Learn/LearnPanel';
 
 export const ID_MAIN_LAYOUT = 'main-layout';
 interface BaseLayoutProps {
@@ -15,6 +16,7 @@ export const BaseLayout = ({ children, sidebar }: BaseLayoutProps) => {
         <div className={css.wrapper}>
             {sidebar}
             <div id={ID_MAIN_LAYOUT} className={css.main}>{children}</div>
+            <LearnPanel />
         </div>
     );
 };

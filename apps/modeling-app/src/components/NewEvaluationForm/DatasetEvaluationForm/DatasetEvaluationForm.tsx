@@ -344,7 +344,7 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
                         </ModelsSelector>
 
                         {selectedModels.map(model => (
-                            <ModelHealthNotice key={model.id} model={model} />
+                            <ModelHealthNotice key={model.id} model={model} showLearnLink />
                         ))}
 
                         {dataset && selectedTargetColumn && !compatibleModels.length && (

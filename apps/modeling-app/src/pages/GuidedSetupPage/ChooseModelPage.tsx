@@ -5,6 +5,7 @@ import { Card, LeaderboardBacktestRead } from '@dhis2-chap/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ChapErrorNotice } from '../../components/ChapErrorNotice';
+import { LearnLink } from '../../components/Learn';
 import { getDefaultMetricIds } from '../../components/PageContent/EvaluationDetails/EvaluationMetricsWidget/metricCatalog';
 import { useCreatePredictionSetup } from '../../components/PageContent/EvaluationDetails/QuickActionsWidget/hooks/useCreatePredictionSetup';
 import { ImportMappingFields, SetupNameField, usePredictionSetupForm } from '../../components/PredictionSetup/MarkReadyForForecastingModal';
@@ -118,7 +119,11 @@ export const ChooseModelPage = () => {
                 {specification && selectedRun && (
                     <Card className={styles.card}>
                         <div>
-                            <h3 className={styles.title}>{i18n.t('Is {{model}} good enough?', { model: getRunModelName(selectedRun), interpolation: { escapeValue: false } })}</h3>
+                            <h3 className={styles.title}>
+                                {i18n.t('Is {{model}} good enough?', { model: getRunModelName(selectedRun), interpolation: { escapeValue: false } })}
+                                {' '}
+                                <LearnLink article="comparing-models" variant="icon" />
+                            </h3>
                             <p className={styles.description}>
                                 {i18n.t('A few checks and a look at its forecasts. They describe the past; the prediction setup keeps checking the model once it is in use.')}
                             </p>
@@ -128,7 +133,11 @@ export const ChooseModelPage = () => {
                 )}
                 <Card className={styles.card}>
                     <div>
-                        <h3 className={styles.title}>{i18n.t('Signals (optional)')}</h3>
+                        <h3 className={styles.title}>
+                            {i18n.t('Signals (optional)')}
+                            {' '}
+                            <LearnLink article="signal-policies" variant="icon" />
+                        </h3>
                         <p className={styles.description}>
                             {i18n.t('A signal says that a prediction is high enough to act on, for example that an outbreak is likely. The signal policy sets how high that is. A person reviews every signal before it goes out.')}
                         </p>
@@ -143,7 +152,11 @@ export const ChooseModelPage = () => {
                 </Card>
                 <Card className={styles.card}>
                     <div>
-                        <h3 className={styles.title}>{i18n.t('DHIS2 output (optional)')}</h3>
+                        <h3 className={styles.title}>
+                            {i18n.t('DHIS2 output (optional)')}
+                            {' '}
+                            <LearnLink article="importing-predictions" variant="icon" />
+                        </h3>
                         <p className={styles.description}>
                             {i18n.t('Predictions are imported into DHIS2 data elements after you have reviewed them. You can choose the data elements now or at the first import.')}
                         </p>

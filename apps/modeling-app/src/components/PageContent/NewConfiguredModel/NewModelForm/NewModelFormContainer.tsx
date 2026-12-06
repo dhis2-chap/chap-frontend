@@ -69,6 +69,8 @@ export const NewModelFormContainer = ({ modelTemplates, templateId, onCreated }:
                     defaultValues={defaultValues}
                     onValidationError={setModelValidationError}
                     onCreated={onCreated}
+                    // A given template means the form is in the configuration modal, where the learning panel would open behind it.
+                    showLearnLinks={templateId == null}
                 />
             )}
         </Card>

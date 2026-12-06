@@ -5,6 +5,7 @@ import { toDhis2FixedPeriodType } from '@dhis2-chap/core';
 import { PeriodRangeField } from '@dhis2-chap/ui';
 import type { DatasetFormValues } from '../../hooks/useDatasetFormState';
 import type { Dhis2PeriodSettings } from '@/hooks/useDhis2PeriodSettings';
+import { LearnLink } from '@/components/Learn';
 import styles from './MaskedRanges.module.css';
 
 type Props = {
@@ -22,7 +23,11 @@ export const MaskedRanges = ({ periodSettings, isTargetSupported }: Props) => {
     return (
         <section className={styles.section}>
             <div>
-                <h3 className={styles.title}>{i18n.t('Masked ranges')}</h3>
+                <h3 className={styles.title}>
+                    {i18n.t('Masked ranges')}
+                    {' '}
+                    <LearnLink article="datasets" variant="icon" />
+                </h3>
                 <p className={styles.description}>
                     {i18n.t('Leave out disease cases from periods that do not reflect normal transmission, such as an outbreak response or a reporting gap, so models do not learn from them.')}
                 </p>

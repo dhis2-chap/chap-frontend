@@ -1,0 +1,262 @@
+.playground {
+    /* The colours of the forecast plots in the app (packages/ui ResultPlot), named once here. */
+    --forecast-outer: #c4dcf2;
+    --forecast-inner: #9bbdff;
+    --forecast-median: #004bbd;
+    --forecast-reported: #f68000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.numberLine {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.bin {
+    fill: var(--colors-grey400);
+}
+
+.bandOuter {
+    fill: var(--forecast-outer);
+}
+
+.bandInner {
+    fill: var(--forecast-inner);
+}
+
+.bandHit {
+    fill: var(--forecast-outer);
+    stroke: var(--colors-green600);
+    stroke-width: 2;
+}
+
+.bandMiss {
+    fill: var(--forecast-outer);
+    stroke: var(--colors-red600);
+    stroke-width: 2;
+    stroke-dasharray: 4 3;
+}
+
+.median {
+    stroke: var(--forecast-median);
+    stroke-width: 2.5;
+}
+
+.observed {
+    fill: var(--forecast-reported);
+    stroke: var(--colors-white);
+    stroke-width: 2;
+}
+
+.reportedInside {
+    fill: var(--forecast-reported);
+}
+
+.reportedOutside {
+    fill: var(--colors-white);
+    stroke: var(--colors-red700);
+    stroke-width: 1.5;
+}
+
+.missLine {
+    stroke: var(--colors-grey800);
+    stroke-width: 2;
+    stroke-dasharray: 4 3;
+}
+
+.penaltyLine {
+    stroke: var(--colors-red600);
+    stroke-width: 3;
+}
+
+.lineLabel {
+    font-size: 14px;
+    fill: var(--colors-grey800);
+}
+
+.axis {
+    stroke: var(--colors-grey500);
+    stroke-width: 1;
+}
+
+.tick {
+    font-size: 13px;
+    fill: var(--colors-grey700);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--colors-grey700);
+}
+
+.key {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.swatch {
+    display: inline-block;
+    width: 12px;
+    height: 10px;
+    border-radius: 2px;
+}
+
+.swatchBars {
+    background: var(--colors-grey400);
+}
+
+.swatchOuter {
+    background: var(--forecast-outer);
+}
+
+.swatchInner {
+    background: var(--forecast-inner);
+}
+
+.swatchMedian {
+    width: 3px;
+    height: 12px;
+    background: var(--forecast-median);
+}
+
+.swatchDot {
+    width: 10px;
+    border-radius: 50%;
+    background: var(--forecast-reported);
+}
+
+.swatchMiss {
+    width: 10px;
+    border-radius: 50%;
+    box-sizing: border-box;
+    background: var(--colors-white);
+    border: 1.5px solid var(--colors-red700);
+}
+
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.slider {
+    display: grid;
+    grid-template-columns: minmax(110px, auto) 1fr;
+    grid-template-areas:
+        'label value'
+        'input input';
+    gap: 2px 8px;
+    font-size: 13px;
+}
+
+.sliderLabel {
+    grid-area: label;
+    font-weight: 500;
+    color: var(--colors-grey800);
+}
+
+.sliderValue {
+    grid-area: value;
+    justify-self: end;
+    color: var(--forecast-median);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.slider input {
+    grid-area: input;
+    width: 100%;
+    accent-color: var(--forecast-median);
+    cursor: pointer;
+}
+
+.readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 6px;
+    background: var(--colors-grey100);
+}
+
+.main {
+    flex: 1 1 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.mainHeadline {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.mainValue {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--colors-grey900);
+    font-variant-numeric: tabular-nums;
+}
+
+.mainLabel {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--colors-grey800);
+}
+
+.explanation {
+    margin: 4px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--colors-grey800);
+}
+
+.others {
+    flex: 1 1 160px;
+    border-collapse: collapse;
+    font-size: 12px;
+    align-self: flex-start;
+}
+
+.others caption {
+    text-align: start;
+    font-size: 12px;
+    color: var(--colors-grey700);
+    padding-block-end: 4px;
+}
+
+.others th,
+.others td {
+    padding: 3px 4px;
+    border-block-start: 1px solid var(--colors-grey300);
+}
+
+.others th {
+    font-weight: 400;
+    text-align: start;
+    color: var(--colors-grey800);
+}
+
+.others td {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.current th,
+.current td {
+    font-weight: 600;
+    color: var(--colors-grey900);
+}

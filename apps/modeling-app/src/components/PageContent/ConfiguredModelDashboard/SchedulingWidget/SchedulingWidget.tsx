@@ -4,6 +4,7 @@ import { Button, CircularLoader } from '@dhis2/ui';
 import type { PredictionSetupReadWithPredictions } from '@dhis2-chap/ui';
 import { Widget } from '@dhis2-chap/ui';
 import { EditScheduleModal } from './EditScheduleModal';
+import { LearnLink } from '@/components/Learn';
 import styles from './SchedulingWidget.module.css';
 
 type Props = {
@@ -21,7 +22,12 @@ export const SchedulingWidget = ({
     return (
         <>
             <Widget
-                header={i18n.t('Scheduling')}
+                header={(
+                    <span className={styles.headerTitle}>
+                        {i18n.t('Scheduling')}
+                        <LearnLink article="prediction-setups" variant="icon" />
+                    </span>
+                )}
                 noncollapsible
             >
                 {isLoading && (

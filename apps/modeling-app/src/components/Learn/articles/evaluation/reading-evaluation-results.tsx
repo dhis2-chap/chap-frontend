@@ -1,0 +1,240 @@
+import i18n from '@dhis2/d2-i18n';
+import {
+    AppLink,
+    ArticleLink,
+    Callout,
+    Check,
+    Figure,
+    InTheApp,
+    KeyPoints,
+    Lead,
+    List,
+    P,
+    Section,
+    SubSection,
+    Terms,
+    rich,
+} from '../../blocks';
+import { EvaluationPatterns } from '../../interactive/EvaluationPatterns/EvaluationPatterns';
+import type { LearnArticle } from '../../types';
+
+const Content = () => (
+    <>
+        <Lead>
+            {i18n.t('The details page of an evaluation shows how one model did on the past data of its backtest. Start with the plot of forecasts against what was reported, then use the scores to sum it up.')}
+        </Lead>
+
+        <Section title={i18n.t('What is on the page')}>
+            <P>
+                {rich(
+                    i18n.t('Open an evaluation from the list of evaluations to see its details. If you are new to backtests, read <backtests>Backtests</backtests> first. The page has these parts.'),
+                    { backtests: children => <ArticleLink to="backtests">{children}</ArticleLink> },
+                )}
+            </P>
+            <Terms
+                items={[
+                    {
+                        term: i18n.t('Evaluation result'),
+                        definition: i18n.t('The forecasts the model made from one split period, drawn next to what was reported. Pick All locations or one organisation unit on the left, and move the Split period slider underneath to see the forecasts from another split.'),
+                    },
+                    {
+                        term: i18n.t('Summary'),
+                        definition: i18n.t('The name of the evaluation, the model and the version of its modeling package, the period type and training period, the locations, the target column and the backtest parameters.'),
+                    },
+                    {
+                        term: i18n.t('Evaluation metrics'),
+                        definition: rich(
+                            i18n.t('One score per <metrics>metric</metrics>, aggregated across all evaluation splits and organisation units. Each score is shown next to a baseline model, the default baseline unless you choose another model under Compare with.'),
+                            { metrics: children => <ArticleLink to="metrics">{children}</ArticleLink> },
+                        ),
+                    },
+                    {
+                        term: i18n.t('Evaluation plots'),
+                        definition: i18n.t('More plots of the same forecasts, from Chap Core. They are described below.'),
+                    },
+                    {
+                        term: i18n.t('Outbreak detection'),
+                        definition: rich(
+                            i18n.t('How well the signals of a signal policy would have matched observed outbreaks in the backtest. See <outbreak>Outbreak metrics</outbreak>. Needs Chap Core 2.6 or newer.'),
+                            { outbreak: children => <ArticleLink to="outbreak-metrics">{children}</ArticleLink> },
+                        ),
+                    },
+                    {
+                        term: i18n.t('Quick actions'),
+                        definition: i18n.t('Create prediction setup (or Predict, once the evaluation has one), Compare with..., and Create new based on... to run a similar evaluation with other choices.'),
+                    },
+                ]}
+            />
+        </Section>
+
+        <Section title={i18n.t('Reading the evaluation result plot')}>
+            <P>
+                {rich(
+                    i18n.t('The orange line, <b>Actual values</b>, is what was really reported. The blue line, <b>Median prediction</b>, is the middle of the forecast. The model made it at the split period, without seeing anything that came after.'),
+                )}
+            </P>
+            <P>
+                {rich(
+                    i18n.t('The darker band, <b>50% prediction interval</b>, is where the model expected half of the reported values to land. The lighter band, <b>80% prediction interval</b>, should hold about 8 in 10. <bands>Forecasts and bands</bands> explains where the bands come from.'),
+                    { bands: children => <ArticleLink to="forecasts-and-bands">{children}</ArticleLink> },
+                )}
+            </P>
+
+            <SubSection title={i18n.t('What good looks like')}>
+                <P>
+                    {i18n.t('The median follows the shape of what was reported after the split, rising and falling with it. Most reported values sit inside the bands, but not all of them. If a band is honest, about 2 in 10 reported values land outside the 80% band, counted over many split periods and places. Some misses are expected.')}
+                </P>
+                <Figure caption={i18n.t('Made-up cases over 14 months. Each forecast was made one month ahead, from its own split period, and the forecasts are strung together. Switch between the patterns and read the verdict under the plot. Each one is checked against the same reported cases.')}>
+                    <EvaluationPatterns />
+                </Figure>
+                <P>
+                    {i18n.t('In the app, the Evaluation result plot shows the forecast of one split period at a time, only for the forecast periods after it. To see a pattern like these over a whole season, move the Split period slider through the season. Or open Forecast Grid (Locations x Horizons) under Evaluation plots and choose the forecast horizon 1 period ahead, which strings forecasts together as above.')}
+                </P>
+            </SubSection>
+
+            <SubSection title={i18n.t('Warning signs')}>
+                <List
+                    items={[
+                        rich(i18n.t('<b>A step behind.</b> In one split period the forecast stays flat at the last value before the split, so it misses a rise that starts right after. Strung together over many splits, the median rises only after cases have risen. The model would warn you too late.')),
+                        rich(i18n.t('<b>A band too wide to use.</b> Every value is inside, but the band spans from almost no cases to far more than ever happened. It is honest about being unsure and gives you nothing to plan with.')),
+                        rich(
+                            i18n.t('<b>A band too narrow.</b> Many reported values fall outside the band. The model is <coverage>overconfident</coverage>, so a forecast that looks certain is not.'),
+                            { coverage: children => <ArticleLink to="coverage">{children}</ArticleLink> },
+                        ),
+                        rich(i18n.t('<b>A missed peak.</b> The model expects a usual season and stays low while cases climb. This is the moment a forecast matters most.')),
+                    ]}
+                />
+                <Callout kind="warning">
+                    <P>
+                        {i18n.t('Close is not enough, and neither is a wide band. Read the line and the band together. Then look at several split periods and organisation units before you judge. One good-looking split can be luck, and one bad one can be a hard year.')}
+                    </P>
+                </Callout>
+            </SubSection>
+        </Section>
+
+        <Section title={i18n.t('The evaluation plots')}>
+            <P>
+                {i18n.t('Choose a plot under Select visualization. Most plots can then be narrowed down with Select organisation unit, Select split period and Select forecast horizon. A forecast horizon of 1 period ahead means forecasts made one period before the period they forecast. Check the horizon you will use for decisions, since forecasts further ahead are often less accurate.')}
+            </P>
+            <P>
+                {i18n.t('The plots are defined system-wide in Chap Core, so the list depends on your Chap Core version. These are the built-in ones.')}
+            </P>
+            <Terms
+                items={[
+                    {
+                        term: i18n.t('Evaluation Plot'),
+                        definition: i18n.t('What was reported and the forecasts over time, with the bands and earlier data for context.'),
+                    },
+                    {
+                        term: i18n.t('Forecast Grid (Locations x Horizons)'),
+                        definition: i18n.t('The forecasts and scores in a grid, one row per location and one column per forecast horizon. Each cell strings together the forecasts made that many periods ahead, from every split period.'),
+                    },
+                    {
+                        term: i18n.t('Predicted vs Actual'),
+                        definition: i18n.t('One dot per forecast, with the median forecast against what was reported. Dots on the dashed diagonal were exactly right. The plain version squeezes large numbers together, so small and large districts fit on one plot. The linear version shows the values as they are.'),
+                    },
+                    {
+                        term: i18n.t('Sample Bias by Horizon, Sample Bias by Time Period'),
+                        definition: rich(
+                            i18n.t('The share of forecast values that were above what was reported. About half is unbiased, more means the model forecasts too high. See <bias>Sample bias</bias>.'),
+                            { bias: children => <ArticleLink to="sample-bias">{children}</ArticleLink> },
+                        ),
+                    },
+                ]}
+            />
+        </Section>
+
+        <Section title={i18n.t('From plots to scores')}>
+            <P>
+                {rich(
+                    i18n.t('Plots show why a model does well or badly, but they stop working when you have many places and splits. The Evaluation metrics widget sums everything up in numbers. A score means little alone, so read it next to a <baseline>baseline model</baseline>, and compare models as explained in <comparing>Comparing models</comparing>.'),
+                    {
+                        baseline: children => <ArticleLink to="baseline-models">{children}</ArticleLink>,
+                        comparing: children => <ArticleLink to="comparing-models">{children}</ArticleLink>,
+                    },
+                )}
+            </P>
+        </Section>
+
+        <Section title={i18n.t('What to do next')}>
+            <List
+                items={[
+                    rich(i18n.t('<b>It looks good and beats the baseline.</b> Choose Create prediction setup under Quick actions to use the model for predictions.')),
+                    rich(i18n.t('<b>You are not sure.</b> Choose Compare with... to see its forecasts next to a baseline model or another evaluation, location by location.')),
+                    rich(
+                        i18n.t('<b>You see a warning sign.</b> Choose Create new based on... to start a new evaluation on the same dataset with another model. Keep the backtest parameters, so both land in the same benchmark, and compare them as in <comparing>Comparing models</comparing>.'),
+                        { comparing: children => <ArticleLink to="comparing-models">{children}</ArticleLink> },
+                    ),
+                ]}
+            />
+        </Section>
+
+        <InTheApp>
+            <P>
+                {rich(
+                    i18n.t('Find an evaluation on the <evaluations>Evaluations</evaluations> page and choose View to open its details. From a benchmark on the <benchmarks>Benchmarks</benchmarks> page, View evaluation opens the same page.'),
+                    {
+                        evaluations: children => <AppLink to="/evaluate">{children}</AppLink>,
+                        benchmarks: children => <AppLink to="/evaluate/benchmarks">{children}</AppLink>,
+                    },
+                )}
+            </P>
+        </InTheApp>
+
+        <Check
+            question={i18n.t('Every reported value of an evaluation is inside the 80% band, but the band runs from 0 to 600 cases where about 100 were reported. What does that tell you?')}
+            options={[
+                {
+                    label: i18n.t('The model is well calibrated, because nothing falls outside'),
+                    explanation: i18n.t('An honest 80% band misses about 2 in 10 values. One that catches everything is wider than it needs to be.'),
+                },
+                {
+                    label: i18n.t('The band is too wide to act on, even though it catches everything'),
+                    correct: true,
+                    explanation: i18n.t('A very wide band is always right and never useful. You cannot plan a response on anything between 0 and 600 cases.'),
+                },
+                {
+                    label: i18n.t('This is the best model, since no other can do better than all values inside'),
+                    explanation: i18n.t('More values inside is not always better. Scores such as CRPS reward a band that is both honest and narrow.'),
+                },
+            ]}
+        />
+
+        <KeyPoints
+            items={[
+                i18n.t('Good means the median follows what was reported and, over many splits, about 8 in 10 values sit inside the 80% band.'),
+                i18n.t('Watch for a median a step behind, a band too wide or too narrow, and a missed peak.'),
+                i18n.t('Look at several split periods, places and horizons before you judge a model.'),
+                i18n.t('Use the scores to sum up, always next to a baseline model.'),
+            ]}
+        />
+    </>
+);
+
+export const article: LearnArticle = {
+    id: 'reading-evaluation-results',
+    topic: 'evaluation',
+    order: 3,
+    title: () => i18n.t('Reading evaluation results'),
+    summary: () => i18n.t('What the evaluation details page shows, how to read the forecast plot, and the warning signs of a model you should not trust.'),
+    keywords: () => [
+        i18n.t('evaluation details'),
+        i18n.t('evaluation result'),
+        i18n.t('evaluation plots'),
+        i18n.t('prediction interval'),
+        i18n.t('split period'),
+        i18n.t('forecast horizon'),
+    ],
+    terms: [
+        {
+            term: () => i18n.t('Split period'),
+            definition: () => i18n.t('The pretended now-point of one backtest split. The model forecasts the periods after it without seeing them.'),
+        },
+        {
+            term: () => i18n.t('Forecast horizon'),
+            definition: () => i18n.t('How many periods ahead a forecast is. A forecast 1 period ahead is made one period before the period it forecasts.'),
+        },
+    ],
+    related: ['backtests', 'forecasts-and-bands', 'coverage', 'comparing-models'],
+    Content,
+};

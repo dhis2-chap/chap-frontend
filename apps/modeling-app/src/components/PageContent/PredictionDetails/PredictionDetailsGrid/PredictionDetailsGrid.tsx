@@ -17,6 +17,7 @@ import type {
     PredictionInfo,
 } from '@dhis2-chap/ui';
 import { useMemo } from 'react';
+import { LearnLink } from '@/components/Learn';
 import { useAlertPolicyThresholds } from '@/hooks/useAlertPolicyThresholds';
 import { usePredictionAlerts } from '@/hooks/usePredictionAlerts';
 import { Features, useIsFeatureAvailable } from '@/hooks/useIsFeatureAvailable';
@@ -206,7 +207,11 @@ export const PredictionDetailsGrid = ({
                 onChange={({ checked }) => updateSettings({ thresholdsEnabled: checked })}
                 label={(
                     <span className={styles.toggleText}>
-                        <span className={styles.toggleTitle}>{i18n.t('Explore thresholds')}</span>
+                        <span className={styles.toggleTitle}>
+                            {i18n.t('Explore thresholds')}
+                            {' '}
+                            <LearnLink article="thresholds" variant="icon" />
+                        </span>
                         <span className={styles.toggleDescription}>
                             {i18n.t('Try other threshold settings. Hides recorded signals.')}
                         </span>

@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDataset } from '../../../../hooks/useDataset';
 import { getChapErrorLabel } from '../../../../utils/chapErrors';
 import { calculateInputCompleteness, getInputVariables, indexObservations } from '../../../InputCompleteness/inputCompleteness';
+import { LearnLink } from '@/components/Learn';
 import styles from './InputDataCheckWidget.module.css';
 
 type Props = {
@@ -63,7 +64,15 @@ export const InputDataCheckWidget = ({ predictionSetup, latestDatasetId }: Props
     };
 
     return (
-        <Widget header={i18n.t('Latest input data')} noncollapsible>
+        <Widget
+            header={(
+                <span className={styles.headerTitle}>
+                    {i18n.t('Latest input data')}
+                    <LearnLink article="datasets" variant="icon" />
+                </span>
+            )}
+            noncollapsible
+        >
             <div className={styles.content}>
                 {renderContent()}
                 {latestDatasetId != null && (

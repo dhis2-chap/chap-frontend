@@ -5,6 +5,7 @@ import { Widget, ResultPlot, BacktestRead, getStableMaxYByOrgUnitId } from '@dhi
 import { SplitPeriodSlider } from '../../../../features/evaluation-compare/SplitPeriodSlider';
 import styles from './ModelExecutionResultWidget.module.css';
 import { usePlotDataForEvaluationsByOrgUnit } from '@/hooks/usePlotDataForEvaluationsByOrgUnit';
+import { LearnLink } from '@/components/Learn';
 import { ALL_LOCATIONS_ORG_UNIT } from './ModelExecutionResultWidget.container';
 
 type Props = {
@@ -76,7 +77,13 @@ export const ModelExecutionResultWidgetComponent = ({
     return (
         <div className={styles.container}>
             <Widget
-                header={i18n.t('Evaluation result')}
+                header={(
+                    <span>
+                        {i18n.t('Evaluation result')}
+                        {' '}
+                        <LearnLink article="forecasts-and-bands" variant="icon" />
+                    </span>
+                )}
                 open={open}
                 onOpen={() => setOpen(true)}
                 onClose={() => setOpen(false)}

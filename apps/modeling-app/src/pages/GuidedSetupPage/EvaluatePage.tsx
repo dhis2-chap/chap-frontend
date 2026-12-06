@@ -32,6 +32,7 @@ import { backtestSpecificationQuery } from '../BenchmarksPage/useBacktestSpecifi
 import { type ConfigurationChoice, TUNE } from '@/components/NewEvaluationForm/ModelConfigurationSelect';
 import { FailedRunsNotice } from './FailedRunsNotice';
 import { getPackageModels, type ModelChoice, ModelConfigurations } from '../../components/NewEvaluationForm/ModelConfigurations/ModelConfigurations';
+import { LearnLink } from '../../components/Learn';
 import { DEFAULT_TRIALS, findModelTemplate, startTuning } from '../../utils/modelTuning';
 import { StepNav } from './StepNav';
 import { isSameParameters, pickParameters } from './guidedStatus';
@@ -168,7 +169,11 @@ export const EvaluatePage = () => {
             <Card className={styles.card}>
                 <div className={styles.sectionHeader}>
                     <div>
-                        <h3 className={styles.title}>{i18n.t('Backtest parameters')}</h3>
+                        <h3 className={styles.title}>
+                            {i18n.t('Backtest parameters')}
+                            {' '}
+                            <LearnLink article="backtest-parameters" variant="icon" />
+                        </h3>
                         <p className={styles.description}>
                             {savedParameters
                                 ? i18n.t('A setup keeps its backtest parameters, so its results can be compared. To try other ones, copy the setup. The copy keeps the decision and the data and gets results of its own.')
@@ -208,6 +213,8 @@ export const EvaluatePage = () => {
                     <h3 className={styles.title}>{i18n.t('Choose modeling packages to evaluate')}</h3>
                     <p className={styles.description}>
                         {i18n.t('A modeling package with its configuration chosen is a configured model, which is what gets evaluated. Simple baseline models are evaluated as well, so you can see whether a model beats them.')}
+                        {' '}
+                        <LearnLink article="baseline-models" />
                     </p>
                 </div>
                 {isLoading ? <CircularLoader small /> : error ? (

@@ -8,6 +8,8 @@ export const DatasetsPage: React.FC = () => (
             pageTitle={i18n.t('Datasets')}
             pageDescription={i18n.t('Import data once and reuse it across evaluations.')}
             guideSlug="creating-a-dataset"
+            learnArticle="datasets"
+            learnLabel={i18n.t('What is a dataset?')}
         />
         <DatasetsContent />
     </>

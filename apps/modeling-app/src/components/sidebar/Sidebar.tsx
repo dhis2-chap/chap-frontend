@@ -144,7 +144,7 @@ export const Sidebar = ({
                                 dataTest="sidebar-report-bug-button"
                                 onClick={() => setIsReportBugDialogOpen(true)}
                             />
-                            <SidebarNavLink to="/guides" label={i18n.t('Guides')} />
+                            <SidebarNavLink to="/learn" label={i18n.t('Learn')} />
                             <SidebarNavLink to="/settings" label={i18n.t('Settings')} />
                         </SidenavItems>
                     </SidenavFooter>

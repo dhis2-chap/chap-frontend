@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button, CircularLoader, NoticeBox, Switch } from '@dhis2/ui';
 import { AlertApproval } from '@dhis2-chap/ui';
 import type { usePredictionAlerts } from '@/hooks/usePredictionAlerts';
+import { LearnLink } from '@/components/Learn';
 import styles from './PredictionDetailsGrid.module.css';
 
 const countReview = (alerts: { approved?: AlertApproval }[]) => ({
@@ -59,7 +60,11 @@ export const AlertLevelsSection = ({ alerts, enabled, disabled, onEnabledChange 
     if (status.kind !== 'policy') {
         return (
             <div className={styles.panelSection}>
-                <h3>{i18n.t('Signal levels')}</h3>
+                <h3>
+                    {i18n.t('Signal levels')}
+                    {' '}
+                    <LearnLink article="signal-policies" variant="icon" />
+                </h3>
                 <p className={styles.panelHelp}>
                     {status.kind === 'noPolicy'
                         ? i18n.t('No signal policy was recorded for this run.')
@@ -88,7 +93,11 @@ export const AlertLevelsSection = ({ alerts, enabled, disabled, onEnabledChange 
                 onChange={({ checked }) => onEnabledChange(checked)}
                 label={(
                     <span className={styles.toggleText}>
-                        <span className={styles.toggleTitle}>{i18n.t('Signal levels')}</span>
+                        <span className={styles.toggleTitle}>
+                            {i18n.t('Signal levels')}
+                            {' '}
+                            <LearnLink article="signal-policies" variant="icon" />
+                        </span>
                         <span className={styles.toggleDescription}>
                             {description}
                         </span>

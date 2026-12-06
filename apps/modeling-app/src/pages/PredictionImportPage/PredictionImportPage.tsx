@@ -12,6 +12,7 @@ export const PredictionImportPage: React.FC = () => (
                 <PageHeader
                     pageTitle={i18n.t('Import prediction')}
                     pageDescription={i18n.t('Import the forecasted values of this prediction into DHIS2.')}
+                    learnArticle="importing-predictions"
                 />
                 <Card className={styles.container}>
                     <PredictionImport

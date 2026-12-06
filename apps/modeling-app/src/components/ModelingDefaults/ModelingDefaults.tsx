@@ -12,6 +12,7 @@ import { sortMetricIds } from '../PageContent/EvaluationDetails/EvaluationMetric
 import { ChapErrorNotice } from '../ChapErrorNotice';
 import { NavigationConfirmModal } from '../NavigationConfirmModal/NavigationConfirmModal';
 import { useNavigationBlocker } from '../../hooks/useNavigationBlocker';
+import { LearnLink } from '@/components/Learn';
 import { BacktestDefaultsFields } from './BacktestDefaultsFields';
 import styles from './ModelingDefaults.module.css';
 
@@ -102,7 +103,11 @@ const DefaultsForm = ({ data }: { data: Awaited<ReturnType<typeof loadDefaults>>
         <FormProvider {...form}>
             <form className={styles.form} onSubmit={handleSubmit(values => save.mutate(values))}>
                 <section className={styles.section}>
-                    <h3>{i18n.t('Metrics')}</h3>
+                    <h3>
+                        {i18n.t('Metrics')}
+                        {' '}
+                        <LearnLink article="metrics" variant="icon" />
+                    </h3>
                     <p className={styles.description}>
                         {i18n.t('The default metrics are shown first on benchmarks and evaluations, and rank models in the order listed.')}
                         {' '}
@@ -136,7 +141,11 @@ const DefaultsForm = ({ data }: { data: Awaited<ReturnType<typeof loadDefaults>>
                     />
                 </section>
                 <section className={styles.section}>
-                    <h3>{i18n.t('Baseline')}</h3>
+                    <h3>
+                        {i18n.t('Baseline')}
+                        {' '}
+                        <LearnLink article="baseline-models" variant="icon" />
+                    </h3>
                     <Controller
                         name="defaultBaselineModel"
                         control={control}

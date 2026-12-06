@@ -14,6 +14,8 @@ export const NewDatasetPage: React.FC = () => {
                 pageTitle={i18n.t('New dataset')}
                 pageDescription={i18n.t('Choose the data to import and name its columns so models can use them.')}
                 guideSlug="creating-a-dataset"
+                learnArticle="datasets"
+                learnLabel={i18n.t('What is a dataset?')}
             />
 
             <Button

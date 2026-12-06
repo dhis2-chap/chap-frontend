@@ -53,8 +53,8 @@ export const GetStartedPage = () => {
                 </div>
 
                 <div className={styles.actions}>
-                    <Button primary onClick={() => navigate('/guides')}>
-                        {i18n.t('View guides')}
+                    <Button primary onClick={() => navigate('/learn')}>
+                        {i18n.t('Learn how Chap works')}
                     </Button>
                     <Button onClick={() => navigate('/settings')}>
                         {i18n.t('Configure settings')}

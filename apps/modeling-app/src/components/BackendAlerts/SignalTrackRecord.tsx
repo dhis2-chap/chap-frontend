@@ -1,6 +1,7 @@
 import i18n from '@dhis2/d2-i18n';
 import { Link } from 'react-router-dom';
 import { ChapErrorNotice } from '@/components/ChapErrorNotice';
+import { LearnLink } from '@/components/Learn';
 import { OutbreakMetricsWidget } from '@/components/PageContent/EvaluationDetails/OutbreakMetricsWidget/OutbreakMetricsWidget';
 import { usePredictionSetup } from '@/hooks/usePredictionSetup';
 import styles from './BackendAlerts.module.css';
@@ -31,6 +32,8 @@ export const SignalTrackRecord = ({ policyId, predictionSetupId }: Props) => {
                     {i18n.t('How well this policy\'s signals matched observed outbreaks when the model was evaluated on past data, across all splits and organisation units.')}
                     {' '}
                     <Link className={styles.link} to={`/evaluate/${evaluationId}`}>{i18n.t('View evaluation')}</Link>
+                    {' '}
+                    <LearnLink article="outbreak-metrics" />
                 </>
             )}
         />

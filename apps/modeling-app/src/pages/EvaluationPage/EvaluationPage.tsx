@@ -36,6 +36,8 @@ export const EvaluationPage: React.FC = () => {
             <PageHeader
                 pageTitle={i18n.t('Evaluations')}
                 pageDescription={i18n.t('Evaluates the accuracy of a predictive model using historical data. Compares actual outcomes with predicted values to assess model performance.')}
+                learnArticle="backtests"
+                learnLabel={i18n.t('How evaluation works')}
             />
             <Card className={styles.container}>
                 <BacktestsTable

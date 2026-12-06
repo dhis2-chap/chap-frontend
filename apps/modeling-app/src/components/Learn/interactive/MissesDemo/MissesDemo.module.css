@@ -1,0 +1,152 @@
+.demo {
+    /* The colours of the forecast plots in the app (packages/ui ResultPlot), named once here. */
+    --forecast-median: #004bbd;
+    --forecast-reported: #f68000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.chart {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 150px;
+    padding-inline-end: 72px;
+    border-block-end: 1px solid var(--colors-grey500);
+}
+
+.column {
+    flex: 1 1 0;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+}
+
+.bar {
+    width: 100%;
+    min-height: 1px;
+    border-radius: 3px 3px 0 0;
+    background: var(--colors-grey500);
+}
+
+.bigBar {
+    background: var(--forecast-reported);
+}
+
+.marker {
+    position: absolute;
+    inset-inline: 0;
+    height: 0;
+    border-block-start: 2px dashed;
+    pointer-events: none;
+}
+
+.maeMarker {
+    border-color: var(--forecast-median);
+}
+
+.rmseMarker {
+    border-color: var(--colors-red700);
+}
+
+.markerLabel {
+    position: absolute;
+    inset-inline-end: 0;
+    transform: translateY(-100%);
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--colors-white);
+    padding-inline: 2px;
+}
+
+.maeMarker .markerLabel {
+    color: var(--forecast-median);
+    transform: none;
+}
+
+.rmseMarker .markerLabel {
+    color: var(--colors-red700);
+}
+
+.labels {
+    display: flex;
+    gap: 6px;
+    padding-inline-end: 72px;
+}
+
+.label {
+    flex: 1 1 0;
+    text-align: center;
+    font-size: 11px;
+    color: var(--colors-grey700);
+    font-variant-numeric: tabular-nums;
+}
+
+.slider {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+        'label value'
+        'input input';
+    gap: 2px 8px;
+    font-size: 13px;
+}
+
+.sliderLabel {
+    grid-area: label;
+    font-weight: 500;
+    color: var(--colors-grey800);
+}
+
+.sliderValue {
+    grid-area: value;
+    color: var(--forecast-reported);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.slider input {
+    grid-area: input;
+    width: 100%;
+    accent-color: var(--forecast-reported);
+    cursor: pointer;
+}
+
+.readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    padding: 12px;
+    border-radius: 6px;
+    background: var(--colors-grey100);
+}
+
+.score {
+    display: flex;
+    flex-direction: column;
+}
+
+.scoreValue {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--colors-grey900);
+    font-variant-numeric: tabular-nums;
+}
+
+.scoreLabel {
+    font-size: 12px;
+    color: var(--colors-grey700);
+}
+
+.note {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--colors-grey800);
+}

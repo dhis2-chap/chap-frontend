@@ -7,6 +7,7 @@ import { toBacktestDefaults } from './hooks/backtestDefaults';
 import { useBacktestParameters } from '@/hooks/useBacktestParameters';
 import { useWeatherProviders } from '@/hooks/useWeatherProviders';
 import { ChapErrorNotice } from '../ChapErrorNotice';
+import { LearnLink } from '@/components/Learn';
 import { SelectionBiasSplitNotice } from './SelectionBiasSplitNotice';
 import styles from './BacktestParameterFields.module.css';
 
@@ -41,7 +42,13 @@ export const BacktestParameterFields = ({ periodType, disabled, initialValues, h
 
     return (
         <fieldset className={styles.container}>
-            {!hideLegend && <legend className={styles.legend}>{i18n.t('Backtest parameters')}</legend>}
+            {!hideLegend && (
+                <legend className={styles.legend}>
+                    {i18n.t('Backtest parameters')}
+                    {' '}
+                    <LearnLink className={styles.learnIcon} article="backtest-parameters" variant="icon" />
+                </legend>
+            )}
             <div className={styles.counts}>
                 {counts.map(({ name, label, description, minimum }) => (
                     <Controller
@@ -110,6 +117,8 @@ export const BacktestParameterFields = ({ periodType, disabled, initialValues, h
             {provider?.leaksFutureData && (
                 <NoticeBox warning>
                     {i18n.t('This provider uses observed future weather. Its evaluation scores are not comparable to production performance, and it cannot be used for future predictions.')}
+                    {' '}
+                    <LearnLink article="overfitting-and-data-leakage" />
                 </NoticeBox>
             )}
         </fieldset>

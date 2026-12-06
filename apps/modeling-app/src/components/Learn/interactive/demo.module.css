@@ -1,0 +1,69 @@
+/* Layout shared by the interactive demos: the frame, a labelled slider row and a row of score cards. */
+
+.demo {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 100%;
+    font-size: 13px;
+    color: var(--colors-grey900);
+}
+
+.control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+.control input {
+    flex: 1 1 140px;
+    min-width: 0;
+}
+
+.value {
+    min-width: 3.5em;
+    text-align: end;
+}
+
+.scoreCards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 8px;
+    margin: 0;
+}
+
+.scoreCards div {
+    padding: 8px 10px;
+    border: 1px solid var(--colors-grey300);
+    border-radius: 4px;
+}
+
+.scoreCards dt {
+    font-weight: 500;
+}
+
+.scoreCards dd {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 4px 0 0;
+}
+
+.scoreCards dd strong {
+    font-size: 18px;
+}
+
+.scoreCards dd span {
+    font-size: 12px;
+    color: var(--colors-grey700);
+}
+
+.visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

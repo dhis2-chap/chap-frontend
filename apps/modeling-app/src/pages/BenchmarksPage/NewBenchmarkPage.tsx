@@ -17,6 +17,8 @@ export const NewBenchmarkPage = () => {
             <PageHeader
                 pageTitle={i18n.t('New benchmark')}
                 pageDescription={i18n.t('A benchmark is defined by a saved dataset and backtest parameters. Run models to compare their performance.')}
+                learnArticle="comparing-models"
+                learnLabel={i18n.t('How to compare models')}
             />
             <div className={styles.stack}>
                 <div>

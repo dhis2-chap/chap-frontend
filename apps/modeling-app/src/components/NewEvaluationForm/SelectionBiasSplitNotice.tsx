@@ -1,5 +1,6 @@
 import i18n from '@dhis2/d2-i18n';
 import { NoticeBox } from '@dhis2/ui';
+import { LearnLink } from '@/components/Learn';
 import { Features, useIsFeatureAvailable } from '../../hooks/useIsFeatureAvailable';
 import type { BacktestParameters } from './hooks/backtestParameters';
 
@@ -26,6 +27,8 @@ export const SelectionBiasSplitNotice = ({ nPeriods, nSplits }: Pick<BacktestPar
                 defaultValue: 'With {{count}} forecast period, selection bias can only be estimated with at least {{required}} splits. You selected {{selected}}.',
                 defaultValue_plural: 'With {{count}} forecast periods, selection bias can only be estimated with at least {{required}} splits. You selected {{selected}}. Fewer forecast periods need fewer splits.',
             })}
+            {' '}
+            <LearnLink article="selection-bias" />
         </NoticeBox>
     );
 };

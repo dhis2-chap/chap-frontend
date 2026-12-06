@@ -1,0 +1,172 @@
+.explorer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    inline-size: 100%;
+}
+
+.types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.type {
+    font: inherit;
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 12px;
+    border: 1px solid var(--colors-grey400);
+    background: var(--colors-white);
+    color: var(--colors-grey800);
+    cursor: pointer;
+}
+
+.typeSelected {
+    border-color: var(--colors-grey800);
+    background: var(--colors-grey800);
+    color: var(--colors-white);
+}
+
+.lifecycle {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.ends {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.arrow {
+    color: var(--colors-grey600);
+    font-size: 13px;
+}
+
+.cancelNote {
+    font-size: 12px;
+    color: var(--colors-grey700);
+}
+
+.status {
+    font: inherit;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--colors-grey400);
+    border-inline-start-width: 4px;
+    background: var(--colors-white);
+    color: var(--colors-grey900);
+    cursor: pointer;
+}
+
+.status:hover {
+    background: var(--colors-grey100);
+}
+
+.type:focus-visible,
+.status:focus-visible {
+    outline: 2px solid var(--colors-blue600);
+    outline-offset: 1px;
+}
+
+/* The status next to the job type, coloured like its button. Defined before the status colours so they apply. */
+.pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 400;
+    padding: 1px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--colors-grey400);
+    border-inline-start-width: 4px;
+    background: var(--colors-grey050);
+    white-space: nowrap;
+}
+
+.pending {
+    border-inline-start-color: var(--colors-grey500);
+}
+
+.running {
+    border-inline-start-color: var(--colors-blue600);
+}
+
+.success {
+    border-inline-start-color: var(--colors-green600);
+}
+
+.failed {
+    border-inline-start-color: var(--colors-red600);
+}
+
+.cancelled {
+    border-inline-start-color: var(--colors-grey700);
+}
+
+.selected {
+    background: var(--colors-blue050);
+    border-block-color: var(--colors-blue600);
+    border-inline-end-color: var(--colors-blue600);
+    font-weight: 500;
+}
+
+.detail {
+    border: 1px solid var(--colors-grey300);
+    border-radius: 4px;
+    background: var(--colors-white);
+    padding: 10px 12px;
+}
+
+.detailTitle {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--colors-grey900);
+    margin: 0 0 4px;
+}
+
+.text {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--colors-grey800);
+    margin: 0 0 8px;
+}
+
+.menuTitle {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--colors-grey700);
+    margin: 0 0 4px;
+}
+
+.actions {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--colors-grey800);
+    margin: 0;
+    padding-inline-start: 18px;
+}
+
+.actions li {
+    margin-block: 3px;
+}
+
+.actionLabel {
+    font-weight: 500;
+    color: var(--colors-grey900);
+}
+
+.version {
+    color: var(--colors-grey700);
+    font-style: italic;
+}

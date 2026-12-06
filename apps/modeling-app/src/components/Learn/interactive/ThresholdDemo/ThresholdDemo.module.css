@@ -1,0 +1,149 @@
+.demo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 640px;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+.control {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    color: var(--colors-grey700);
+}
+
+.control select {
+    font-size: 13px;
+    padding: 4px 6px;
+    border: 1px solid var(--colors-grey500);
+    border-radius: 3px;
+    background: var(--colors-white);
+    color: var(--colors-grey900);
+}
+
+.chart {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.grid {
+    stroke: var(--colors-grey300);
+    stroke-width: 1;
+}
+
+.tick {
+    font-size: 10px;
+    fill: var(--colors-grey700);
+}
+
+.yearInBaseline,
+.yearOutside {
+    fill: none;
+    stroke-width: 1.2;
+}
+
+.yearInBaseline {
+    stroke: var(--colors-grey600);
+}
+
+.yearOutside {
+    stroke: var(--colors-grey500);
+    stroke-dasharray: 3 3;
+}
+
+.threshold {
+    fill: none;
+    stroke: var(--colors-grey900);
+    stroke-width: 2.5;
+    stroke-dasharray: 6 4;
+}
+
+.band {
+    stroke: var(--colors-blue200);
+    stroke-width: 9;
+    stroke-linecap: round;
+}
+
+.median {
+    fill: var(--colors-blue700);
+}
+
+.medianRaised {
+    fill: var(--colors-red600);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--colors-grey700);
+}
+
+.legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.key {
+    display: inline-block;
+    width: 16px;
+    height: 0;
+    border-top: 2px solid;
+}
+
+.keyYear {
+    border-color: var(--colors-grey600);
+}
+
+.keyOutside {
+    border-color: var(--colors-grey500);
+    border-top-style: dashed;
+}
+
+.keyThreshold {
+    border-color: var(--colors-grey900);
+    border-top-style: dashed;
+}
+
+.keyForecast {
+    width: 10px;
+    height: 10px;
+    border: none;
+    border-radius: 50%;
+    background: var(--colors-blue700);
+}
+
+.table {
+    border-collapse: collapse;
+    font-size: 13px;
+    width: 100%;
+}
+
+.table th,
+.table td {
+    text-align: start;
+    padding: 4px 8px 4px 0;
+    border-block-end: 1px solid var(--colors-grey300);
+}
+
+.table th {
+    font-weight: 500;
+    color: var(--colors-grey700);
+}
+
+.raised {
+    color: var(--colors-red700);
+    font-weight: 500;
+}

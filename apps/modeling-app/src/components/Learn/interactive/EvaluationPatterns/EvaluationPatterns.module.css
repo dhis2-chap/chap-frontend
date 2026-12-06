@@ -1,0 +1,162 @@
+.patterns {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.choice {
+    font: inherit;
+    font-size: 13px;
+    padding: 4px 10px;
+    border: 1px solid var(--colors-grey400);
+    border-radius: 14px;
+    background: var(--colors-white);
+    color: var(--colors-grey900);
+    cursor: pointer;
+}
+
+.choice:hover {
+    background: var(--colors-grey100);
+}
+
+.choice:focus-visible {
+    outline: 2px solid var(--colors-blue600);
+    outline-offset: 1px;
+}
+
+.chosen,
+.chosen:hover {
+    background: var(--colors-blue050);
+    border-color: var(--colors-blue600);
+    color: var(--colors-blue900);
+}
+
+.plot {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.grid {
+    stroke: var(--colors-grey300);
+    stroke-width: 1;
+}
+
+.tick {
+    font-size: 10px;
+    fill: var(--colors-grey700);
+}
+
+.axisTitle {
+    font-size: 11px;
+    fill: var(--colors-grey700);
+}
+
+/* The colours of the evaluation result plot in the app. */
+.band80 {
+    fill: #c4dcf2;
+}
+
+.band50 {
+    fill: #9bbdff;
+}
+
+.median {
+    fill: none;
+    stroke: #004bbd;
+    stroke-width: 2.5;
+}
+
+.reported {
+    fill: none;
+    stroke: #f68000;
+    stroke-width: 2.5;
+}
+
+.pointInside {
+    fill: #f68000;
+}
+
+.pointOutside {
+    fill: var(--colors-white);
+    stroke: var(--colors-red700);
+    stroke-width: 2;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    color: var(--colors-grey800);
+}
+
+.legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.swatch {
+    display: inline-block;
+    width: 14px;
+    height: 10px;
+    border-radius: 2px;
+}
+
+.swatchReported {
+    height: 3px;
+    background: #f68000;
+}
+
+.swatchMedian {
+    height: 3px;
+    background: #004bbd;
+}
+
+.swatchBand80 {
+    background: #c4dcf2;
+}
+
+.swatchBand50 {
+    background: #9bbdff;
+}
+
+.swatchOutside {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 2px solid var(--colors-red700);
+    background: var(--colors-white);
+}
+
+.readout {
+    border-inline-start: 3px solid var(--colors-blue600);
+    padding: 4px 0 4px 10px;
+}
+
+.verdict {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--colors-grey900);
+    margin: 0 0 4px;
+}
+
+.count {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--colors-grey700);
+    margin: 0;
+}

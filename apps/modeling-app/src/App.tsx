@@ -55,6 +55,7 @@ import { PredictionRunDetailsPage } from './pages/PredictionRunDetailsPage';
 import { SignalsPage } from './pages/SignalsPage/SignalsPage';
 import { PredictionActivityPage } from './pages/PredictionActivityPage';
 import { GuidesPage } from './pages/GuidesPage';
+import { GlossaryPage, LearnArticlePage, LearnIndexPage } from './pages/LearnPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 
@@ -326,6 +327,24 @@ const router = createHashRouter([
                     collapseSidebar: true,
                 } satisfies RouteHandle,
                 element: <GetStartedPage />,
+            },
+            {
+                path: '/learn',
+                element: (
+                    <PageWrapper>
+                        <Outlet />
+                    </PageWrapper>
+                ),
+                handle: { breadcrumb: () => i18n.t('Learn') } satisfies RouteHandle,
+                children: [
+                    { index: true, element: <LearnIndexPage /> },
+                    {
+                        path: 'glossary',
+                        element: <GlossaryPage />,
+                        handle: { breadcrumb: () => i18n.t('Glossary') } satisfies RouteHandle,
+                    },
+                    { path: ':articleId', element: <LearnArticlePage /> },
+                ],
             },
             {
                 path: '/guides',
