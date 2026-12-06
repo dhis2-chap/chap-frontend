@@ -9,7 +9,7 @@ type Props = Pick<BacktestParameters, 'nPeriods' | 'nSplits' | 'stride'> & {
 
 export const NotEnoughHistoryNotice = ({ periodCount, requiredPeriodCount, nPeriods, nSplits, stride }: Props) => (
     <NoticeBox error title={i18n.t('Not enough history')}>
-        {i18n.t('This data has {{periodCount}} periods. Number of splits ({{nSplits}}), Step between splits ({{stride}}) and Forecast periods ({{nPeriods}}) need at least {{requiredPeriodCount}} periods. Lower one of them.', {
+        {i18n.t('This data has {{periodCount}} periods. Number of splits ({{nSplits}}), Step between splits ({{stride}}) and Forecast periods ({{nPeriods}}) need at least {{requiredPeriodCount}} periods.', {
             periodCount, requiredPeriodCount, nSplits, stride, nPeriods,
         })}
     </NoticeBox>
