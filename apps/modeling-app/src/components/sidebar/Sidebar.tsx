@@ -1,9 +1,9 @@
 import i18n from '@dhis2/d2-i18n';
 import { IconChevronLeft24 } from '@dhis2/ui';
-import { IconLaunch16, IconMessages16 } from '@dhis2/ui-icons';
+import { IconMessages16 } from '@dhis2/ui-icons';
 import cx from 'classnames';
 import { useEffect, useRef, useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import styles from './Sidebar.module.css';
 import {
     Sidenav,
@@ -16,6 +16,7 @@ import {
 import { ReportBugDialog } from '../../features/common-features/ReportBugDialog/ReportBugDialog';
 import { Features, useIsFeatureAvailable } from '../../hooks/useIsFeatureAvailable';
 import { useNewReleases } from '../../hooks/useNewReleases';
+import { UpdateBadge } from '../UpdateNotices';
 import { FEATURES, useExperimentalFeature } from '../../features/settings/Experimental';
 
 type LinkItem = {
@@ -83,6 +84,7 @@ export const Sidebar = ({
     const [isReportBugDialogOpen, setIsReportBugDialogOpen] = useState(false);
     const { isAvailable: isBenchmarksAvailable } = useIsFeatureAvailable(Features.BENCHMARKS);
     const newReleases = useNewReleases();
+    const navigate = useNavigate();
     const { enabled: isGuidedSetupEnabled } = useExperimentalFeature(FEATURES.GUIDED_SETUP);
 
     useEffect(() => {
@@ -130,20 +132,11 @@ export const Sidebar = ({
                     </SidenavItems>
                     <SidenavFooter>
                         <SidenavItems>
-                            {newReleases.modelingApp && (
+                            {(newReleases.modelingApp || newReleases.chapCore) && (
                                 <SidenavButton
-                                    icon={<IconLaunch16 />}
-                                    label={i18n.t('Modeling App {{version}} is out', { version: newReleases.modelingApp.version })}
-                                    dataTest="sidebar-new-modeling-app-release"
-                                    onClick={() => window.open(newReleases.modelingApp?.url, '_blank', 'noopener')}
-                                />
-                            )}
-                            {newReleases.chapCore && (
-                                <SidenavButton
-                                    icon={<IconLaunch16 />}
-                                    label={i18n.t('Chap Core {{version}} is out', { version: newReleases.chapCore.version })}
-                                    dataTest="sidebar-new-chap-core-release"
-                                    onClick={() => window.open(newReleases.chapCore?.url, '_blank', 'noopener')}
+                                    label={<UpdateBadge label={i18n.t('Update available')} />}
+                                    dataTest="sidebar-update-available"
+                                    onClick={() => navigate('/settings')}
                                 />
                             )}
                             <SidenavButton
