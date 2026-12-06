@@ -32,3 +32,28 @@ export const isVersionCompatible = (
 ): boolean => {
     return compareVersions(version, minimumVersion) >= 0;
 };
+
+/** The newest stable App Hub version that runs on this DHIS2 version, as App Management picks it. */
+export const getLatestCompatibleVersion = <T extends { version: string; channel: string; minDhisVersion?: string }>(
+    versions: T[],
+    dhisVersion: string | undefined,
+): T | undefined =>
+    versions
+        .filter(({ channel, minDhisVersion }) =>
+            channel === 'stable' && (!dhisVersion || !minDhisVersion || compareVersions(dhisVersion, minDhisVersion) >= 0))
+        .reduce<T | undefined>((latest, version) =>
+            !latest || compareVersions(version.version, latest.version) > 0 ? version : latest, undefined);
+
+// A suffix such as `.dev0` or `rc1` marks a build before that release.
+const isPreRelease = (version: string) => /[a-z]/i.test(version);
+
+export const getNewerRelease = <T extends { version: string }>(
+    currentVersion: string | undefined,
+    release: T | undefined,
+): T | undefined => {
+    if (!currentVersion || !release) {
+        return undefined;
+    }
+    const comparison = compareVersions(release.version, currentVersion);
+    return comparison > 0 || (comparison === 0 && isPreRelease(currentVersion)) ? release : undefined;
+};

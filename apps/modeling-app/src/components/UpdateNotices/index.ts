@@ -1,0 +1,1 @@
+export { UpdateNotices } from './UpdateNotices';
