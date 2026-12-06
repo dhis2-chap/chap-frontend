@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import type { AlertPolicyCreate, DataBaseResponse, MakeBacktestsResponse, PredictionSetupCreate } from '@dhis2-chap/ui';
+import type { AlertPolicyCreate, DataBaseResponse, MakeBacktestsResponse, PredictionSetupCreate, SystemInfoResponse } from '@dhis2-chap/ui';
+import { isVersionCompatible } from '../src/utils/compareVersions';
 import { chapUrl, getChap, pollEvaluationJob, readJson } from './helpers/evaluation-fixtures';
 import { selectPeriod } from './helpers/period-picker';
 
@@ -77,6 +78,11 @@ test('goes from DHIS2 data to a prediction setup through the three guided steps'
     await expect(page.locator('[data-test="guided-continue"]')).toBeDisabled();
     // How far ahead to predict is chosen with the models, and saved with the first evaluation.
     await page.locator('[data-test="backtest-nPeriods"] input').fill('2');
+    const info = await readJson<SystemInfoResponse>(await getChap(page, '/system/info'), 'Load Chap Core version');
+    if (isVersionCompatible(info.chap_core_version, '2.9.0')) {
+        await page.locator('[data-test="backtest-nSplits"] input').fill('7');
+        await expect(page.locator('[data-test="selection-bias-split-warning"]')).toContainText('9 usable splits');
+    }
     await page.locator('[data-test="evaluation-model-select-button"]').click();
     const picker = page.getByRole('dialog');
     await picker.locator('[data-test="model-toggle-naive-model"]').click();

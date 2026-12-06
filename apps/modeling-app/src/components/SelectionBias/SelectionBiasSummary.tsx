@@ -22,13 +22,11 @@ type Props = {
  * What to expect of the best model of an evaluation on new data. The model with the best score
  * always looks a little better than it is, more so the more models were tried. The numbers are
  * about that one model, the best one; the other models of the evaluation have none.
- * Renders nothing where there is nothing to pick between or Chap Core is too old to estimate it.
+ * Chap Core supplies the reason when it cannot estimate the bias.
  */
 export const SelectionBiasSummary = ({ specification, metric, getModelName }: Props) => {
-    // Evaluating a model again does not add a model to pick between.
-    const modelCount = new Set(specification.backtests.map(run => run.configuredModel?.id ?? run.modelId)).size;
     // Chap Core compares with its default metric when the one the models are ranked by cannot be compared with a baseline.
-    const bias = useSelectionBias(specification.id, metric?.comparisonOp ? metric.id : undefined, modelCount);
+    const bias = useSelectionBias(specification.id, metric?.comparisonOp ? metric.id : undefined);
     const title = (
         <div className={styles.heading}>
             <h3 className={styles.title}>{i18n.t('Selection bias')}</h3>
@@ -43,6 +41,11 @@ export const SelectionBiasSummary = ({ specification, metric, getModelName }: Pr
                 <p className={styles.caption}>
                     {i18n.t('Not estimated{{colon}} {{reason}}', { colon: ':', reason: getChapErrorMessage(bias.error), interpolation: { escapeValue: false } })}
                 </p>
+                {(bias.error.status === 422 || bias.error.status === 500) && (
+                    <p className={styles.caption}>
+                        {i18n.t('A split is usable when the candidate models and the baseline have forecasts that can be scored against the same observations.')}
+                    </p>
+                )}
             </section>
         );
     }

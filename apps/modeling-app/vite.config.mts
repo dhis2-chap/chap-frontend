@@ -8,6 +8,8 @@ const viteConfig = defineConfig(async () => {
     const remarkMdxImages = await import('remark-mdx-images');
 
     return {
+        // Prebundle the worker's dependency so the dev server does not reload an evaluation form mid-edit.
+        optimizeDeps: { include: ['@zukhruf/random'] },
         plugins: [
             mdx.default({
                 providerImportSource: '@mdx-js/react',

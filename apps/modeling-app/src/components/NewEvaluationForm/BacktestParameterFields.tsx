@@ -7,10 +7,12 @@ import { toBacktestDefaults } from './hooks/backtestDefaults';
 import { useBacktestParameters } from '@/hooks/useBacktestParameters';
 import { useWeatherProviders } from '@/hooks/useWeatherProviders';
 import { ChapErrorNotice } from '../ChapErrorNotice';
+import { SelectionBiasSplitNotice } from './SelectionBiasSplitNotice';
 import styles from './BacktestParameterFields.module.css';
 
 type Props = {
     periodType: string | null | undefined;
+    periodCount?: number;
     disabled?: boolean;
     /** Values to start from instead of Chap Core's defaults, such as those of an evaluation being changed. */
     initialValues?: BacktestParameters;
@@ -18,9 +20,9 @@ type Props = {
     hideLegend?: boolean;
 };
 
-export const BacktestParameterFields = ({ periodType, disabled, initialValues, hideLegend = false }: Props) => {
+export const BacktestParameterFields = ({ periodType, periodCount, disabled, initialValues, hideLegend = false }: Props) => {
     const { control, resetField } = useFormContext<{ backtestParameters: BacktestParameters }>();
-    const [nSplits, providerId] = useWatch({ control, name: ['backtestParameters.nSplits', 'backtestParameters.futureWeatherProvider'] });
+    const [nPeriods, nSplits, providerId] = useWatch({ control, name: ['backtestParameters.nPeriods', 'backtestParameters.nSplits', 'backtestParameters.futureWeatherProvider'] });
     const parameters = useBacktestParameters(periodType);
     const providers = useWeatherProviders();
     const provider = providers.data?.find(item => item.id === providerId);
@@ -68,6 +70,7 @@ export const BacktestParameterFields = ({ periodType, disabled, initialValues, h
                     />
                 ))}
             </div>
+            <SelectionBiasSplitNotice nPeriods={nPeriods} nSplits={nSplits} periodCount={periodCount} />
             <Controller
                 name="backtestParameters.futureWeatherProvider"
                 control={control}

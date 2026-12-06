@@ -352,7 +352,7 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
                             </NoticeBox>
                         )}
 
-                        <BacktestParameterFields periodType={dataset?.periodType} disabled={createEvaluation.isLoading} />
+                        <BacktestParameterFields periodType={dataset?.periodType} periodCount={periodCount} disabled={createEvaluation.isLoading} />
                         <ForecastHorizonNotice validation={forecastHorizon} />
 
                         {isTooShort && (

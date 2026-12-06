@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-04T12:08:56.277Z\n"
-"PO-Revision-Date: 2026-12-04T12:08:56.278Z\n"
+"POT-Creation-Date: 2026-12-06T15:39:23.648Z\n"
+"PO-Revision-Date: 2026-12-06T15:39:23.648Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -1433,6 +1433,28 @@ msgstr "Remove"
 msgid "Add configuration"
 msgstr "Add configuration"
 
+msgid ""
+"Choose backtest settings that fit the data to check the selection bias "
+"split requirement."
+msgstr ""
+"Choose backtest settings that fit the data to check the selection bias "
+"split requirement."
+
+msgid "Checking how many usable splits this forecast horizon needs…"
+msgstr "Checking how many usable splits this forecast horizon needs…"
+
+msgid "The split count could not be checked. You can still run the evaluation."
+msgstr "The split count could not be checked. You can still run the evaluation."
+
+msgid ""
+"You selected too few splits ({{selected}}) to estimate selection bias for "
+"this forecast horizon. Try {{required}} usable splits or run the evaluation "
+"without the estimate."
+msgstr ""
+"You selected too few splits ({{selected}}) to estimate selection bias for "
+"this forecast horizon. Try {{required}} usable splits or run the evaluation "
+"without the estimate."
+
 msgid "Configurations to try"
 msgstr "Configurations to try"
 
@@ -2795,6 +2817,13 @@ msgstr "Selection bias"
 
 msgid "Not estimated{{colon}} {{reason}}"
 msgstr "Not estimated{{colon}} {{reason}}"
+
+msgid ""
+"A split is usable when the candidate models and the baseline have forecasts "
+"that can be scored against the same observations."
+msgstr ""
+"A split is usable when the candidate models and the baseline have forecasts "
+"that can be scored against the same observations."
 
 msgid "Estimating the selection bias…"
 msgstr "Estimating the selection bias…"

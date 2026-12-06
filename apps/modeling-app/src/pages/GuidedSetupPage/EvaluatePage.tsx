@@ -13,6 +13,7 @@ import { ModelHealthNotice } from '../../components/ModelHealth/ModelHealth';
 import { getAuthorLine, sortByReadiness } from '../../components/ModelExecutionForm/Sections/ModelSelector/ModelSelectionModal/ModelSelectionModal';
 import { datasetSupportsModel, getBacktestColumns } from '../../components/NewDatasetForm/utils/datasetModels';
 import { BacktestParameterFields } from '../../components/NewEvaluationForm/BacktestParameterFields';
+import { SelectionBiasSplitNotice } from '../../components/NewEvaluationForm/SelectionBiasSplitNotice';
 import { ForecastHorizonNotice } from '../../components/NewEvaluationForm/ForecastHorizonNotice';
 import { getMinimumEvaluationPeriods } from '../../components/NewEvaluationForm/hooks/backtestDefaults';
 import { type BacktestParameters, backtestParametersSchema } from '../../components/NewEvaluationForm/hooks/backtestParameters';
@@ -185,9 +186,9 @@ export const EvaluatePage = () => {
                         </Button>
                     )}
                 </div>
-                {!savedParameters && (
+                {savedParameters ? <SelectionBiasSplitNotice nPeriods={savedParameters.nPeriods} nSplits={savedParameters.nSplits} periodCount={periodCount} /> : (
                     <FormProvider {...parametersForm}>
-                        <BacktestParameterFields periodType={dataset.periodType} initialValues={copyParameters} disabled={start.isLoading} hideLegend />
+                        <BacktestParameterFields periodType={dataset.periodType} periodCount={periodCount} initialValues={copyParameters} disabled={start.isLoading} hideLegend />
                     </FormProvider>
                 )}
                 {sameSetup && (
