@@ -32,3 +32,11 @@ export const isVersionCompatible = (
 ): boolean => {
     return compareVersions(version, minimumVersion) >= 0;
 };
+
+export const getNewerRelease = <T extends { version: string }>(
+    currentVersion: string | undefined,
+    release: T | undefined,
+): T | undefined =>
+    currentVersion && release && compareVersions(release.version, currentVersion) > 0
+        ? release
+        : undefined;

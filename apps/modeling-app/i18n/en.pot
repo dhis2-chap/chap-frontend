@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-04T12:08:56.277Z\n"
-"PO-Revision-Date: 2026-12-04T12:08:56.278Z\n"
+"POT-Creation-Date: 2026-12-06T11:57:29.376Z\n"
+"PO-Revision-Date: 2026-12-06T11:57:29.376Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -2937,6 +2937,12 @@ msgstr "Overview"
 
 msgid "Decision support setup (experimental)"
 msgstr "Decision support setup (experimental)"
+
+msgid "Modeling App {{version}} is out"
+msgstr "Modeling App {{version}} is out"
+
+msgid "Chap Core {{version}} is out"
+msgstr "Chap Core {{version}} is out"
 
 msgid "Report a bug"
 msgstr "Report a bug"
