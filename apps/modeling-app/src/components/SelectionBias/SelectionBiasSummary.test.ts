@@ -66,17 +66,15 @@ it('has no bias to report when the same model comes out best in every draw', () 
     expect(html).toContain('the same model came out best every time.');
 });
 
-it('gives the reason when Chap Core cannot estimate it', () => {
-    query({ error: { status: 422, body: { detail: 'Too few split points (7)' } } });
-    expect(text(render())).toContain('Selection bias Experimental Not estimated: Too few split points (7)');
+it('shows why Chap Core could not estimate bias when only one candidate finished', () => {
+    const reason = 'Need at least 2 models on the specification, found 1';
+    query({ error: { status: 422, body: { detail: reason } } });
+    const html = render({ specification: { ...specification, backtests: specification.backtests.slice(0, 1) } });
+    expect(text(html)).toContain(`Selection bias Experimental Not estimated: ${reason}`);
 });
 
-it('renders nothing until there is an estimate, and does not count a model evaluated twice as two', () => {
+it('leaves the choice of metric to Chap Core when the metric cannot be compared with a baseline', () => {
     query({});
-    const [run] = specification.backtests;
-    expect(render({ specification: { ...specification, backtests: [run, { ...run, id: 9 }] } })).toBe('');
-    expect(useSelectionBias).toHaveBeenLastCalledWith(8, 'crps_log1p', 1);
-    render({ metric: { ...metric, comparisonOp: null } });
-    // A metric that cannot be compared with a baseline leaves the choice to Chap Core.
-    expect(useSelectionBias).toHaveBeenLastCalledWith(8, undefined, 2);
+    expect(render({ metric: { ...metric, comparisonOp: null } })).toBe('');
+    expect(useSelectionBias).toHaveBeenLastCalledWith(8, undefined);
 });

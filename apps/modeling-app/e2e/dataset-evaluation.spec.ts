@@ -161,10 +161,10 @@ test.describe('saved dataset evaluations', () => {
             }
             // The minimum dataset length must follow the chosen configuration.
             await page.locator('[data-test="backtest-nPeriods"] input').fill('1000');
-            await expect(page.getByText('Dataset too short', { exact: true })).toBeVisible();
+            await expect(page.getByText('Not enough history', { exact: true })).toBeVisible();
             await expect(start).toBeDisabled();
             await page.locator('[data-test="backtest-nPeriods"] input').fill('2');
-            await expect(page.getByText('Dataset too short', { exact: true })).not.toBeVisible();
+            await expect(page.getByText('Not enough history', { exact: true })).not.toBeVisible();
             await page.locator('[data-test="backtest-futureWeatherProvider"]').click();
             await page.getByText('Damped persistence', { exact: true }).click();
         }
