@@ -78,6 +78,13 @@ export const ExperimentalSettings = () => {
                                     onChange={() => toggleFeature(FEATURES.SCHEDULING)}
                                     disabled={isSaving || !canEdit}
                                 />
+                                <ChoiceCard
+                                    title={i18n.t('Decision support setup')}
+                                    description={i18n.t('Show the decision support setup in the menu')}
+                                    checked={settings.features[FEATURES.GUIDED_SETUP] ?? false}
+                                    onChange={() => toggleFeature(FEATURES.GUIDED_SETUP)}
+                                    disabled={isSaving || !canEdit}
+                                />
                             </div>
                         </div>
                     )}

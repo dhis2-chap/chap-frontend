@@ -10,6 +10,13 @@ const COLUMNS = [
     { name: 'mean_temperature', search: 'CCH - Air temperature', option: /CCH\s*-\s*Air temperature \(ERA-?5[-\s]Land\)/i },
 ];
 
+// The guided setup is an experimental feature.
+test.beforeEach(async ({ page }) => {
+    await page.route('**/dataStore/modeling/experimental*', route => route.fulfill({
+        json: { version: 1, enabled: true, features: { guidedSetup: true } },
+    }));
+});
+
 test('goes from DHIS2 data to a prediction setup through the three guided steps', async ({ page }) => {
     test.setTimeout(360_000);
     test.skip(!(await getChap(page, '/v1/crud/backtest-specifications')).ok(), 'The guided setup needs Chap Core 2.4.0 or newer.');
@@ -76,7 +83,7 @@ test('goes from DHIS2 data to a prediction setup through the three guided steps'
     await expect(picker).toContainText('Select modeling packages');
     await picker.getByRole('button', { name: 'Use selected modeling packages (1)', exact: true }).click();
     // The modeling package runs its default configuration; tuning is only offered where the package supports it.
-    await page.locator('[data-test="guided-configuration-naive-model"]').click();
+    await page.locator('[data-test="model-configuration-naive-model"]').click();
     await expect(page.getByText('Default configuration', { exact: true }).last()).toBeVisible();
     await expect(page.getByText(/^Tune automatically \(/)).toBeVisible();
     await page.keyboard.press('Escape');

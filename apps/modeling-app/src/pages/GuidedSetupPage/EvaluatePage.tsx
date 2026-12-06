@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import { Button, ButtonStrip, CircularLoader, NoticeBox } from '@dhis2/ui';
-import { ApiError, BacktestsService, Card, MakeBacktestsRequest, ModelSpecRead } from '@dhis2-chap/ui';
+import { ApiError, BacktestsService, Card, MakeBacktestsRequest, type ModelSpecRead } from '@dhis2-chap/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { useGuidedReturnQuery } from '../../components/BackToGuidedSetup/BackToGuidedSetup';
 import { ChapErrorNotice } from '../../components/ChapErrorNotice';
 import { ModelHealthNotice } from '../../components/ModelHealth/ModelHealth';
-import { sortByReadiness } from '../../components/ModelExecutionForm/Sections/ModelSelector/ModelSelectionModal/ModelSelectionModal';
+import { getAuthorLine, sortByReadiness } from '../../components/ModelExecutionForm/Sections/ModelSelector/ModelSelectionModal/ModelSelectionModal';
 import { datasetSupportsModel, getBacktestColumns } from '../../components/NewDatasetForm/utils/datasetModels';
 import { BacktestParameterFields } from '../../components/NewEvaluationForm/BacktestParameterFields';
 import { ForecastHorizonNotice } from '../../components/NewEvaluationForm/ForecastHorizonNotice';
@@ -19,33 +19,22 @@ import { type BacktestParameters, backtestParametersSchema } from '../../compone
 import { useForecastHorizonValidation } from '../../components/NewEvaluationForm/hooks/useForecastHorizonValidation';
 import { ModelsSelector } from '../../components/NewEvaluationForm/DatasetEvaluationForm/ModelsSelector/ModelsSelector';
 import { fetchRunnableModel } from '../../hooks/modelsQuery';
-import { Features, useIsFeatureAvailable } from '../../hooks/useIsFeatureAvailable';
 import { useModelsToEvaluate } from '../../hooks/useModelsToEvaluate';
-import { getConfigurationName, getTemplateName } from '../../utils/configuredModelName';
+import { getDefaultModel, getTemplateName, groupByTemplate } from '../../utils/configuredModelName';
 import { hasRevisionMismatch } from '../../utils/modelHealth';
 import { countPeriods } from '../../utils/periods';
 import { BenchmarkRunsIndicator } from '../BenchmarksPage/BenchmarkRunsIndicator';
 import { GuidedBenchmarkTable } from './GuidedBenchmarkTable';
 import { getModelsWithRun, makeBenchmarkRequest } from '../BenchmarksPage/benchmarkUtils';
 import { backtestSpecificationQuery } from '../BenchmarksPage/useBacktestSpecification';
-import { CustomConfigurationModal } from './CustomConfigurationModal';
+import { type ConfigurationChoice, TUNE } from '@/components/NewEvaluationForm/ModelConfigurationSelect';
 import { FailedRunsNotice } from './FailedRunsNotice';
-import { type ConfigurationChoice, type ModelChoice, ModelConfigurations, TUNE } from './ModelConfigurations';
-import { DEFAULT_TRIALS, findModelTemplate, getTunedOptions, startTuning } from '../../utils/modelTuning';
+import { getPackageModels, type ModelChoice, ModelConfigurations } from '../../components/NewEvaluationForm/ModelConfigurations/ModelConfigurations';
+import { DEFAULT_TRIALS, findModelTemplate, startTuning } from '../../utils/modelTuning';
 import { StepNav } from './StepNav';
 import { isSameParameters, pickParameters } from './guidedStatus';
 import { useGuided } from './useGuidedProgress';
 import styles from './GuidedSetupPage.module.css';
-
-/** The configured models of each modeling package, in the order of their first one. */
-const groupByTemplate = (models: ModelSpecRead[]) => {
-    const groups = new Map<string, ModelSpecRead[]>();
-    models.forEach(model => groups.set(getTemplateName(model), [...(groups.get(getTemplateName(model)) ?? []), model]));
-    return groups;
-};
-
-/** The configured model that runs a modeling package as it comes, or the first one where it has none. */
-const getDefaultModel = (models: ModelSpecRead[]): ModelSpecRead | undefined => models.find(model => !model.name.includes(':')) ?? models[0];
 
 const parametersSchema = z.object({ backtestParameters: backtestParametersSchema });
 
@@ -60,14 +49,9 @@ export const EvaluatePage = () => {
     const draftParameters = useWatch({ control: parametersForm.control, name: 'backtestParameters' });
     const parameters = savedParameters ?? draftParameters;
     const { models: allModels = [], modelTemplates, isLoading, error } = useModelsToEvaluate();
-    const { isAvailable: canTune } = useIsFeatureAvailable(Features.HYPERPARAMETER_TUNING);
-    // What to evaluate for each chosen modeling package, by its name: one of its configured models, or tuning.
-    const [choices, setChoices] = useState<Record<string, ConfigurationChoice>>({});
-    // How many configurations to try for the modeling packages that are tuned.
-    const [trials, setTrials] = useState<Record<string, number>>({});
-    const [customising, setCustomising] = useState<ModelChoice>();
-    // A configuration the user just made that reads columns this data does not have.
-    const [unusable, setUnusable] = useState<{ name: string; missingColumns: string[] }>();
+    // What to evaluate, one row per configuration of a chosen modeling package: one of its configured models, or tuning
+    // with how many configurations to try. A row just added has nothing chosen yet.
+    const [rows, setRows] = useState<{ templateName: string; selected?: ConfigurationChoice; trials?: number }[]>([]);
 
     const columns = dataset?.covariates ?? [];
     const source = specification ?? copySource;
@@ -84,36 +68,33 @@ export const EvaluatePage = () => {
     const evaluatedModels = getModelsWithRun(runs, compatibleModels);
     // The picker offers each model once, with its default configuration where it has one; the configuration is chosen below it.
     const configurations = groupByTemplate(compatibleModels);
-    const pickerModels = [...configurations.values()].flatMap(items => getDefaultModel(items) ?? []);
+    const pickerModels = getPackageModels(configurations, modelTemplates);
     // A model that is running has no result yet, but does not need to be started again.
     const runningModelIds = runningJobs.map(({ job }) => job.model_id);
-    const modelChoices: ModelChoice[] = Object.entries(choices).map(([templateName, selected]) => {
+    const modelChoices = rows.map(({ templateName, selected, trials }): ModelChoice & { defaultModel?: ModelSpecRead } => {
         const items = configurations.get(templateName) ?? [];
         const defaultModel = getDefaultModel(items);
-        const template = findModelTemplate(modelTemplates, defaultModel ?? items[0]);
-        const tunedOptions = getTunedOptions(template);
+        const template = findModelTemplate(modelTemplates, defaultModel);
         return {
             templateName,
             selected,
-            configurations: items,
+            // A configuration chosen in another row is not offered again.
+            configurations: items.filter(item => item.id === selected || !rows.some(row => row.selected === item.id)),
             evaluatedIds: items.filter(item => evaluatedModels.includes(item)).map(item => item.id),
-            templateId: template?.id,
+            template,
             displayName: template?.displayName || items[0]?.displayName || templateName,
-            tuningUnavailable: !canTune
-                ? i18n.t('needs Chap Core 2.9.0 or newer')
-                : !tunedOptions.length ? i18n.t('not supported by this modeling package') : undefined,
-            tunedOptions,
-            trials: trials[templateName] ?? DEFAULT_TRIALS,
+            author: defaultModel ? getAuthorLine(defaultModel) : '',
+            trials: trials ?? DEFAULT_TRIALS,
             comparesWithDefault: !!defaultModel && !evaluatedModels.includes(defaultModel) && !runningModelIds.includes(defaultModel.id),
+            defaultModel,
         };
     });
     const tunedChoices = modelChoices.filter(choice => choice.selected === TUNE);
     // Tuning is compared with the default configuration. Evaluating it also makes the setup the tuned model is filed under.
-    const selectedModels = modelChoices.flatMap((choice) => {
+    const selectedModels = [...new Set(modelChoices.flatMap((choice) => {
         if (choice.selected !== TUNE) return choice.configurations.filter(model => model.id === choice.selected);
-        const defaultModel = getDefaultModel(choice.configurations);
-        return defaultModel && choice.comparesWithDefault ? [defaultModel] : [];
-    });
+        return choice.defaultModel && choice.comparesWithDefault ? [choice.defaultModel] : [];
+    }))];
     const evaluationCount = selectedModels.length + tunedChoices.length;
     const forecastHorizon = useForecastHorizonValidation(selectedModels, parameters?.nPeriods);
 
@@ -147,22 +128,21 @@ export const EvaluatePage = () => {
             }
             // Tuning adds to a setup that Chap Core has, which the request above makes when there was none.
             const tuning = await Promise.allSettled(tunedChoices.map(async (choice) => {
-                if (specificationId == null || choice.templateId == null) throw new Error(i18n.t('Tuning adds to the results of a setup. Evaluate a model first.'));
-                const defaultModel = getDefaultModel(choice.configurations);
+                if (specificationId == null || !choice.template) throw new Error(i18n.t('Tuning adds to the results of a setup. Evaluate a model first.'));
                 return startTuning({
                     name: dataset!.name,
                     modelName: choice.displayName,
-                    modelTemplateId: choice.templateId,
+                    modelTemplateId: choice.template.id,
                     backtestSpecificationId: specificationId,
                     // Tuned with the covariates the default configuration comes with.
-                    additionalContinuousCovariates: defaultModel?.additionalContinuousCovariates ?? [],
+                    additionalContinuousCovariates: choice.defaultModel?.additionalContinuousCovariates ?? [],
                     nTrials: choice.trials,
                 });
             }));
             const failed = tunedChoices.filter((_, index) => tuning[index].status === 'rejected');
             if (runnable.length || failed.length < tunedChoices.length) {
                 // What could not start stays chosen, so it can be tried again without starting the rest twice.
-                setChoices(Object.fromEntries(failed.map(choice => [choice.templateName, TUNE])));
+                setRows(failed.map(({ templateName, trials }) => ({ templateName, selected: TUNE, trials })));
                 // Read the setup the models were filed under before following it: this one, now saved, or an earlier one with the
                 // same parameters. The layout shows a loader in place of the step for a setup it has not read, which would drop what is kept here.
                 if (specificationId != null && specificationId !== specification?.id) {
@@ -246,32 +226,34 @@ export const EvaluatePage = () => {
                 ) : (
                     <>
                         {compatibleModels.length ? (
-                            <>
-                                <ModelsSelector
-                                    models={pickerModels}
-                                    selectedModels={pickerModels.filter(model => getTemplateName(model) in choices)}
-                                    evaluatedIds={pickerModels
-                                        .filter(model => configurations.get(getTemplateName(model))?.some(item => evaluatedModels.includes(item)))
-                                        .map(model => model.id)}
-                                    disabled={start.isLoading}
-                                    hideSelection={modelChoices.length > 0}
-                                    packages
-                                    onChange={selected => setChoices(previous => Object.fromEntries(selected.map(model => (
-                                        [getTemplateName(model), previous[getTemplateName(model)] ?? model.id]
-                                    ))))}
-                                />
-                                <ModelConfigurations
-                                    choices={modelChoices}
-                                    disabled={start.isLoading}
-                                    onCustomise={(choice) => {
-                                        setUnusable(undefined);
-                                        setCustomising(choice);
-                                    }}
-                                    onChange={(templateName, selected) => setChoices(previous => ({ ...previous, [templateName]: selected }))}
-                                    onTrialsChange={(templateName, count) => setTrials(previous => ({ ...previous, [templateName]: count }))}
-                                    onRemove={templateName => setChoices(previous => Object.fromEntries(Object.entries(previous).filter(([name]) => name !== templateName)))}
-                                />
-                            </>
+                            <ModelsSelector
+                                models={pickerModels}
+                                selectedModels={pickerModels.filter(model => rows.some(row => row.templateName === getTemplateName(model)))}
+                                evaluatedIds={pickerModels
+                                    .filter(model => configurations.get(getTemplateName(model))?.some(item => evaluatedModels.includes(item)))
+                                    .map(model => model.id)}
+                                disabled={start.isLoading}
+                                packages
+                                onChange={selected => setRows(previous => selected.flatMap((model) => {
+                                    const templateName = getTemplateName(model);
+                                    const kept = previous.filter(row => row.templateName === templateName);
+                                    return kept.length ? kept : [{ templateName, selected: model.id }];
+                                }))}
+                            >
+                                {modelChoices.length > 0 && (
+                                    <ModelConfigurations
+                                        choices={modelChoices}
+                                        disabled={start.isLoading}
+                                        columns={getBacktestColumns(columns, targetColumn)}
+                                        onChange={(index, selected) => setRows(previous => previous.map((row, at) => (
+                                            at === index ? { ...row, selected: selected === TUNE ? TUNE : selected.id } : row
+                                        )))}
+                                        onTrialsChange={(index, trials) => setRows(previous => previous.map((row, at) => at === index ? { ...row, trials } : row))}
+                                        onRemove={index => setRows(previous => previous.filter((_, at) => at !== index))}
+                                        onAdd={index => setRows(previous => [...previous.slice(0, index + 1), { templateName: previous[index].templateName }, ...previous.slice(index + 1)])}
+                                    />
+                                )}
+                            </ModelsSelector>
                         ) : (
                             <NoticeBox warning title={i18n.t('No modeling package can use this data')}>
                                 {i18n.t('No modeling package matches the columns and period type of this data. Import data with the columns the modeling packages need.')}
@@ -285,17 +267,6 @@ export const EvaluatePage = () => {
                                     defaultValue_plural: '{{count}} other models need columns or a period type this data does not have.',
                                 })}
                             </p>
-                        )}
-                        {unusable && (
-                            <NoticeBox warning title={i18n.t('The configuration {{name}} is saved, but cannot be used with this data', { name: unusable.name, interpolation: { escapeValue: false } })}>
-                                {i18n.t('This data has no columns named {{columns}}. The configuration is kept for data that has them.', {
-                                    count: unusable.missingColumns.length,
-                                    columns: unusable.missingColumns.join(', '),
-                                    defaultValue: 'This data has no column named {{columns}}. The configuration is kept for data that has it.',
-                                    defaultValue_plural: 'This data has no columns named {{columns}}. The configuration is kept for data that has them.',
-                                    interpolation: { escapeValue: false },
-                                })}
-                            </NoticeBox>
                         )}
                         {hasTargetMismatch && (
                             <NoticeBox warning title={i18n.t('This setup predicts another column than its data')}>
@@ -319,7 +290,7 @@ export const EvaluatePage = () => {
                             <Button
                                 primary
                                 loading={start.isLoading}
-                                disabled={start.isLoading || !parameters || !!sameSetup || hasTargetMismatch || !evaluationCount || isTooShort || selectedModels.some(hasRevisionMismatch) || forecastHorizon.isBlocked}
+                                disabled={start.isLoading || !parameters || !!sameSetup || hasTargetMismatch || !evaluationCount || rows.some(row => row.selected === undefined) || isTooShort || selectedModels.some(hasRevisionMismatch) || forecastHorizon.isBlocked}
                                 // A new setup's parameters are checked before its first evaluation saves them.
                                 onClick={() => (specification ? start.mutate(undefined) : parametersForm.handleSubmit(values => start.mutate(values.backtestParameters))())}
                                 dataTest="guided-start-evaluation"
@@ -379,21 +350,6 @@ export const EvaluatePage = () => {
                 nextLabel={i18n.t('Continue to create a prediction setup')}
                 blockedReason={runs.length ? undefined : runningJobs.length ? i18n.t('Waiting for a model to finish') : i18n.t('Evaluate a model first')}
             />
-            {customising?.templateId != null && modelTemplates && (
-                <CustomConfigurationModal
-                    modelTemplates={modelTemplates}
-                    templateId={customising.templateId}
-                    modelingPackageName={customising.displayName}
-                    onCreated={(model) => {
-                        // A configuration is only offered for data with every column it reads, so one that reads more leaves the choice as it was and says why.
-                        const dataColumns = targetColumn ? getBacktestColumns(columns, targetColumn) : columns;
-                        const missingColumns = (model.additionalContinuousCovariates ?? []).filter(column => !dataColumns.includes(column));
-                        if (missingColumns.length) setUnusable({ name: getConfigurationName(model), missingColumns });
-                        else if (model.id != null) setChoices(previous => ({ ...previous, [customising.templateName]: model.id! }));
-                    }}
-                    onClose={() => setCustomising(undefined)}
-                />
-            )}
         </>
     );
 };
