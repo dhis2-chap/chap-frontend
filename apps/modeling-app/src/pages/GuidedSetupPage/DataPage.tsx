@@ -2,7 +2,7 @@ import i18n from '@dhis2/d2-i18n';
 import { Button, NoticeBox } from '@dhis2/ui';
 import { Card } from '@dhis2-chap/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { NewDatasetForm } from '../../components/NewDatasetForm';
 import { DatasetDetails } from '../../components/PageContent/DatasetDetails/DatasetDetails';
 import { StepNav } from './StepNav';
@@ -27,6 +27,9 @@ export const DataPage = () => {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { importedDatasets, dataset, isDatasetMissing, pathTo } = useGuided();
+    // A link can suggest the decision, as a training workbook does with the participant's label in it.
+    const [searchParams] = useSearchParams();
+    const suggestedDecision = searchParams.get('name')?.trim().slice(0, 200) || undefined;
     const openEvaluation = async (datasetId: number) => {
         // The next step only opens for data the setup knows about.
         await queryClient.invalidateQueries({ queryKey: ['datasets'] });
@@ -67,6 +70,7 @@ export const DataPage = () => {
                     guidedSetup
                     nameLabel={i18n.t('Decision to support')}
                     namePlaceholder={i18n.t('Alert signals for suspected malaria')}
+                    defaultName={suggestedDecision}
                     submitLabel={i18n.t('Import data')}
                 />
             </>

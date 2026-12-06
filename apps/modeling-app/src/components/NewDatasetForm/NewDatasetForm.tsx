@@ -47,12 +47,14 @@ type Props = {
     /** What the name stands for, where the page asks for something more specific than a dataset name. */
     nameLabel?: string;
     namePlaceholder?: string;
+    /** A name to start the form with, which the user can change. */
+    defaultName?: string;
     submitLabel?: string;
 };
 
-export const NewDatasetForm = ({ onCreated, guidedSetup = false, nameLabel, namePlaceholder, submitLabel }: Props) => {
+export const NewDatasetForm = ({ onCreated, guidedSetup = false, nameLabel, namePlaceholder, defaultName, submitLabel }: Props) => {
     const { settings, isLoading: isSettingsLoading, error: settingsError } = useDhis2PeriodSettings();
-    const methods = useDatasetFormState(settings, guidedSetup);
+    const methods = useDatasetFormState(settings, guidedSetup, defaultName);
     const [progress, setProgress] = useState('');
     const {
         createDataset,
