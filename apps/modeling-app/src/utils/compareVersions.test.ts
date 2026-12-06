@@ -26,4 +26,9 @@ describe('getNewerRelease', () => {
         expect(getNewerRelease('7.11.0', release)).toBeUndefined();
         expect(getNewerRelease(undefined, release)).toBeUndefined();
     });
+
+    it('offers the release to a development build of that version', () => {
+        expect(getNewerRelease('7.10.0.dev0', release)).toBe(release);
+        expect(getNewerRelease('7.11.0.dev0', release)).toBeUndefined();
+    });
 });
