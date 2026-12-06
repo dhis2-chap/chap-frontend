@@ -47,7 +47,5 @@ export const getLatestCompatibleVersion = <T extends { version: string; channel:
 export const getNewerRelease = <T extends { version: string }>(
     currentVersion: string | undefined,
     release: T | undefined,
-): (T & { currentVersion: string }) | undefined =>
-    currentVersion && release && compareVersions(release.version, currentVersion) > 0
-        ? { ...release, currentVersion }
-        : undefined;
+): T | undefined =>
+    currentVersion && release && compareVersions(release.version, currentVersion) > 0 ? release : undefined;

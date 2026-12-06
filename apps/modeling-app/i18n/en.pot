@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-06T15:15:11.417Z\n"
-"PO-Revision-Date: 2026-12-06T15:15:11.417Z\n"
+"POT-Creation-Date: 2026-12-06T16:00:21.853Z\n"
+"PO-Revision-Date: 2026-12-06T16:00:21.861Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -2926,46 +2926,17 @@ msgstr "Shift zoom right one period"
 msgid "No organisation units match the selected filters."
 msgstr "No organisation units match the selected filters."
 
-msgid "Updates"
-msgstr "Updates"
+msgid "Ask an administrator to update it."
+msgstr "Ask an administrator to update it."
 
-msgid "Modeling App"
-msgstr "Modeling App"
-
-msgid "Update available"
-msgstr "Update available"
-
-msgid ""
-"Modeling App {{version}} is available. This DHIS2 instance runs "
-"{{currentVersion}}."
-msgstr ""
-"Modeling App {{version}} is available. This DHIS2 instance runs "
-"{{currentVersion}}."
-
-msgid "A DHIS2 administrator with access to App Management can install it there."
-msgstr "A DHIS2 administrator with access to App Management can install it there."
+msgid "Modeling App {{version}} is available"
+msgstr "Modeling App {{version}} is available"
 
 msgid "Update in App Management"
 msgstr "Update in App Management"
 
-msgid "Chap Core"
-msgstr "Chap Core"
-
-msgid ""
-"Chap Core {{version}} is available. The connected server runs "
-"{{currentVersion}}."
-msgstr ""
-"Chap Core {{version}} is available. The connected server runs "
-"{{currentVersion}}."
-
-msgid ""
-"Chap Core is updated on the server that runs it, not in DHIS2. Back up the "
-"database first, then run this in the chap-core folder with the compose "
-"files Chap Core was started with{{colon}}"
-msgstr ""
-"Chap Core is updated on the server that runs it, not in DHIS2. Back up the "
-"database first, then run this in the chap-core folder with the compose "
-"files Chap Core was started with{{colon}}"
+msgid "Chap Core {{version}} is available"
+msgstr "Chap Core {{version}} is available"
 
 msgid "Update guide"
 msgstr "Update guide"
@@ -2984,6 +2955,9 @@ msgstr "Overview"
 
 msgid "Decision support setup (experimental)"
 msgstr "Decision support setup (experimental)"
+
+msgid "Update available"
+msgstr "Update available"
 
 msgid "Report a bug"
 msgstr "Report a bug"

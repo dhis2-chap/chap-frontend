@@ -18,7 +18,7 @@ const release = { version: '7.10.0', url: 'https://github.com/dhis2-chap/chap-fr
 
 describe('getNewerRelease', () => {
     it('offers a release newer than the running version', () => {
-        expect(getNewerRelease('7.9.2', release)).toEqual({ ...release, currentVersion: '7.9.2' });
+        expect(getNewerRelease('7.9.2', release)).toBe(release);
     });
 
     it('offers nothing when the running version is the same or newer, or unknown', () => {

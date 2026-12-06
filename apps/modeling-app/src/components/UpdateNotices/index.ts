@@ -1,2 +1,1 @@
-export { UpdateBadge } from './UpdateBadge';
-export { UpdatesCard } from './UpdatesCard';
+export { UpdateNotices } from './UpdateNotices';

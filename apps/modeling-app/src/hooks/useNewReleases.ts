@@ -56,6 +56,7 @@ export const useNewReleases = () => {
     const { route } = useRoute();
     const { status } = useChapStatus({ route });
     const latestAppVersion = useLatestAppVersion();
+    const latestChapCoreVersion = useLatestChapCoreVersion();
 
     return {
         modelingApp: getNewerRelease(appVersion?.full, latestAppVersion && {
@@ -63,6 +64,6 @@ export const useNewReleases = () => {
             // DHIS2 2.42 and later redirect this to App Management in the global shell, keeping the hash.
             url: `${baseUrl}/dhis-web-app-management/index.html#/app/${APP_HUB_ID}`,
         }),
-        chapCore: getNewerRelease(status?.chap_core_version, useLatestChapCoreVersion()),
+        chapCore: getNewerRelease(status?.chap_core_version, latestChapCoreVersion),
     };
 };
