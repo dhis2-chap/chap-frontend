@@ -81,7 +81,7 @@ test('goes from DHIS2 data to a prediction setup through the three guided steps'
     const info = await readJson<SystemInfoResponse>(await getChap(page, '/system/info'), 'Load Chap Core version');
     if (isVersionCompatible(info.chap_core_version, '2.9.0')) {
         await page.locator('[data-test="backtest-nSplits"] input').fill('7');
-        await expect(page.locator('[data-test="selection-bias-split-warning"]')).toContainText('9 usable splits');
+        await expect(page.locator('[data-test="selection-bias-split-warning"]')).toContainText('With 2 forecast periods, selection bias can only be estimated with at least 9 splits');
     }
     await page.locator('[data-test="evaluation-model-select-button"]').click();
     const picker = page.getByRole('dialog');

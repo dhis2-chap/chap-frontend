@@ -12,7 +12,6 @@ import styles from './BacktestParameterFields.module.css';
 
 type Props = {
     periodType: string | null | undefined;
-    periodCount?: number;
     disabled?: boolean;
     /** Values to start from instead of Chap Core's defaults, such as those of an evaluation being changed. */
     initialValues?: BacktestParameters;
@@ -20,7 +19,7 @@ type Props = {
     hideLegend?: boolean;
 };
 
-export const BacktestParameterFields = ({ periodType, periodCount, disabled, initialValues, hideLegend = false }: Props) => {
+export const BacktestParameterFields = ({ periodType, disabled, initialValues, hideLegend = false }: Props) => {
     const { control, resetField } = useFormContext<{ backtestParameters: BacktestParameters }>();
     const [nPeriods, nSplits, providerId] = useWatch({ control, name: ['backtestParameters.nPeriods', 'backtestParameters.nSplits', 'backtestParameters.futureWeatherProvider'] });
     const parameters = useBacktestParameters(periodType);
@@ -70,7 +69,7 @@ export const BacktestParameterFields = ({ periodType, periodCount, disabled, ini
                     />
                 ))}
             </div>
-            <SelectionBiasSplitNotice nPeriods={nPeriods} nSplits={nSplits} periodCount={periodCount} />
+            <SelectionBiasSplitNotice nPeriods={nPeriods} nSplits={nSplits} />
             <Controller
                 name="backtestParameters.futureWeatherProvider"
                 control={control}

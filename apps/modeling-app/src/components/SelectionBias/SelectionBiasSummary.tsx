@@ -41,11 +41,6 @@ export const SelectionBiasSummary = ({ specification, metric, getModelName }: Pr
                 <p className={styles.caption}>
                     {i18n.t('Not estimated{{colon}} {{reason}}', { colon: ':', reason: getChapErrorMessage(bias.error), interpolation: { escapeValue: false } })}
                 </p>
-                {(bias.error.status === 422 || bias.error.status === 500) && (
-                    <p className={styles.caption}>
-                        {i18n.t('A split is usable when the candidate models and the baseline have forecasts that can be scored against the same observations.')}
-                    </p>
-                )}
             </section>
         );
     }

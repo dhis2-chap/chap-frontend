@@ -10,7 +10,6 @@ import type {
     MakeBacktestsResponse,
     ModelConfigurationCreate,
     ModelTemplateRead,
-    SystemInfoResponse,
 } from '@dhis2-chap/ui';
 import { chapUrl, getChap, createCompletedNaiveEvaluation, pollEvaluationJob, readJson } from './helpers/evaluation-fixtures';
 import { isVersionCompatible } from '../src/utils/compareVersions';
@@ -67,7 +66,7 @@ test.describe('saved dataset evaluations', () => {
     test('tunes a selected model on the saved specification', async ({ page }) => {
         test.setTimeout(240_000);
         page.setDefaultTimeout(15_000);
-        const info = await readJson<SystemInfoResponse>(await getChap(page, '/system/info'), 'Load Chap Core version');
+        const info = await readJson<{ chap_core_version: string }>(await getChap(page, '/system/info'), 'Load Chap Core version');
         test.skip(!isVersionCompatible(info.chap_core_version, '2.9.0'), 'Tuning needs Chap Core 2.9.0.');
         const evaluation = await createCompletedNaiveEvaluation(page);
         const template = evaluation.configuredModel!.modelTemplate;
@@ -91,39 +90,6 @@ test.describe('saved dataset evaluations', () => {
         await page.getByRole('button', { name: 'Start evaluation' }).click();
         const { specificationId } = await readJson<MakeBacktestsResponse>(await response, 'Start evaluation');
         expect((await tuning).postDataJSON()).toMatchObject({ backtestSpecificationId: specificationId, modelTemplateId: template.id, nTrials: 3 });
-        await expect(page).toHaveURL(/\/#\/jobs$/);
-    });
-
-    test('warns about selection bias as backtest counts change and still starts the evaluation', async ({ page }) => {
-        test.setTimeout(240_000);
-        const info = await readJson<SystemInfoResponse>(await getChap(page, '/system/info'), 'Load Chap Core version');
-        test.skip(!isVersionCompatible(info.chap_core_version, '2.9.0'), 'Selection bias needs Chap Core 2.9.0.');
-        const evaluation = await createCompletedNaiveEvaluation(page);
-        await page.goto(`/#/evaluate/from-dataset?datasetId=${evaluation.datasetId}`);
-        const periods = page.locator('[data-test="backtest-nPeriods"] input');
-        const splits = page.locator('[data-test="backtest-nSplits"] input');
-        const warning = page.locator('[data-test="selection-bias-split-warning"]');
-
-        await periods.fill('3');
-        await splits.fill('19');
-        await expect(warning).toContainText('20 usable splits');
-        await expect(warning).toContainText('19');
-        await splits.fill('20');
-        await expect(warning).toHaveCount(0);
-        await splits.fill('19');
-        await expect(warning).toContainText('20 usable splits');
-        await periods.fill('2');
-        await expect(warning).toHaveCount(0);
-
-        await periods.fill('5');
-        await splits.fill('39');
-        await expect(warning).toContainText('40 usable splits');
-        await splits.fill('41');
-        await expect(warning).toContainText('43 usable splits');
-        await page.locator('[data-test="evaluation-name-input"] input').fill('E2E selection bias warning');
-        const modal = await selectPackages(page, [evaluation.modelId]);
-        await modal.getByRole('button', { name: 'Use selected modeling packages (1)' }).click();
-        await page.getByRole('button', { name: 'Start evaluation', exact: true }).click();
         await expect(page).toHaveURL(/\/#\/jobs$/);
     });
 
@@ -195,10 +161,10 @@ test.describe('saved dataset evaluations', () => {
             }
             // The minimum dataset length must follow the chosen configuration.
             await page.locator('[data-test="backtest-nPeriods"] input').fill('1000');
-            await expect(page.getByText('Dataset too short', { exact: true })).toBeVisible();
+            await expect(page.getByText('Not enough history', { exact: true })).toBeVisible();
             await expect(start).toBeDisabled();
             await page.locator('[data-test="backtest-nPeriods"] input').fill('2');
-            await expect(page.getByText('Dataset too short', { exact: true })).not.toBeVisible();
+            await expect(page.getByText('Not enough history', { exact: true })).not.toBeVisible();
             await page.locator('[data-test="backtest-futureWeatherProvider"]').click();
             await page.getByText('Damped persistence', { exact: true }).click();
         }

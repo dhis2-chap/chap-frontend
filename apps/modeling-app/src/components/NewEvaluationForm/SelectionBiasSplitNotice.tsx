@@ -1,51 +1,29 @@
 import i18n from '@dhis2/d2-i18n';
 import { NoticeBox } from '@dhis2/ui';
-import { useEffect, useState } from 'react';
 import { Features, useIsFeatureAvailable } from '../../hooks/useIsFeatureAvailable';
 import type { BacktestParameters } from './hooks/backtestParameters';
 
-// Chap Core publishes the cutoffs for one, two and three forecast periods.
-const publishedMinimum = [4, 9, 20];
-type Counts = Pick<BacktestParameters, 'nPeriods' | 'nSplits'>;
+// The fewest splits Chap Core's selection bias estimate accepts for 1 to 52 forecast periods,
+// from estimate_selection_bias (2,000 draws, seed 0) at chap-core 433f0ce. A few counts just
+// above some minimums still fail; the results then say why.
+const minimumSplits = [
+    4, 9, 20, 31, 40, 53, 63, 77, 87, 97, 108, 118, 129, 140, 159, 172, 182, 193, 204, 215, 227, 238, 249, 260, 271, 283,
+    294, 304, 317, 327, 338, 351, 361, 372, 385, 396, 407, 418, 448, 460, 471, 462, 495, 507, 518, 530, 542, 553, 564, 576, 587, 600,
+];
 
-export const SelectionBiasSplitNotice = ({ nPeriods, nSplits, periodCount }: Counts & { periodCount?: number }) => {
+export const SelectionBiasSplitNotice = ({ nPeriods, nSplits }: Pick<BacktestParameters, 'nPeriods' | 'nSplits'>) => {
     const { isAvailable } = useIsFeatureAvailable(Features.SELECTION_BIAS);
-    const [suggestion, setSuggestion] = useState<Counts & { required?: number; failed?: boolean }>();
-    const valid = isAvailable && [nPeriods, nSplits].every(count => Number.isSafeInteger(count) && count > 0);
-    const minimum = publishedMinimum[nPeriods - 1];
-    // Even without dataset metadata, weekly/monthly period IDs have a four-digit year.
-    const availablePeriods = periodCount ?? (10_000 * 53);
-    const checkDraws = valid && minimum === undefined && Math.max(nPeriods, nSplits) <= availablePeriods;
-    useEffect(() => {
-        if (!checkDraws) return;
-        const worker = new Worker(new URL('./selectionBiasSplits.worker.ts', import.meta.url), { type: 'module' });
-        worker.onmessage = ({ data }: MessageEvent<number | undefined>) => {
-            setSuggestion({ nPeriods, nSplits, required: data });
-            worker.terminate();
-        };
-        worker.onerror = () => {
-            setSuggestion({ nPeriods, nSplits, failed: true });
-            worker.terminate();
-        };
-        worker.postMessage({ nPeriods, nSplits });
-        return () => worker.terminate();
-    }, [checkDraws, nPeriods, nSplits]);
-
-    if (!valid) return null;
-    if (minimum === undefined) {
-        if (!checkDraws) return <p>{i18n.t('Choose backtest settings that fit the data to check the selection bias split requirement.')}</p>;
-        if (suggestion?.nPeriods !== nPeriods || suggestion.nSplits !== nSplits) {
-            return <p role="status">{i18n.t('Checking how many usable splits this forecast horizon needs…')}</p>;
-        }
-        if (suggestion.failed) return <p>{i18n.t('The split count could not be checked. You can still run the evaluation.')}</p>;
-    }
-    const required = minimum ?? suggestion?.required;
-    if (required === undefined || nSplits >= required) return null;
+    const required = minimumSplits[nPeriods - 1];
+    if (!isAvailable || required === undefined || !(nSplits < required)) return null;
 
     return (
         <NoticeBox warning dataTest="selection-bias-split-warning">
-            {i18n.t('You selected too few splits ({{selected}}) to estimate selection bias for this forecast horizon. Try {{required}} usable splits or run the evaluation without the estimate.', {
-                required, selected: nSplits,
+            {i18n.t('With {{count}} forecast periods, selection bias can only be estimated with at least {{required}} splits. You selected {{selected}}. Fewer forecast periods need fewer splits.', {
+                count: nPeriods,
+                required,
+                selected: nSplits,
+                defaultValue: 'With {{count}} forecast period, selection bias can only be estimated with at least {{required}} splits. You selected {{selected}}.',
+                defaultValue_plural: 'With {{count}} forecast periods, selection bias can only be estimated with at least {{required}} splits. You selected {{selected}}. Fewer forecast periods need fewer splits.',
             })}
         </NoticeBox>
     );

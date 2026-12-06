@@ -28,6 +28,7 @@ import { useModelsToEvaluate } from '@/hooks/useModelsToEvaluate';
 import { datasetSupportsModel, getBacktestColumns } from '../../NewDatasetForm/utils/datasetModels';
 import { BacktestParameterFields } from '../BacktestParameterFields';
 import { ForecastHorizonNotice } from '../ForecastHorizonNotice';
+import { NotEnoughHistoryNotice } from '../NotEnoughHistoryNotice';
 import { useForecastHorizonValidation } from '../hooks/useForecastHorizonValidation';
 import { backtestParametersSchema } from '../hooks/backtestParameters';
 import { getLegacyBacktestParameters, getMinimumEvaluationPeriods } from '../hooks/backtestDefaults';
@@ -352,17 +353,10 @@ export const DatasetEvaluationForm = ({ initialDatasetId = '', initialValues, be
                             </NoticeBox>
                         )}
 
-                        <BacktestParameterFields periodType={dataset?.periodType} periodCount={periodCount} disabled={createEvaluation.isLoading} />
+                        <BacktestParameterFields periodType={dataset?.periodType} disabled={createEvaluation.isLoading} />
                         <ForecastHorizonNotice validation={forecastHorizon} />
 
-                        {isTooShort && (
-                            <NoticeBox warning title={i18n.t('Dataset too short')}>
-                                {i18n.t('This dataset has {{periodCount}} periods, but an evaluation needs at least {{requiredPeriodCount}}.', {
-                                    periodCount,
-                                    requiredPeriodCount,
-                                })}
-                            </NoticeBox>
-                        )}
+                        {isTooShort && <NotEnoughHistoryNotice periodCount={periodCount} requiredPeriodCount={requiredPeriodCount} {...effectiveParameters!} />}
 
                         <div className={styles.buttons}>
                             <ButtonStrip end>
