@@ -1,5 +1,33 @@
 # @dhis2-chap/modeling-app
 
+## 7.7.0
+
+### Minor Changes
+
+-   ddf2602: Show the decision support setup only when it is turned on under experimental features [CLIM-1752].
+-   d674ced: Choose the target data first in decision support setup. Compare forecasts side by side under the evaluation table. Decision support setup is the last entry of the main menu. The standard evaluation form also supports automatic tuning on Chap Core 2.9.0 and later [CLIM-1752].
+-   6969bf1: Add an experimental decision support setup that goes from DHIS2 data to a prediction setup in three steps: decision and data, evaluate, create prediction setup. An overview lists the setups and the stage each one is at. Where Chap Core 2.9.0 supports it, evaluating a modeling package can tune its configuration automatically, and the evaluation table and the benchmark page say how much of the lead of the best model is expected to be luck [CLIM-1752].
+-   a542250: Show "Update available" in the menu when a newer Modeling App or Chap Core release is out, with how to update in Settings.
+-   ce8975b: Allow creating datasets with masked disease-case ranges and show saved ranges in the dataset inspect view. Requires Chap Core 2.6.0 [CLIM-1703].
+-   ddf2602: Choose modeling packages when evaluating a saved dataset, then one or more configurations of each: a saved configuration, a custom one, or automatic tuning [CLIM-1752].
+-   46b90a2: Warn before starting an evaluation when too few backtest splits are selected to estimate selection bias, and name the backtest parameters that make the data too short. [CLIM-2142]
+
+### Patch Changes
+
+-   13d69af: Use the signed-in user's DHIS2 language for metric descriptions, plot titles, and other translated text from Chap Core.
+-   d8afab6: Show the setup's data and where values are missing on the guided Decision and data step.
+-   6969bf1: Remove the dataset origin filter. The datasets list and the dataset choice of an evaluation show the datasets that were imported, and the benchmarks list shows every benchmark. Baseline models are no longer offered when choosing models to evaluate, since Chap Core runs them with every evaluation. The name of an evaluation in a benchmark is called job name, the default metrics on the settings page are called default metrics, and evaluations and benchmarks opened from the guided setup lead back to it [CLIM-1752].
+-   6969bf1: Remove a delay on pages that count the periods of a dataset, such as the dataset import form and the evaluation forms. Counting a few years of monthly or weekly data took up to half a second on every render and now takes a few milliseconds once.
+-   bbaf2d2: Load observed cases for prediction charts in small groups as you scroll, requesting only the two years shown.
+-   d8afab6: Fetch DHIS2 analytics and geometry in batches of 200 locations, show import progress, and reuse checked dataset data when creating the dataset.
+-   97c22ce: Start evaluations only from saved datasets and reuse the dataset when copying an evaluation. [CLIM-1942]
+-   9f844be: Load the UI package translations, so the settings page and other shared components are translated, and make a few missed strings translatable.
+-   Updated dependencies [d674ced]
+-   Updated dependencies [6969bf1]
+-   Updated dependencies [9f844be]
+    -   @dhis2-chap/ui@7.7.0
+    -   @dhis2-chap/core@7.7.0
+
 ## 7.6.1
 
 ### Patch Changes

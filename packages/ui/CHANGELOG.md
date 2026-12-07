@@ -1,5 +1,14 @@
 # @dhis2-chap/ui
 
+## 7.7.0
+
+### Patch Changes
+
+-   d674ced: Choose the target data first in decision support setup. Compare forecasts side by side under the evaluation table. Decision support setup is the last entry of the main menu. The standard evaluation form also supports automatic tuning on Chap Core 2.9.0 and later [CLIM-1752].
+-   9f844be: Load the UI package translations, so the settings page and other shared components are translated, and make a few missed strings translatable.
+-   Updated dependencies [6969bf1]
+    -   @dhis2-chap/core@7.7.0
+
 ## 7.6.1
 
 ### Patch Changes

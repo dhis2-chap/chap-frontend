@@ -1,5 +1,15 @@
 # @dhis2-chap/uncertainty-dashboard-plugin
 
+## 0.3.13
+
+### Patch Changes
+
+-   Updated dependencies [d674ced]
+-   Updated dependencies [6969bf1]
+-   Updated dependencies [9f844be]
+    -   @dhis2-chap/ui@7.7.0
+    -   @dhis2-chap/core@7.7.0
+
 ## 0.3.12
 
 ### Patch Changes
