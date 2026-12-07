@@ -13,7 +13,9 @@ import { ModelHealthNotice } from '../../components/ModelHealth/ModelHealth';
 import { getAuthorLine, sortByReadiness } from '../../components/ModelExecutionForm/Sections/ModelSelector/ModelSelectionModal/ModelSelectionModal';
 import { datasetSupportsModel, getBacktestColumns } from '../../components/NewDatasetForm/utils/datasetModels';
 import { BacktestParameterFields } from '../../components/NewEvaluationForm/BacktestParameterFields';
+import { SelectionBiasSplitNotice } from '../../components/NewEvaluationForm/SelectionBiasSplitNotice';
 import { ForecastHorizonNotice } from '../../components/NewEvaluationForm/ForecastHorizonNotice';
+import { NotEnoughHistoryNotice } from '../../components/NewEvaluationForm/NotEnoughHistoryNotice';
 import { getMinimumEvaluationPeriods } from '../../components/NewEvaluationForm/hooks/backtestDefaults';
 import { type BacktestParameters, backtestParametersSchema } from '../../components/NewEvaluationForm/hooks/backtestParameters';
 import { useForecastHorizonValidation } from '../../components/NewEvaluationForm/hooks/useForecastHorizonValidation';
@@ -185,7 +187,7 @@ export const EvaluatePage = () => {
                         </Button>
                     )}
                 </div>
-                {!savedParameters && (
+                {savedParameters ? <SelectionBiasSplitNotice nPeriods={savedParameters.nPeriods} nSplits={savedParameters.nSplits} /> : (
                     <FormProvider {...parametersForm}>
                         <BacktestParameterFields periodType={dataset.periodType} initialValues={copyParameters} disabled={start.isLoading} hideLegend />
                     </FormProvider>
@@ -199,14 +201,7 @@ export const EvaluatePage = () => {
                         </Button>
                     </NoticeBox>
                 )}
-                {isTooShort && (
-                    <NoticeBox warning title={i18n.t('Not enough history')}>
-                        {i18n.t('This data has {{periodCount}} periods, but an evaluation needs at least {{requiredPeriodCount}}.', {
-                            periodCount,
-                            requiredPeriodCount,
-                        })}
-                    </NoticeBox>
-                )}
+                {isTooShort && <NotEnoughHistoryNotice periodCount={periodCount} requiredPeriodCount={requiredPeriodCount} {...parameters!} />}
             </Card>
             <Card className={styles.card}>
                 <div>

@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-04T12:08:56.277Z\n"
-"PO-Revision-Date: 2026-12-04T12:08:56.278Z\n"
+"POT-Creation-Date: 2026-12-06T18:23:13.821Z\n"
+"PO-Revision-Date: 2026-12-06T18:23:13.822Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -1350,16 +1350,6 @@ msgstr "No compatible model"
 msgid "No configured model matches this dataset’s covariates and period type."
 msgstr "No configured model matches this dataset’s covariates and period type."
 
-msgid "Dataset too short"
-msgstr "Dataset too short"
-
-msgid ""
-"This dataset has {{periodCount}} periods, but an evaluation needs at least "
-"{{requiredPeriodCount}}."
-msgstr ""
-"This dataset has {{periodCount}} periods, but an evaluation needs at least "
-"{{requiredPeriodCount}}."
-
 msgid "Run benchmark"
 msgstr "Run benchmark"
 
@@ -1432,6 +1422,34 @@ msgstr "Remove"
 
 msgid "Add configuration"
 msgstr "Add configuration"
+
+msgid "Not enough history"
+msgstr "Not enough history"
+
+msgid ""
+"This data has {{periodCount}} periods. Number of splits ({{nSplits}}), Step "
+"between splits ({{stride}}) and Forecast periods ({{nPeriods}}) need at "
+"least {{requiredPeriodCount}} periods."
+msgstr ""
+"This data has {{periodCount}} periods. Number of splits ({{nSplits}}), Step "
+"between splits ({{stride}}) and Forecast periods ({{nPeriods}}) need at "
+"least {{requiredPeriodCount}} periods."
+
+msgid ""
+"With {{count}} forecast periods, selection bias can only be estimated with "
+"at least {{required}} splits. You selected {{selected}}. Fewer forecast "
+"periods need fewer splits."
+msgid_plural ""
+"With {{count}} forecast periods, selection bias can only be estimated with "
+"at least {{required}} splits. You selected {{selected}}. Fewer forecast "
+"periods need fewer splits."
+msgstr[0] ""
+"With {{count}} forecast period, selection bias can only be estimated with "
+"at least {{required}} splits. You selected {{selected}}."
+msgstr[1] ""
+"With {{count}} forecast periods, selection bias can only be estimated with "
+"at least {{required}} splits. You selected {{selected}}. Fewer forecast "
+"periods need fewer splits."
 
 msgid "Configurations to try"
 msgstr "Configurations to try"
@@ -2926,6 +2944,24 @@ msgstr "Shift zoom right one period"
 msgid "No organisation units match the selected filters."
 msgstr "No organisation units match the selected filters."
 
+msgid "Ask an administrator to update it."
+msgstr "Ask an administrator to update it."
+
+msgid "Modeling App {{version}} is available"
+msgstr "Modeling App {{version}} is available"
+
+msgid "Update in App Management"
+msgstr "Update in App Management"
+
+msgid "Chap Core {{version}} is available"
+msgstr "Chap Core {{version}} is available"
+
+msgid "Update guide"
+msgstr "Update guide"
+
+msgid "Release notes"
+msgstr "Release notes"
+
 msgid "Dashboard"
 msgstr "Dashboard"
 
@@ -2937,6 +2973,9 @@ msgstr "Overview"
 
 msgid "Decision support setup (experimental)"
 msgstr "Decision support setup (experimental)"
+
+msgid "Update available"
+msgstr "Update available"
 
 msgid "Report a bug"
 msgstr "Report a bug"
@@ -3659,16 +3698,6 @@ msgstr ""
 
 msgid "Open that setup"
 msgstr "Open that setup"
-
-msgid "Not enough history"
-msgstr "Not enough history"
-
-msgid ""
-"This data has {{periodCount}} periods, but an evaluation needs at least "
-"{{requiredPeriodCount}}."
-msgstr ""
-"This data has {{periodCount}} periods, but an evaluation needs at least "
-"{{requiredPeriodCount}}."
 
 msgid "Choose modeling packages to evaluate"
 msgstr "Choose modeling packages to evaluate"
