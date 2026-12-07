@@ -14,10 +14,15 @@ packages:
   - apps/*
   - packages/*
 
+# Only packages listed here may run install scripts. The others have no install
+# script or one that does nothing we need.
 onlyBuiltDependencies:
-  - '@dhis2/cli-helpers-engine'
-  - '@dhis2/cli-style'
-  - core-js
-  - core-js-pure
   - esbuild
+ignoredBuiltDependencies:
+  - core-js-pure
   - maplibre-gl
+
+# Do not resolve versions published less than 3 days ago (in minutes), so a
+# hijacked release is usually unpublished before it can reach the lockfile.
+# For an urgent fix, list the package under minimumReleaseAgeExclude.
+minimumReleaseAge: 4320

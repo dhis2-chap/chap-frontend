@@ -38,7 +38,7 @@
         "@hookform/resolvers": "^5.0.1",
         "classnames": "^2.5.1",
         "date-fns": "^4.1.0",
-        "highcharts": "11.4.8",
+        "highcharts": "11.4.9",
         "highcharts-react-official": "^3.2.1",
         "p-queue": "^8.1.0",
         "react-hook-form": "^7.51.5",
