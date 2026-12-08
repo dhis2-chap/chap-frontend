@@ -12,6 +12,7 @@ export { LagExplorer } from './LagExplorer/LagExplorer';
 export { MetricPlayground } from './MetricPlayground/MetricPlayground';
 export { MissesDemo } from './MissesDemo/MissesDemo';
 export { ModelStages } from './ModelStages/ModelStages';
+export { ModelServiceSetup } from './ModelServiceSetup/ModelServiceSetup';
 export { MonitoringDemo } from './MonitoringDemo/MonitoringDemo';
 export { OverfittingDemo } from './OverfittingDemo/OverfittingDemo';
 export { RankingDemo } from './RankingDemo/RankingDemo';

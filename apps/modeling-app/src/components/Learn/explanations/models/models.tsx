@@ -61,8 +61,11 @@ export const explanations = {
                 </P>
                 <P>
                     {rich(
-                        i18n.t('Every package has a version, and an evaluation records the version it ran. The baseline models are built into Chap Core. Other packages run outside it, for example as a model service. See <status>model status and health</status> for what the version and the warnings around it mean.'),
-                        { status: children => <ArticleLink to="model-status-and-health">{children}</ArticleLink> },
+                        i18n.t('Every package has a version, and an evaluation records the version it ran. The baseline models are built into Chap Core. Other packages run outside it, for example as a model service, and a Chap administrator <adding>installs them in Chap Core</adding>. See <status>model status and health</status> for what the version and the warnings around it mean.'),
+                        {
+                            adding: children => <ArticleLink to="adding-models">{children}</ArticleLink>,
+                            status: children => <ArticleLink to="model-status-and-health">{children}</ArticleLink>,
+                        },
                     )}
                 </P>
             </>

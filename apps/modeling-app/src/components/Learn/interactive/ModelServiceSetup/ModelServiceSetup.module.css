@@ -1,0 +1,59 @@
+.setup {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--colors-grey900);
+}
+
+.fields {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--colors-grey400);
+    border-radius: 4px;
+    background: var(--colors-grey050);
+}
+
+.legend {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--colors-grey700);
+    padding: 0 4px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.field > span {
+    font-weight: 500;
+}
+
+.field input {
+    font: inherit;
+    font-family: monospace;
+    padding: 6px 8px;
+    border: 1px solid var(--colors-grey500);
+    border-radius: 3px;
+    max-width: 420px;
+}
+
+.sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+}
+
+.sources label,
+.check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}

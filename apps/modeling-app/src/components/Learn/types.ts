@@ -35,6 +35,11 @@ export const LEARN_ARTICLE_IDS = [
     'signal-review',
     'jobs',
     'chap-connection',
+    'adding-models',
+    'bring-your-model',
+    'package-and-publish',
+    'marketplace-listing',
+    'install-a-model',
 ] as const;
 
 export type LearnArticleId = (typeof LEARN_ARTICLE_IDS)[number];
@@ -50,7 +55,8 @@ export type LearnTopicId =
     | 'metrics'
     | 'predictions'
     | 'signals'
-    | 'running';
+    | 'running'
+    | 'adding-models';
 
 export type LearnArticle = {
     id: LearnArticleId;

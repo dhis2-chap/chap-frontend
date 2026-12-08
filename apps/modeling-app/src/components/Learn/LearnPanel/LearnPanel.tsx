@@ -6,6 +6,8 @@ import { getLearnArticle } from '../registry';
 import { getTopic } from '../topics';
 import { LearnArticleView } from '../LearnArticleView';
 import { useLearnPanel } from './useLearnPanel';
+import { getLearnPath, scrollToSection } from '../links';
+import { isExplanationId } from '../explanations';
 import styles from './LearnPanel.module.css';
 
 /**
@@ -13,16 +15,16 @@ import styles from './LearnPanel.module.css';
  * without leaving what they are doing. Mounted once, in the app layout.
  */
 export const LearnPanel = () => {
-    const { openArticleId, close } = useLearnPanel();
+    const { openArticleId, openSection, close } = useLearnPanel();
     const article = openArticleId ? getLearnArticle(openArticleId) : undefined;
     const headingRef = useRef<HTMLHeadingElement>(null);
     const bodyRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         if (!article) return;
-        bodyRef.current?.scrollTo(0, 0);
         headingRef.current?.focus();
-    }, [article]);
+        scrollToSection(openSection, bodyRef.current);
+    }, [article, openSection]);
 
     useEffect(() => {
         if (!article) return;
@@ -54,7 +56,10 @@ export const LearnPanel = () => {
                 />
             </header>
             <div className={styles.toolbar}>
-                <Link className={styles.toolbarLink} to={`/learn/${article.id}`}>
+                <Link
+                    className={styles.toolbarLink}
+                    to={getLearnPath(article.id, openSection && isExplanationId(openSection) ? openSection : undefined)}
+                >
                     <IconLaunch16 />
                     {i18n.t('Open as a page')}
                 </Link>

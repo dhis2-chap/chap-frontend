@@ -32,6 +32,6 @@ export const article: LearnArticle = {
         i18n.t('trained model'),
         i18n.t('training'),
     ],
-    related: ['configurations-and-tuning', 'how-chap-works', 'backtests', 'forecasts-and-bands'],
+    related: ['configurations-and-tuning', 'adding-models', 'how-chap-works', 'backtests', 'forecasts-and-bands'],
     Content,
 };

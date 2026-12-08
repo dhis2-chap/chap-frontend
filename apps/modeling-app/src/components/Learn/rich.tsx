@@ -5,13 +5,14 @@ type TagRenderer = (children: ReactNode) => ReactNode;
 const DEFAULT_TAGS: Record<string, TagRenderer> = {
     b: children => <strong>{children}</strong>,
     i: children => <em>{children}</em>,
+    code: children => <code>{children}</code>,
 };
 
 const TAG = /<([a-zA-Z][\w-]*)>([\s\S]*?)<\/\1>/g;
 
 /**
  * Turns markup inside a translated sentence into React elements, so a sentence stays one string for translators.
- * <b> and <i> work everywhere; other tags are given as renderers, for example links:
+ * <b>, <i> and <code> work everywhere; other tags are given as renderers, for example links:
  *
  *   rich(i18n.t('Read the <crps>CRPS</crps> article.'), { crps: c => <ArticleLink to="crps">{c}</ArticleLink> })
  *

@@ -32,6 +32,11 @@ import * as signalPolicies from './signals/signal-policies';
 import * as signalReview from './signals/signal-review';
 import * as jobs from './running/jobs';
 import * as chapConnection from './running/chap-connection';
+import * as addingModels from './adding-models/adding-models';
+import * as bringYourModel from './adding-models/bring-your-model';
+import * as packageAndPublish from './adding-models/package-and-publish';
+import * as marketplaceListing from './adding-models/marketplace-listing';
+import * as installAModel from './adding-models/install-a-model';
 
 /**
  * Every explanation module, one per article. Each exports `explanations` (ids are '<article id>/<slug>')
@@ -71,6 +76,11 @@ export const explanationModules = [
     signalReview,
     jobs,
     chapConnection,
+    addingModels,
+    bringYourModel,
+    packageAndPublish,
+    marketplaceListing,
+    installAModel,
 ];
 
 const allExplanations = {
@@ -107,6 +117,11 @@ const allExplanations = {
     ...signalReview.explanations,
     ...jobs.explanations,
     ...chapConnection.explanations,
+    ...addingModels.explanations,
+    ...bringYourModel.explanations,
+    ...packageAndPublish.explanations,
+    ...marketplaceListing.explanations,
+    ...installAModel.explanations,
 } satisfies Record<string, Explanation>;
 
 export type ExplanationId = keyof typeof allExplanations;
@@ -146,6 +161,11 @@ const allDefinitions = {
     ...signalReview.definitions,
     ...jobs.definitions,
     ...chapConnection.definitions,
+    ...addingModels.definitions,
+    ...bringYourModel.definitions,
+    ...packageAndPublish.definitions,
+    ...marketplaceListing.definitions,
+    ...installAModel.definitions,
 } satisfies Record<string, Definition>;
 
 export type DefinitionId = keyof typeof allDefinitions;

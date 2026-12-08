@@ -35,6 +35,6 @@ export const article: LearnArticle = {
         i18n.t('version'),
         i18n.t('commit'),
     ],
-    related: ['models', 'baseline-models', 'jobs', 'chap-connection'],
+    related: ['models', 'adding-models', 'baseline-models', 'jobs', 'chap-connection'],
     Content,
 };

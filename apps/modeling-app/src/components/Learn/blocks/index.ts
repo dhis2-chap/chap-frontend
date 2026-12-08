@@ -17,4 +17,6 @@ export {
     Terms,
 } from './blocks';
 export { Check, type CheckOption } from './Check';
+export { Code, Steps, type Step } from './Steps';
+export { ByLanguage, Choice, type ChoiceOption } from './Choice';
 export { rich } from '../rich';

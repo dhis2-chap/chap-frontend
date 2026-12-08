@@ -5,6 +5,8 @@ import cx from 'classnames';
 import { IconInfo16, IconWarning16 } from '@dhis2/ui';
 import { useLearnDisplay, useLearnPanel } from '../LearnPanel/useLearnPanel';
 import type { LearnArticleId } from '../types';
+import type { ExplanationId } from '../explanations';
+import { getLearnPath } from '../links';
 import styles from './blocks.module.css';
 
 /*
@@ -127,14 +129,14 @@ export const Figure = ({ caption, children }: { caption?: ReactNode; children: R
 );
 
 /** A link to another learning article. It opens in the side panel or as a page, wherever the current one is shown. */
-export const ArticleLink = ({ to, children }: { to: LearnArticleId; children: ReactNode }) => {
+export const ArticleLink = ({ to, section, children }: { to: LearnArticleId; section?: ExplanationId; children: ReactNode }) => {
     const display = useLearnDisplay();
     const { open } = useLearnPanel();
     if (display === 'page') {
-        return <Link className={styles.link} to={`/learn/${to}`}>{children}</Link>;
+        return <Link className={styles.link} to={getLearnPath(to, section)}>{children}</Link>;
     }
     return (
-        <button type="button" className={cx(styles.link, styles.linkButton)} onClick={() => open(to)}>
+        <button type="button" className={cx(styles.link, styles.linkButton)} onClick={() => open(to, section)}>
             {children}
         </button>
     );

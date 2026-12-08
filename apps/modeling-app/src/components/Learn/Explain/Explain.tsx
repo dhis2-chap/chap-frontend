@@ -1,4 +1,5 @@
 import { Section } from '../blocks';
+import { getSectionAnchor } from '../links';
 import { learnExplanations, type Explanation, type ExplanationId } from '../explanations';
 
 type Props = {
@@ -10,10 +11,14 @@ type Props = {
 /** Shows one explanation from the learning material, on any page. Links in it open articles in the side panel. */
 export const Explain = ({ id, showTitle = true }: Props) => {
     const { title, Body, framed }: Explanation = learnExplanations[id];
-    if (framed || !showTitle) return <Body />;
     return (
-        <Section title={title()}>
-            <Body />
-        </Section>
+        // The anchor lets links open an article at this explanation, see links.ts.
+        <div id={getSectionAnchor(id)} style={{ scrollMarginTop: 16 }}>
+            {framed || !showTitle ? <Body /> : (
+                <Section title={title()}>
+                    <Body />
+                </Section>
+            )}
+        </div>
     );
 };

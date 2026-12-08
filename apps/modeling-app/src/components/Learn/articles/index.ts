@@ -32,6 +32,11 @@ import { article as signalPolicies } from './signals/signal-policies';
 import { article as signalReview } from './signals/signal-review';
 import { article as jobs } from './running/jobs';
 import { article as chapConnection } from './running/chap-connection';
+import { article as addingModels } from './adding-models/adding-models';
+import { article as bringYourModel } from './adding-models/bring-your-model';
+import { article as packageAndPublish } from './adding-models/package-and-publish';
+import { article as marketplaceListing } from './adding-models/marketplace-listing';
+import { article as installAModel } from './adding-models/install-a-model';
 
 export const learnArticles: LearnArticle[] = [
     howChapWorks,
@@ -67,4 +72,9 @@ export const learnArticles: LearnArticle[] = [
     signalReview,
     jobs,
     chapConnection,
+    addingModels,
+    bringYourModel,
+    packageAndPublish,
+    marketplaceListing,
+    installAModel,
 ];

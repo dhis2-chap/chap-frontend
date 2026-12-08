@@ -10,6 +10,20 @@ Short articles that explain the ideas behind the Modeling App, shown where users
   mark for headings, form labels and table headers. `PageHeader` takes `learnArticle` for the page's main concept,
   and `MetricInfoIcon` opens the article for its metric (`getMetricArticleId`).
 
+## Point at the material
+
+Every article and every section of one has an address, so anything in the app, a doc, a ticket or a chat message can
+point at it.
+
+- **In the app:** `<LearnLink article="install-a-model" section="install-a-model/troubleshooting" />` opens the side
+  panel at that section. Inside articles, `<ArticleLink to="…" section="…">` does the same.
+- **Anywhere else:** `getLearnPath(article, section?)` gives the path, such as
+  `/learn/install-a-model?learnSection=install-a-model%2Ftroubleshooting`. On any page, `?learn=<id>&learnSection=<id>`
+  opens the side panel at the section.
+- **Show it in place:** `<Explain id="install-a-model/troubleshooting" />` renders the section itself on any page.
+
+A section id is the explanation id (`<article id>/<slug>`), and the types only accept ids that exist.
+
 ## Reusable pieces
 
 The material is written once and shown in many places. Nothing explanatory lives only inside an article.
@@ -36,7 +50,9 @@ Everything is exported from `@/components/Learn`.
 3. Write `articles/<topic>/<id>.tsx`, exporting `article: LearnArticle`, and import it in `articles/index.ts`. Copy
    `articles/metrics/mae.tsx`. Reuse explanations from other articles with `<Explain>` instead of repeating them.
 4. Build bodies from `blocks/`: `Lead`, `Section`, `P`, `Example`, `Figure`, `Callout`, `InTheApp`, `Check`,
-   `KeyPoints`, and `ArticleLink`/`AppLink` for links.
+   `KeyPoints`, and `ArticleLink`/`AppLink` for links. Guides use `Steps` (a checklist the reader ticks off), `Code`
+   (a command or file with a copy button), and `Choice`/`ByLanguage` (variants such as R and Python, where the reader's
+   pick is shared by every choice with the same `group`).
 5. `pnpm vitest run apps/modeling-app/src/components/Learn` checks ids, topics, related links, definitions and the
    glossary.
 
@@ -46,6 +62,7 @@ Text rules:
   terms and definitions are functions, so they are translated at render time.
 - Keep one paragraph per string, and put markup inside a sentence with `rich()` (`<b>`, `<i>` and named link tags).
 - No colons inside `i18n.t` strings: they break translation extraction (see CLAUDE.md).
+- Keep everything in the app: no links to external documentation. Bring the steps in as a guide instead.
 - Facts come from the app and Chap Core source, not from memory. Use made-up numbers in examples and say so.
 - Use the Chap terminology (dhis2-chap/user-stories `terminology.yaml`): modeling package (the screens still say
   model template), configured model, evaluation and backtest, the 50% and 80% bands.

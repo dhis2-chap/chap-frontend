@@ -48,6 +48,11 @@ export const LEARN_TOPICS: LearnTopic[] = [
         title: () => i18n.t('Running Chap'),
         description: () => i18n.t('Jobs, the connection to Chap Core and the settings that apply to everyone.'),
     },
+    {
+        id: 'adding-models',
+        title: () => i18n.t('Adding models'),
+        description: () => i18n.t('Step-by-step guides for model developers and Chap administrators, from your own code to a model in the Modeling App.'),
+    },
 ];
 
 export const getTopic = (id: LearnTopicId): LearnTopic =>

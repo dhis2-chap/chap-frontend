@@ -1,20 +1,23 @@
 import { useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import i18n from '@dhis2/d2-i18n';
 import { IconArrowLeft16, IconArrowRight16 } from '@dhis2/ui';
 import { ID_MAIN_LAYOUT } from '@/components/layout/Layout';
 import { LearnArticleView } from '@/components/Learn/LearnArticleView';
 import { getLearnArticle, getNeighbours } from '@/components/Learn/registry';
+import { LEARN_SECTION_PARAM, scrollToSection } from '@/components/Learn/links';
 import { LearnLayout } from './LearnLayout';
 import styles from './LearnPage.module.css';
 
 export const LearnArticlePage = () => {
     const { articleId = '' } = useParams<{ articleId: string }>();
     const article = getLearnArticle(articleId);
+    const [searchParams] = useSearchParams();
+    const section = searchParams.get(LEARN_SECTION_PARAM);
 
     useEffect(() => {
-        document.getElementById(ID_MAIN_LAYOUT)?.scrollTo(0, 0);
-    }, [articleId]);
+        scrollToSection(section, document.getElementById(ID_MAIN_LAYOUT));
+    }, [articleId, section]);
 
     if (!article) {
         return (
