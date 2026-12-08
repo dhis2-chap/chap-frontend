@@ -14,11 +14,12 @@ packages:
   - apps/*
   - packages/*
 
-# Only packages listed here may run install scripts. The others have no install
-# script or one that does nothing we need.
+# Only esbuild may run install scripts. The others do nothing we need.
 onlyBuiltDependencies:
   - esbuild
 ignoredBuiltDependencies:
+  - '@dhis2/cli-helpers-engine'
+  - '@dhis2/cli-style'
   - core-js-pure
   - maplibre-gl
 
