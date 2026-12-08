@@ -46,7 +46,6 @@ export const useDeletePredictionRun = ({
                 });
             }
 
-            queryClient.removeQueries({ queryKey: ['prediction', String(predictionId)] });
             queryClient.removeQueries({ queryKey: ['prediction', predictionId] });
             showSuccessAlert();
             onSuccess?.({ predictionId });
