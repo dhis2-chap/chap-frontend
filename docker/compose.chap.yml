@@ -26,7 +26,7 @@ services:
         source: logs
         target: /data/logs
     ports:
-      - "${CHAP_PORT:-8000}:8000"
+      - "127.0.0.1:${CHAP_PORT:-8000}:8000"
     depends_on:
       redis:
         condition: service_started

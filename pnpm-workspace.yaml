@@ -14,10 +14,16 @@ packages:
   - apps/*
   - packages/*
 
+# Only esbuild may run install scripts. The others do nothing we need.
 onlyBuiltDependencies:
+  - esbuild
+ignoredBuiltDependencies:
   - '@dhis2/cli-helpers-engine'
   - '@dhis2/cli-style'
-  - core-js
   - core-js-pure
-  - esbuild
   - maplibre-gl
+
+# Do not resolve versions published less than 3 days ago (in minutes), so a
+# hijacked release is usually unpublished before it can reach the lockfile.
+# For an urgent fix, list the package under minimumReleaseAgeExclude.
+minimumReleaseAge: 4320
