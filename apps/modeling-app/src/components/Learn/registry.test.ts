@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
 import { learnArticles } from './articles';
-import { getArticlesInOrder, getGlossary, getMetricArticleId, getNeighbours, searchArticles } from './registry';
+import { getArticlesInOrder, getGlossary, getMetricArticleId, getMetricDefinitionId, getNeighbours, searchArticles } from './registry';
 import { LEARN_TOPICS } from './topics';
 import { LEARN_ARTICLE_IDS, isLearnArticleId } from './types';
+import { explanationModules, learnDefinitions, learnExplanations } from './explanations';
 
 // The real package entry imports locale files that only exist after a build.
 vi.mock('@dhis2-chap/ui', async () => ({
@@ -68,5 +69,35 @@ describe('learn registry', () => {
         expect(getMetricArticleId('mae')).toBe('mae');
         expect(getMetricArticleId('example_metric')).toBeUndefined();
         expect(getMetricArticleId(undefined)).toBeUndefined();
+    });
+
+    it('keeps explanation and definition ids unique across articles', () => {
+        const explanationIds = explanationModules.flatMap(module => Object.keys(module.explanations));
+        const definitionIds = explanationModules.flatMap(module => Object.keys(module.definitions));
+        expect(explanationIds).toHaveLength(new Set(explanationIds).size);
+        expect(definitionIds).toHaveLength(new Set(definitionIds).size);
+    });
+
+    it('names every explanation after an article and gives it a title', () => {
+        for (const [id, explanation] of Object.entries(learnExplanations)) {
+            expect(isLearnArticleId(id.split('/')[0])).toBe(true);
+            expect(explanation.title().length).toBeGreaterThan(0);
+        }
+    });
+
+    it('defines every term in one sentence, linked to an article', () => {
+        for (const definition of Object.values(learnDefinitions)) {
+            expect(isLearnArticleId(definition.article)).toBe(true);
+            expect(definition.term().length).toBeGreaterThan(0);
+            expect(definition.definition().split(/\s+/).length).toBeLessThanOrEqual(40);
+        }
+    });
+
+    it('finds the definition of a metric by its Chap Core id', () => {
+        expect(getMetricDefinitionId('mae')).toBe('mae');
+        expect(getMetricDefinitionId('crps_log1p')).toBe('crps');
+        expect(getMetricDefinitionId('coverage_10_90')).toBe('coverage');
+        expect(getMetricDefinitionId('balanced_accuracy')).toBe('balanced-accuracy');
+        expect(getMetricDefinitionId('unknown_metric')).toBeUndefined();
     });
 });

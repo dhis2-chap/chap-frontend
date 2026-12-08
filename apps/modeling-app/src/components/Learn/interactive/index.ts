@@ -1,0 +1,23 @@
+/* Interactive illustrations: props only, made-up data, no data fetching. Usable on any page. */
+export { BacktestGrid } from './BacktestGrid/BacktestGrid';
+export { BandReader } from './BandReader/BandReader';
+export { BaselineExplorer } from './BaselineExplorer/BaselineExplorer';
+export { ChapFlow } from './ChapFlow/ChapFlow';
+export { ChapVersionFeatures } from './ChapVersionFeatures/ChapVersionFeatures';
+export { ConfusionMatrixDemo } from './ConfusionMatrixDemo/ConfusionMatrixDemo';
+export { EvaluationPatterns } from './EvaluationPatterns/EvaluationPatterns';
+export { HistoryCalculator } from './HistoryCalculator/HistoryCalculator';
+export { JobStatusExplorer } from './JobStatusExplorer/JobStatusExplorer';
+export { LagExplorer } from './LagExplorer/LagExplorer';
+export { MetricPlayground } from './MetricPlayground/MetricPlayground';
+export { MissesDemo } from './MissesDemo/MissesDemo';
+export { ModelStages } from './ModelStages/ModelStages';
+export { MonitoringDemo } from './MonitoringDemo/MonitoringDemo';
+export { OverfittingDemo } from './OverfittingDemo/OverfittingDemo';
+export { RankingDemo } from './RankingDemo/RankingDemo';
+export { SampleBiasDemo } from './SampleBiasDemo/SampleBiasDemo';
+export { SelectionBiasDemo } from './SelectionBiasDemo/SelectionBiasDemo';
+export { SignalReviewDemo } from './SignalReviewDemo/SignalReviewDemo';
+export { SignalTradeOffDemo } from './SignalTradeOffDemo/SignalTradeOffDemo';
+export { ThresholdDemo } from './ThresholdDemo/ThresholdDemo';
+export { TrainingWindow } from './TrainingWindow/TrainingWindow';

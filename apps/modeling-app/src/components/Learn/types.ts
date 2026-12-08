@@ -52,24 +52,19 @@ export type LearnTopicId =
     | 'signals'
     | 'running';
 
-/** A short definition for the glossary. Text is returned by functions so it is translated at render time. */
-export type GlossaryTerm = {
-    term: () => string;
-    definition: () => string;
-};
-
 export type LearnArticle = {
     id: LearnArticleId;
     topic: LearnTopicId;
     /** Position within the topic, lowest first. */
     order: number;
     title: () => string;
-    /** One or two sentences: shown on the learn index, in search results and at the top of the side panel. */
+    /**
+     * One or two sentences: shown on the learn index, in search results and at the top of the side panel.
+     * For an article about one term, use that term's definition from explanations/ instead of new text.
+     */
     summary: () => string;
     /** Extra words people may search for, such as metric names or old screen names. Not shown. */
     keywords?: () => string[];
-    /** Glossary entries this article explains. */
-    terms?: GlossaryTerm[];
     related?: LearnArticleId[];
     Content: ComponentType;
 };

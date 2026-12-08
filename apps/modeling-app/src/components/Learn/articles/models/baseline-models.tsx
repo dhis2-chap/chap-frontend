@@ -1,21 +1,6 @@
 import i18n from '@dhis2/d2-i18n';
-import {
-    AppLink,
-    ArticleLink,
-    Callout,
-    Check,
-    Example,
-    Figure,
-    InTheApp,
-    KeyPoints,
-    Lead,
-    P,
-    Section,
-    SubSection,
-    Terms,
-    rich,
-} from '../../blocks';
-import { BaselineExplorer } from '../../interactive/BaselineExplorer/BaselineExplorer';
+import { Lead } from '../../blocks';
+import { Explain } from '../../Explain';
 import type { LearnArticle } from '../../types';
 
 const Content = () => (
@@ -23,147 +8,13 @@ const Content = () => (
         <Lead>
             {i18n.t('A baseline model is a simple rule that forecasts from past cases alone. Chap scores the baselines next to your models, so every score has something to be measured against.')}
         </Lead>
-
-        <Section title={i18n.t('Why every score needs a baseline')}>
-            <P>
-                {rich(
-                    i18n.t('"Off by 40 cases on average" or "a CRPS of 0.4" means little alone. If a rule a person could follow with pen and paper does as well, the model is not worth its extra data and effort. A model that does not beat the baselines should not go into a prediction setup. Read <mae>MAE</mae>, <crps>CRPS</crps> and the other metrics next to the baseline on the same benchmark.'),
-                    {
-                        mae: children => <ArticleLink to="mae">{children}</ArticleLink>,
-                        crps: children => <ArticleLink to="crps">{children}</ArticleLink>,
-                    },
-                )}
-            </P>
-        </Section>
-
-        <Section title={i18n.t('What makes a baseline')}>
-            <P>
-                {i18n.t('A baseline uses only the past values of what is being forecast. It has no covariates and nothing to configure. It still gives a band, not just one number, so it is scored with the same metrics as any other model.')}
-            </P>
-        </Section>
-
-        <Section title={i18n.t('The four baselines in Chap')}>
-            <Terms
-                items={[
-                    {
-                        term: i18n.t('Seasonal shift persistence'),
-                        definition: i18n.t('Starts from the last reported value, then scales it by how cases changed over the same number of periods, at the same time of year, in the training data. The default baseline.'),
-                    },
-                    {
-                        term: i18n.t('Persistence'),
-                        definition: i18n.t('Repeats the last reported value. The band comes from how much cases changed over the same number of periods in the training data.'),
-                    },
-                    {
-                        term: i18n.t('Seasonal median'),
-                        definition: i18n.t('For each month or week of the year, uses the values of that same month or week in the training data. The middle line is their median.'),
-                    },
-                    {
-                        term: i18n.t('Global median'),
-                        definition: i18n.t('Uses all values of the place in the training data, for every period. A flat line with no season.'),
-                    },
-                ]}
-            />
-            <Example>
-                <P>
-                    {i18n.t('Made-up numbers. March had 100 cases. In earlier years, cases grew from March to June to about 1.5 times as many. So Seasonal shift persistence forecasts about 150 for June. Persistence forecasts 100. Seasonal median forecasts the middle of earlier Junes, whatever March was.')}
-                </P>
-            </Example>
-            <P>
-                {i18n.t('Each baseline forecasts a place from that place\'s own past values, and borrows from other places only where data is missing. All but Global median need weekly or monthly data.')}
-            </P>
-            <Figure
-                caption={rich(
-                    i18n.t('The data is made up. At the start, at the end of April in the outbreak year, Seasonal shift persistence follows the rise and Seasonal median misses by much more. Now move to the end of December, year 4, as the outbreak ends. Seasonal shift persistence scales up a month that was still high and misses badly, while Seasonal median does well. The numbers are each baseline\'s <mae>MAE</mae> over the next six months. No baseline wins every time.'),
-                    { mae: children => <ArticleLink to="mae">{children}</ArticleLink> },
-                )}
-            >
-                <BaselineExplorer />
-            </Figure>
-            <Callout>
-                <P>
-                    {i18n.t('The figure shows one place with monthly data and leaves out details, such as what Chap does when a month has no data. The rules are the same as in Chap Core.')}
-                </P>
-            </Callout>
-        </Section>
-
-        <Section title={i18n.t('How Chap runs them')}>
-            <P>
-                {rich(
-                    i18n.t('When you run an evaluation, Chap also runs every baseline on the same dataset and <params>backtest parameters</params>, once for each benchmark. A benchmark is one dataset with one set of backtest parameters, and the Benchmarks page lists them. You do not have to ask for the baselines, and their results are shared by every model evaluated there. A baseline shows as "Pending" until it has run, "Not applicable" if it cannot handle the data, or "Failed".'),
-                    { params: children => <ArticleLink to="backtest-parameters">{children}</ArticleLink> },
-                )}
-            </P>
-            <P>
-                {rich(
-                    i18n.t('At every prediction run, Chap also stores the baselines\' forecasts from the same data, so <monitoring>monitoring</monitoring> can compare the prediction with them once cases are reported.'),
-                    { monitoring: children => <ArticleLink to="monitoring">{children}</ArticleLink> },
-                )}
-            </P>
-            <P>
-                {i18n.t('The automatic baseline runs in evaluations need Chap Core 2.5 or newer. The baseline forecasts stored at prediction runs need Chap Core 2.6 or newer, and Seasonal shift persistence is there from Chap Core 2.7.')}
-            </P>
-            <SubSection title={i18n.t('The default baseline')}>
-                <P>
-                    {i18n.t('In Settings, under Modeling defaults, "Default baseline model" sets which baseline model runs are compared against first. Unless someone changes it, it is Seasonal shift persistence. You can pick another one in each comparison.')}
-                </P>
-            </SubSection>
-            <SubSection title={i18n.t('Comparison models')}>
-                <P>
-                    {rich(
-                        i18n.t('A comparison model is any model you measure yours against. It can be as advanced as yours. Besides the baselines, some modeling packages are marked as comparison models, and Chap offers their newest result on a benchmark as a reference too. <comparing>Comparing models</comparing> explains how to read the comparison.'),
-                        { comparing: children => <ArticleLink to="comparing-models">{children}</ArticleLink> },
-                    )}
-                </P>
-            </SubSection>
-            <Callout kind="warning">
-                <P>
-                    {i18n.t('Choose the reference before you look at the scores. Switching to whichever baseline makes your model look best is picking the best of many comparisons, and the lead it shows is partly luck.')}
-                </P>
-            </Callout>
-        </Section>
-
-        <InTheApp>
-            <P>
-                {rich(
-                    i18n.t('On a benchmark under <benchmarks>Benchmarks</benchmarks>, tick "Compare with baseline" to see each score as better or worse than the chosen reference. Evaluation details have a "Compare with" choice, and outbreak metrics have "Compare with baseline model". A prediction setup\'s "Model performance monitoring" has "Compare with baseline" too.'),
-                    { benchmarks: children => <AppLink to="/evaluate/benchmarks">{children}</AppLink> },
-                )}
-            </P>
-            <P>
-                {rich(
-                    i18n.t('The default is set in <defaults>Modeling defaults</defaults>.'),
-                    { defaults: children => <AppLink to="/settings/modeling-defaults">{children}</AppLink> },
-                )}
-            </P>
-        </InTheApp>
-
-        <Check
-            question={i18n.t('On one benchmark your model has a CRPS of 0.45 and Seasonal shift persistence has 0.44. Lower is better. What do you do?')}
-            options={[
-                {
-                    label: i18n.t('Use the model. A CRPS of 0.45 is good.'),
-                    explanation: i18n.t('A score is only good or bad next to a reference. Here a simple rule does a little better.'),
-                },
-                {
-                    label: i18n.t('Do not put it into a prediction setup. It does not beat a simple rule.'),
-                    correct: true,
-                    explanation: i18n.t('A model that does not beat the baselines is not worth its extra data and effort.'),
-                },
-                {
-                    label: i18n.t('Compare it with Global median instead, which it beats'),
-                    explanation: i18n.t('Choosing the reference after seeing the scores makes the model look better than it is.'),
-                },
-            ]}
-        />
-
-        <KeyPoints
-            items={[
-                i18n.t('A baseline is a simple rule using only past cases, with no covariates and nothing to configure.'),
-                i18n.t('Chap runs the baselines in every evaluation, without being asked (Chap Core 2.5 or newer).'),
-                i18n.t('A model that does not beat the baselines should not go into a prediction setup.'),
-                i18n.t('Choose the reference before you look at the scores.'),
-            ]}
-        />
+        <Explain id="baseline-models/why" />
+        <Explain id="baseline-models/what-makes-a-baseline" />
+        <Explain id="baseline-models/the-four-baselines" />
+        <Explain id="baseline-models/how-chap-runs-them" />
+        <Explain id="baseline-models/in-the-app" />
+        <Explain id="baseline-models/check" />
+        <Explain id="baseline-models/key-points" />
     </>
 );
 
@@ -182,16 +33,6 @@ export const article: LearnArticle = {
         i18n.t('seasonal median'),
         i18n.t('global median'),
         i18n.t('naive forecast'),
-    ],
-    terms: [
-        {
-            term: () => i18n.t('Baseline model'),
-            definition: () => i18n.t('A simple rule that forecasts from past cases alone, with no covariates and no configuration. Other models should beat it.'),
-        },
-        {
-            term: () => i18n.t('Comparison model'),
-            definition: () => i18n.t('Any model you measure yours against. A baseline is the simplest kind.'),
-        },
     ],
     related: ['comparing-models', 'metrics', 'models', 'selection-bias'],
     Content,

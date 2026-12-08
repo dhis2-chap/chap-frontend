@@ -1,6 +1,7 @@
 import { learnArticles } from './articles';
 import { LEARN_TOPICS } from './topics';
-import { type GlossaryTerm, type LearnArticle, type LearnArticleId, type LearnTopicId } from './types';
+import { isDefinitionId, learnDefinitions, type Definition, type DefinitionId } from './explanations';
+import { type LearnArticle, type LearnArticleId, type LearnTopicId } from './types';
 
 const byId = new Map<string, LearnArticle>(learnArticles.map(article => [article.id, article]));
 
@@ -24,11 +25,17 @@ export const getNeighbours = (id: LearnArticleId) => {
     };
 };
 
-export type GlossaryEntry = GlossaryTerm & { articleId: LearnArticleId };
+const allDefinitions: Definition[] = Object.values(learnDefinitions);
+
+/** The terms an article defines, from the definitions in explanations/. */
+export const getArticleDefinitions = (id: LearnArticleId): Definition[] =>
+    allDefinitions.filter(definition => definition.article === id);
+
+export type GlossaryEntry = Pick<Definition, 'term' | 'definition'> & { articleId: LearnArticleId };
 
 export const getGlossary = (): GlossaryEntry[] =>
-    learnArticles
-        .flatMap(article => (article.terms ?? []).map(term => ({ ...term, articleId: article.id })))
+    allDefinitions
+        .map(({ term, definition, article }) => ({ term, definition, articleId: article }))
         .sort((a, b) => a.term().localeCompare(b.term()));
 
 const normalise = (text: string) => text.toLocaleLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
@@ -43,7 +50,7 @@ export const searchArticles = (query: string): LearnArticle[] => {
             article.title(),
             article.summary(),
             ...(article.keywords?.() ?? []),
-            ...(article.terms ?? []).flatMap(term => [term.term(), term.definition()]),
+            ...getArticleDefinitions(article.id).flatMap(definition => [definition.term(), definition.definition()]),
         ].join(' '));
         const matches = words.every(word => haystack.includes(word));
         const titleScore = words.filter(word => title.includes(word)).length;
@@ -68,4 +75,17 @@ export const getMetricArticleId = (metricId: string | undefined): LearnArticleId
     if (id.includes('ratio_above_truth') || id.includes('sample_bias')) return 'sample-bias';
     if (id.includes('rank')) return 'org-unit-ranking';
     return undefined;
+};
+
+/**
+ * The definition of a Chap Core metric, by the metric's id, for tooltips that need one sentence instead of an article.
+ * Metric articles define their metric under the article's id (crps, mae, coverage and so on).
+ */
+export const getMetricDefinitionId = (metricId: string | undefined): DefinitionId | undefined => {
+    if (!metricId) return undefined;
+    // Outbreak metrics are defined under their Chap Core id in kebab case, such as balanced-accuracy.
+    const kebab = metricId.toLowerCase().replace(/_/g, '-');
+    if (isDefinitionId(kebab)) return kebab;
+    const articleId = getMetricArticleId(metricId);
+    return articleId && isDefinitionId(articleId) ? articleId : undefined;
 };

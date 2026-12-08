@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import type { MetricInfo } from '@dhis2-chap/ui';
 import { IconInfo16, Tooltip } from '@dhis2/ui';
-import { getLearnArticle, getMetricArticleId, useLearnPanel, type LearnArticleId } from '@/components/Learn';
+import { getLearnArticle, getMetricArticleId, getMetricDefinitionId, learnDefinitions, useLearnPanel, type LearnArticleId } from '@/components/Learn';
 import { getComparisonGuidance, getMetricGuidance } from '../PageContent/EvaluationDetails/EvaluationMetricsWidget/metricCatalog';
 import styles from './MetricInfoIcon.module.css';
 
@@ -17,7 +17,9 @@ type Props = {
 
 export const MetricInfoIcon = ({ metric, comparedWith, learnArticle }: Props) => {
     const { open } = useLearnPanel();
-    const description = metric?.description?.trim();
+    const definitionId = getMetricDefinitionId(metric?.id);
+    // Chap Core's own description comes first: it is configured with the metric. The learning material's definition fills the gap.
+    const description = metric?.description?.trim() || (definitionId && learnDefinitions[definitionId].definition());
     const guidance = comparedWith ? getComparisonGuidance(metric, comparedWith) : getMetricGuidance(metric);
     const articleId = learnArticle ?? getMetricArticleId(metric?.id);
     const article = articleId ? getLearnArticle(articleId) : undefined;

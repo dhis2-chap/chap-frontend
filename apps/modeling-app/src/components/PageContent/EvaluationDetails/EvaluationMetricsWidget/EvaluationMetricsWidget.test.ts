@@ -30,6 +30,8 @@ vi.mock('@/components/Learn', () => ({
     useLearnPanel: () => ({ open: () => undefined }),
     getLearnArticle: () => undefined,
     getMetricArticleId: () => undefined,
+    getMetricDefinitionId: () => undefined,
+    learnDefinitions: {},
 }));
 
 const renderMetrics = (metrics: Record<string, number>, catalog?: Omit<MetricInfo, 'sortOrder' | 'isSelected'>[], specification?: BacktestSpecificationRead) => {
