@@ -2,6 +2,7 @@ import { useConfig, useDataEngine } from '@dhis2/app-runtime';
 import { useChapStatus, useRoute } from '@dhis2-chap/ui';
 import { useQuery } from '@tanstack/react-query';
 import { getLatestCompatibleVersion, getNewerRelease } from '../utils/compareVersions';
+import { useAuthority } from './useAuthority';
 
 // The `id` in d2.config.js: the Modeling App's id on the App Hub.
 const APP_HUB_ID = 'a29851f9-82a7-4ecd-8b2c-58e0f220bc75';
@@ -57,6 +58,12 @@ export const useNewReleases = () => {
     const { status } = useChapStatus({ route });
     const latestAppVersion = useLatestAppVersion();
     const latestChapCoreVersion = useLatestChapCoreVersion();
+    // Training build: only a superuser can act on an update, so others are not shown it.
+    const { isSuperUser } = useAuthority();
+
+    if (!isSuperUser) {
+        return { modelingApp: undefined, chapCore: undefined };
+    }
 
     return {
         modelingApp: getNewerRelease(appVersion?.full, latestAppVersion && {
