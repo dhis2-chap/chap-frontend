@@ -90,9 +90,9 @@ export const JobStatusExplorer = ({ debugInfoVersions, initialStatus = 'failed',
             <div className={styles.lifecycle} role="group" aria-label={i18n.t('Job status')}>
                 <div className={styles.row}>
                     <StatusButton status="pending" selected={status} onSelect={setStatus} />
-                    <span className={styles.arrow} aria-hidden="true">→</span>
+                    <span className={styles.arrow} aria-hidden="true">{'→'}</span>
                     <StatusButton status="running" selected={status} onSelect={setStatus} />
-                    <span className={styles.arrow} aria-hidden="true">→</span>
+                    <span className={styles.arrow} aria-hidden="true">{'→'}</span>
                     <span className={styles.ends}>
                         <StatusButton status="success" selected={status} onSelect={setStatus} />
                         <StatusButton status="failed" selected={status} onSelect={setStatus} />
@@ -100,7 +100,7 @@ export const JobStatusExplorer = ({ debugInfoVersions, initialStatus = 'failed',
                 </div>
                 <div className={styles.row}>
                     <span className={styles.cancelNote}>{i18n.t('Cancel, while pending or running')}</span>
-                    <span className={styles.arrow} aria-hidden="true">→</span>
+                    <span className={styles.arrow} aria-hidden="true">{'→'}</span>
                     <StatusButton status="cancelled" selected={status} onSelect={setStatus} />
                 </div>
             </div>

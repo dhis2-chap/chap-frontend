@@ -14,6 +14,6 @@ export const NotEnoughHistoryNotice = ({ periodCount, requiredPeriodCount, nPeri
             periodCount, requiredPeriodCount, nSplits, stride, nPeriods,
         })}
         {' '}
-        <LearnLink article="backtest-parameters" />
+        <LearnLink article="datasets" section="datasets/history" />
     </NoticeBox>
 );

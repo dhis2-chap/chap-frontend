@@ -19,7 +19,7 @@ import type { Definition, Explanation } from '../types';
 export const definitions = {
     'split-period': {
         term: () => i18n.t('Split period'),
-        definition: () => i18n.t('The pretended now-point of one backtest split. The model forecasts the periods after it without seeing them.'),
+        definition: () => i18n.t('The first period one backtest split forecasts. The split\'s now-point is the period just before it, so the model has seen nothing from the split period on.'),
         article: 'reading-evaluation-results',
     },
     'forecast-horizon': {
@@ -44,7 +44,7 @@ export const explanations = {
                     items={[
                         {
                             term: i18n.t('Evaluation result'),
-                            definition: i18n.t('The forecasts the model made from one split period, drawn next to what was reported. Pick All locations or one organisation unit on the left, and move the Split period slider underneath to see the forecasts from another split.'),
+                            definition: i18n.t('The forecasts of one split, starting at its split period, drawn next to what was reported. Pick All locations or one organisation unit on the left, and move the Split period slider underneath to see the forecasts from another split.'),
                         },
                         {
                             term: i18n.t('Summary'),
@@ -70,7 +70,7 @@ export const explanations = {
                         },
                         {
                             term: i18n.t('Quick actions'),
-                            definition: i18n.t('Create prediction setup (or Predict, once the evaluation has one), Compare with..., and Create new based on... to run a similar evaluation with other choices.'),
+                            definition: i18n.t('Create prediction setup (or Predict, once the evaluation has one), Compare with... and Create new based on... The last one asks which of the name, dataset and model to copy, then opens New evaluation with them filled in. The backtest parameters start from the defaults, so check them. With the decision support setup turned on, Continue in decision support setup takes the evaluation there.'),
                         },
                     ]}
                 />
@@ -83,7 +83,7 @@ export const explanations = {
             <>
                 <P>
                     {rich(
-                        i18n.t('The orange line, <b>Actual values</b>, is what was really reported. The blue line, <b>Median prediction</b>, is the middle of the forecast. The model made it at the split period, without seeing anything that came after.'),
+                        i18n.t('The orange line, <b>Actual values</b>, is what was really reported. The blue line, <b>Median prediction</b>, is the middle of the forecast. The model made it from the data up to the period before the split period, without seeing the split period or anything after it.'),
                     )}
                 </P>
                 <P>
@@ -97,11 +97,11 @@ export const explanations = {
                     <P>
                         {i18n.t('The median follows the shape of what was reported after the split, rising and falling with it. Most reported values sit inside the bands, but not all of them. If a band is honest, about 2 in 10 reported values land outside the 80% band, counted over many split periods and places. Some misses are expected.')}
                     </P>
-                    <Figure caption={i18n.t('Made-up cases over 14 months. Each forecast was made one month ahead, from its own split period, and the forecasts are strung together. Switch between the patterns and read the verdict under the plot. Each one is checked against the same reported cases.')}>
+                    <Figure caption={i18n.t('Made-up cases over 14 months. Each forecast was made one month ahead, from its own now-point, and the forecasts are strung together. Switch between the patterns and read the verdict under the plot. Each one is checked against the same reported cases.')}>
                         <EvaluationPatterns />
                     </Figure>
                     <P>
-                        {i18n.t('In the app, the Evaluation result plot shows the forecast of one split period at a time, only for the forecast periods after it. To see a pattern like these over a whole season, move the Split period slider through the season. Or open Forecast Grid (Locations x Horizons) under Evaluation plots and choose the forecast horizon 1 period ahead, which strings forecasts together as above.')}
+                        {i18n.t('In the app, the Evaluation result plot shows the forecast of one split period at a time, starting at the split period itself. To see a pattern like these over a whole season, move the Split period slider through the season. Or open Forecast Grid (Locations x Horizons) under Evaluation plots and choose the forecast horizon 1 period ahead, which strings forecasts together as above.')}
                     </P>
                 </SubSection>
 
@@ -184,8 +184,11 @@ export const explanations = {
                     rich(i18n.t('<b>It looks good and beats the baseline.</b> Choose Create prediction setup under Quick actions to use the model for predictions.')),
                     rich(i18n.t('<b>You are not sure.</b> Choose Compare with... to see its forecasts next to a baseline model or another evaluation, location by location.')),
                     rich(
-                        i18n.t('<b>You see a warning sign.</b> Choose Create new based on... to start a new evaluation on the same dataset with another model. Keep the backtest parameters, so both land in the same benchmark, and compare them as in <comparing>Comparing models</comparing>.'),
-                        { comparing: children => <ArticleLink to="comparing-models">{children}</ArticleLink> },
+                        i18n.t('<b>You see a warning sign.</b> Try another model on exactly the same test. Open the benchmark of this evaluation on the <benchmarks>Benchmarks</benchmarks> page and choose Add models. The new run gets the same dataset and backtest parameters, so its scores can be compared, as in <comparing>Comparing models</comparing>.'),
+                        {
+                            benchmarks: children => <AppLink to="/evaluate/benchmarks">{children}</AppLink>,
+                            comparing: children => <ArticleLink to="comparing-models">{children}</ArticleLink>,
+                        },
                     ),
                 ]}
             />
@@ -204,6 +207,9 @@ export const explanations = {
                             benchmarks: children => <AppLink to="/evaluate/benchmarks">{children}</AppLink>,
                         },
                     )}
+                </P>
+                <P>
+                    {i18n.t('On the Evaluations page, Download in the actions menu of an evaluation saves its dataset or its metrics as a CSV file, for a spreadsheet or a report. The dataset file holds the data values, so check who may see it before you share it.')}
                 </P>
             </InTheApp>
         ),

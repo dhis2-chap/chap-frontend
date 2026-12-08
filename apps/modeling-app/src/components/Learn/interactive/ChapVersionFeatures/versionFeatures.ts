@@ -1,4 +1,18 @@
-import { compareVersions, isVersionCompatible } from '@/utils/compareVersions';
+/**
+ * Compares two major.minor.patch versions: below 0 when a is older, 0 when they are equal, above 0 when a is newer.
+ * The same as the app's utils/compareVersions, kept here so the illustration has no app imports (see the test).
+ */
+export const compareVersions = (a: string, b: string): number => {
+    const aParts = a.split('.').map(Number);
+    const bParts = b.split('.').map(Number);
+    for (let index = 0; index < Math.max(aParts.length, bParts.length); index++) {
+        const difference = (aParts[index] || 0) - (bParts[index] || 0);
+        if (difference !== 0) return Math.sign(difference);
+    }
+    return 0;
+};
+
+export const isVersionCompatible = (version: string, minimumVersion: string) => compareVersions(version, minimumVersion) >= 0;
 
 export type VersionedFeature = {
     id: string;

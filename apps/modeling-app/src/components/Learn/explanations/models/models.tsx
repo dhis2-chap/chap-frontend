@@ -17,12 +17,12 @@ import type { Definition, Explanation } from '../types';
 export const definitions = {
     'modeling-package': {
         term: () => i18n.t('Modeling package'),
-        definition: () => i18n.t('The code of a model with its choices still open. The screens call it a model template.'),
+        definition: () => i18n.t('The model as its developers wrote it, with some choices still left open, such as which covariates to use. The screens call it a model template.'),
         article: 'models',
     },
     'configured-model': {
         term: () => i18n.t('Configured model'),
-        definition: () => i18n.t('A modeling package with its covariates and user options chosen. Scores belong to a configured model.'),
+        definition: () => i18n.t('A modeling package with all its choices made, for example a rainfall model set to look at rain from two months back. This is what you evaluate and use, and scores belong to it.'),
         article: 'models',
     },
     'trained-model': {
@@ -96,7 +96,7 @@ export const explanations = {
                 </P>
                 <P>
                     {rich(
-                        i18n.t('In a <backtest>backtest</backtest>, Chap pretends it is an earlier moment and trains the model only on data from before then. The backtest parameter "Number of training runs" says how often. With 1, the default, it trains once before the first split and forecasts every split with that trained model. More runs retrain it on newer data, spread across the splits.'),
+                        i18n.t('In a <backtest>backtest</backtest>, Chap pretends it is an earlier moment and trains the model only on data up to then. The backtest parameter "Number of training runs" says how often. With 1, the default, it trains once, on the data up to the first now-point, and forecasts every split with that trained model. More runs retrain it on newer data, spread across the splits.'),
                         { backtest: children => <ArticleLink to="backtests">{children}</ArticleLink> },
                     )}
                 </P>

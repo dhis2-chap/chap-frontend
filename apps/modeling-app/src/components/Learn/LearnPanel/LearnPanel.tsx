@@ -1,44 +1,61 @@
-import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import { Button, IconCross24, IconLaunch16 } from '@dhis2/ui';
 import { getLearnArticle } from '../registry';
 import { getTopic } from '../topics';
 import { LearnArticleView } from '../LearnArticleView';
-import { useLearnPanel } from './useLearnPanel';
+import { useLearnHost } from '../LearnProvider';
 import { getLearnPath, scrollToSection } from '../links';
 import { isExplanationId } from '../explanations';
 import styles from './LearnPanel.module.css';
 
 /**
- * Shows the article named in the ?learn= search parameter next to the current page, so a user can read about a concept
- * without leaving what they are doing. Mounted once, in the app layout.
+ * Shows the article the host's panel has open next to the current page, so a user can read about a concept
+ * without leaving what they are doing. Mounted once, in the app layout, inside the LearnProvider.
  */
 export const LearnPanel = () => {
-    const { openArticleId, openSection, close } = useLearnPanel();
+    const { Link, panel } = useLearnHost();
+    const openArticleId = panel?.openArticleId;
+    const openSection = panel?.openSection;
     const article = openArticleId ? getLearnArticle(openArticleId) : undefined;
+    const panelRef = useRef<HTMLElement>(null);
     const headingRef = useRef<HTMLHeadingElement>(null);
     const bodyRef = useRef<HTMLDivElement>(null);
+    // The element that had focus before the panel opened, to give focus back on close.
+    const openerRef = useRef<HTMLElement | null>(null);
 
     useEffect(() => {
         if (!article) return;
+        const active = document.activeElement;
+        if (active instanceof HTMLElement && !panelRef.current?.contains(active)) openerRef.current = active;
         headingRef.current?.focus();
         scrollToSection(openSection, bodyRef.current);
     }, [article, openSection]);
 
-    useEffect(() => {
-        if (!article) return;
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') close();
-        };
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [article, close]);
+    if (!article || !panel) return null;
 
-    if (!article) return null;
+    const close = () => {
+        panel.close();
+        const opener = openerRef.current;
+        openerRef.current = null;
+        if (opener?.isConnected) opener.focus();
+    };
+
+    // Escape closes the panel only while focus is in it, so Escape in a form on the page keeps working there.
+    const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+        if (event.key !== 'Escape') return;
+        event.stopPropagation();
+        close();
+    };
 
     return (
-        <aside className={styles.panel} aria-labelledby="learn-panel-title" data-test="learn-panel">
+        <aside
+            ref={panelRef}
+            className={styles.panel}
+            aria-labelledby="learn-panel-title"
+            data-test="learn-panel"
+            onKeyDown={onKeyDown}
+        >
             <header className={styles.header}>
                 <div className={styles.headings}>
                     <p className={styles.topic}>{getTopic(article.topic).title()}</p>

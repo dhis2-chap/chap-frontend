@@ -12,9 +12,9 @@ const Content = () => (
         <Explain id="outbreak-metrics/outcomes" />
         <Explain id="outbreak-metrics/scores" />
         <Explain id="outbreak-metrics/accuracy-flatters" />
-        <Explain id="outbreak-metrics/policy-overall" />
         <Explain id="outbreak-metrics/trade-off" />
         <Explain id="outbreak-metrics/in-the-app" />
+        <Explain id="outbreak-metrics/more-scores" />
         <Explain id="outbreak-metrics/check-accuracy" />
         <Explain id="outbreak-metrics/check-min-probability" />
         <Explain id="outbreak-metrics/key-points" />

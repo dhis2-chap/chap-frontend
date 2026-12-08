@@ -37,6 +37,8 @@ import * as bringYourModel from './adding-models/bring-your-model';
 import * as packageAndPublish from './adding-models/package-and-publish';
 import * as marketplaceListing from './adding-models/marketplace-listing';
 import * as installAModel from './adding-models/install-a-model';
+import * as runChapCore from './running/run-chap-core';
+import * as extendChapCore from './contributing/extend-chap-core';
 
 /**
  * Every explanation module, one per article. Each exports `explanations` (ids are '<article id>/<slug>')
@@ -81,6 +83,8 @@ export const explanationModules = [
     packageAndPublish,
     marketplaceListing,
     installAModel,
+    runChapCore,
+    extendChapCore,
 ];
 
 const allExplanations = {
@@ -122,6 +126,8 @@ const allExplanations = {
     ...packageAndPublish.explanations,
     ...marketplaceListing.explanations,
     ...installAModel.explanations,
+    ...runChapCore.explanations,
+    ...extendChapCore.explanations,
 } satisfies Record<string, Explanation>;
 
 export type ExplanationId = keyof typeof allExplanations;
@@ -166,6 +172,8 @@ const allDefinitions = {
     ...packageAndPublish.definitions,
     ...marketplaceListing.definitions,
     ...installAModel.definitions,
+    ...runChapCore.definitions,
+    ...extendChapCore.definitions,
 } satisfies Record<string, Definition>;
 
 export type DefinitionId = keyof typeof allDefinitions;

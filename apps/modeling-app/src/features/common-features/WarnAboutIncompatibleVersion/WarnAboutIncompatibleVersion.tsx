@@ -4,6 +4,7 @@ import { useChapStatus, useRoute } from '@dhis2-chap/ui';
 import chapConfig from '../../../chap.json';
 import { isVersionCompatible } from '../../../utils/compareVersions';
 import i18n from '@dhis2/d2-i18n';
+import { LearnLink } from '@/components/Learn';
 
 const WarnAboutIncompatibleVersion = () => {
     const { route } = useRoute();
@@ -42,6 +43,11 @@ const WarnAboutIncompatibleVersion = () => {
                                     )}
                                 </i>
                             </p>
+                            <LearnLink
+                                article="chap-connection"
+                                section="chap-connection/versions"
+                                label={i18n.t('About Chap Core versions')}
+                            />
                         </NoticeBox>
                     </div>
                 </div>

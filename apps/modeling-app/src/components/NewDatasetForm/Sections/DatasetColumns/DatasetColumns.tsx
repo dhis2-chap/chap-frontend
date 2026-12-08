@@ -93,7 +93,7 @@ export const DatasetColumns = ({ columns, suggestions, onAddColumn, previousData
                 <h3 className={styles.title}>
                     {separateTarget ? i18n.t('Covariates') : i18n.t('Data columns')}
                     {' '}
-                    <LearnLink article="covariates" variant="icon" />
+                    <LearnLink article="datasets" section="datasets/column-names" variant="icon" />
                 </h3>
                 <p className={styles.description}>
                     {i18n.t('Models find their data by column name, so use the names they expect.')}

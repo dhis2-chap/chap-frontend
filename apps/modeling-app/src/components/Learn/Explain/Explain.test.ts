@@ -1,22 +1,20 @@
 // @vitest-environment jsdom
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { learnDefinitions, learnExplanations, type DefinitionId, type ExplanationId } from '../explanations';
 import { Definition } from './Definition';
 import { Explain } from './Explain';
 
-// The real package entry imports locale files that only exist after a build.
+// The real package entry pulls in @dhis2/maps-gl, which does not load in Node.
 vi.mock('@dhis2-chap/ui', async () => ({
     ...await import('../../../../../../packages/ui/src/utils/outbreakAlerts'),
     useRoute: () => ({ route: undefined }),
     useChapStatus: () => ({ status: undefined }),
 }));
 
-// Explanations are shown on other pages than their article, so each one must render on its own.
-const render = (element: ReturnType<typeof createElement>) =>
-    renderToStaticMarkup(createElement(MemoryRouter, null, element));
+// Explanations are shown on other pages than their article, so each one must render on its own, without a router.
+const render = (element: ReturnType<typeof createElement>) => renderToStaticMarkup(element);
 const html = (text: string) => renderToStaticMarkup(createElement('span', null, text)).slice(6, -7);
 
 describe('Explain', () => {

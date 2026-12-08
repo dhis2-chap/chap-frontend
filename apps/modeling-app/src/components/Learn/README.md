@@ -5,7 +5,8 @@ Short articles that explain the ideas behind the Modeling App, shown where users
 - **`/learn`** lists every article by topic, with search. **`/learn/<id>`** shows one article as a page, and
   **`/learn/glossary`** lists the terms the articles define.
 - **The side panel** shows an article next to the current page when the URL has `?learn=<id>`, so a user can read
-  about a concept without leaving the form or result they are looking at. Back closes it, and the URL can be shared.
+  about a concept without leaving the form or result they are looking at. Back closes it, and the URL can be shared. It is a plain
+  side panel, not a dialog: the page stays usable, and Escape closes the panel only while focus is in it.
 - **`<LearnLink article="backtests" />`** opens the panel from any page. `variant="icon"` gives a compact question
   mark for headings, form labels and table headers. `PageHeader` takes `learnArticle` for the page's main concept,
   and `MetricInfoIcon` opens the article for its metric (`getMetricArticleId`).
@@ -49,10 +50,13 @@ Everything is exported from `@/components/Learn`.
    registry or the articles.
 3. Write `articles/<topic>/<id>.tsx`, exporting `article: LearnArticle`, and import it in `articles/index.ts`. Copy
    `articles/metrics/mae.tsx`. Reuse explanations from other articles with `<Explain>` instead of repeating them.
-4. Build bodies from `blocks/`: `Lead`, `Section`, `P`, `Example`, `Figure`, `Callout`, `InTheApp`, `Check`,
-   `KeyPoints`, and `ArticleLink`/`AppLink` for links. Guides use `Steps` (a checklist the reader ticks off), `Code`
-   (a command or file with a copy button), and `Choice`/`ByLanguage` (variants such as R and Python, where the reader's
-   pick is shared by every choice with the same `group`).
+4. Build bodies from `blocks/`: `Lead`, `Section`, `P`, `Example`, `Figure`, `Callout`, `InTheApp` (with an optional
+   `title`), `Check`, `KeyPoints`, and `ArticleLink`/`AppLink` for links. `<Term id="baseline-model">` marks a word
+   in a sentence: it shows the definition on hover and opens its article on click. `Flow` shows numbered steps, such
+   as the path from DHIS2 data to a signal. Guides use `Steps` (a checklist the reader ticks off), `Code` (a command
+   or file with a copy button; `file="compose.yml"` names the file) and `Choice`/`ByLanguage` (variants such as R and
+   Python, where the reader's pick is shared by every choice with the same `group`). New illustrations build their
+   controls from `Slider` and `ToggleGroup`.
 5. `pnpm vitest run apps/modeling-app/src/components/Learn` checks ids, topics, related links, definitions and the
    glossary.
 
@@ -62,6 +66,8 @@ Text rules:
   terms and definitions are functions, so they are translated at render time.
 - Keep one paragraph per string, and put markup inside a sentence with `rich()` (`<b>`, `<i>` and named link tags).
 - No colons inside `i18n.t` strings: they break translation extraction (see CLAUDE.md).
+- Text that is not translated, such as a command or an arrow, is written as `{'…'}`. ESLint flags a bare string in
+  JSX, so a forgotten `i18n.t` shows up.
 - Keep everything in the app: no links to external documentation. Bring the steps in as a guide instead.
 - Facts come from the app and Chap Core source, not from memory. Use made-up numbers in examples and say so.
 - Use the Chap terminology (dhis2-chap/user-stories `terminology.yaml`): modeling package (the screens still say
@@ -70,7 +76,37 @@ Text rules:
 ## Interactive examples
 
 `interactive/` holds the illustrations: props only, made-up data, no data fetching, with their logic in
-plain `.ts` files and unit tests. They are written so they can move to the shared Chap blocks components later.
+plain `.ts` files and unit tests.
+
+## Use it in another app
+
+`blocks/`, `interactive/`, `rich.tsx`, `links.ts` and `LearnProvider.tsx` import nothing from the router or the rest
+of the Modeling App, apart from the id types in `types.ts` and `explanations/` (article, explanation and definition
+ids), which another app replaces with its own. They need only react, `@dhis2/d2-i18n`, `@dhis2/ui`, classnames and
+date-fns. Another app copies those folders and wraps
+its page in `<LearnProvider value={{ Link }}>`, where `Link` renders a link to an app path. Add `panel` for a side
+panel and `definitions` for `Term`. Without a panel, article links are plain links to `/learn/<id>`. The Modeling App
+does this in `components/layout/RouterLearnProvider.tsx`.
+
+An ESLint rule (`eslint.config.mts`) stops those folders from importing `@/…`, `@docs/…`, `@dhis2-chap/…` or
+react-router, and `portable.test.ts` renders every block and illustration without a router or mocks. When a value
+must match the app, such as the minimum probabilities of a signal policy, keep a copy next to the illustration and
+test that it equals the app's. `explanations/` and `articles/` describe the Modeling App and may import from it.
+
+Learn stays a folder of this app until a second app uses it. Then move the portable folders to the shared Chap
+blocks (for example `@chap-blocks/ui/learn`).
+
+## Markdown
+
+The TSX files are the only source. Articles are not written in Markdown, because the translation extraction reads
+`i18n.t` in code and not Markdown, the ids and deep links are type-checked, and the illustrations and quizzes are
+components.
+
+To read the material outside the app, for a review, a docs site or an AI assistant, run `pnpm learn:export`. It
+writes every article as Markdown to `learn-export/<topic>/<id>.md` (not committed). `htmlToMarkdown` in
+`markdown.ts` turns rendered material into Markdown, so another app can do the same with its own pages. A figure
+comes out as its caption, and a quiz as its question and options. Never edit the export: change the TSX and export
+again.
 
 Parts of the text are adapted from the [Chap learning material](https://github.com/dhis2-chap/learning-material)
 (CC BY 4.0); every article credits it.

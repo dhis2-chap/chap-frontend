@@ -35,7 +35,7 @@ export const explanations = {
         Body: () => (
             <P>
                 {rich(
-                    i18n.t('"Off by 40 cases on average" or "a CRPS of 0.4" means little alone. If a rule a person could follow with pen and paper does as well, the model is not worth its extra data and effort. A model that does not beat the baselines should not go into a prediction setup. Read <mae>MAE</mae>, <crps>CRPS</crps> and the other metrics next to the baseline on the same benchmark.'),
+                    i18n.t('"Off by 40 cases on average" means little alone. It can be very good for a large district and poor for a small one. If a rule a person could follow with pen and paper does as well, the model is not worth its extra data and effort. A model that does not beat the baselines should not go into a prediction setup. Read <mae>MAE</mae>, <crps>CRPS</crps> and the other metrics next to the baseline on the same benchmark.'),
                     {
                         mae: children => <ArticleLink to="mae">{children}</ArticleLink>,
                         crps: children => <ArticleLink to="crps">{children}</ArticleLink>,
@@ -60,11 +60,11 @@ export const explanations = {
                     items={[
                         {
                             term: i18n.t('Seasonal shift persistence'),
-                            definition: i18n.t('Starts from the last reported value, then scales it by how cases changed over the same number of periods, at the same time of year, in the training data. The default baseline.'),
+                            definition: i18n.t('Takes the last reported value and moves it the way cases usually moved at this time of year in the training data. The default baseline.'),
                         },
                         {
                             term: i18n.t('Persistence'),
-                            definition: i18n.t('Repeats the last reported value. The band comes from how much cases changed over the same number of periods in the training data.'),
+                            definition: i18n.t('Repeats the last reported value. The band shows how much cases usually changed over that many periods in the training data.'),
                         },
                         {
                             term: i18n.t('Seasonal median'),
@@ -72,7 +72,7 @@ export const explanations = {
                         },
                         {
                             term: i18n.t('Global median'),
-                            definition: i18n.t('Uses all values of the place in the training data, for every period. A flat line with no season.'),
+                            definition: i18n.t('The middle of all past values of the place. A flat line that ignores the season.'),
                         },
                     ]}
                 />
@@ -82,11 +82,11 @@ export const explanations = {
                     </P>
                 </Example>
                 <P>
-                    {i18n.t('Each baseline forecasts a place from that place\'s own past values, and borrows from other places only where data is missing. All but Global median need weekly or monthly data.')}
+                    {i18n.t('Each baseline forecasts a place from that place\'s own past values, and borrows from other places only where data is missing.')}
                 </P>
                 <Figure
                     caption={rich(
-                        i18n.t('The data is made up. At the start, at the end of April in the outbreak year, Seasonal shift persistence follows the rise and Seasonal median misses by much more. Now move to the end of December, year 4, as the outbreak ends. Seasonal shift persistence scales up a month that was still high and misses badly, while Seasonal median does well. The numbers are each baseline\'s <mae>MAE</mae> over the next six months. No baseline wins every time.'),
+                        i18n.t('Made-up data. At the start, during an outbreak, Seasonal shift persistence follows the rise and Seasonal median misses by much more. Move to the end of December, year 4. December was twice as high as usual, so Seasonal shift persistence scales it up too far, while Seasonal median does well. The numbers are each baseline\'s <mae>MAE</mae> over the next six months. No baseline wins every time.'),
                         { mae: children => <ArticleLink to="mae">{children}</ArticleLink> },
                     )}
                 >
@@ -106,9 +106,18 @@ export const explanations = {
             <>
                 <P>
                     {rich(
-                        i18n.t('When you run an evaluation, Chap also runs every baseline on the same dataset and <params>backtest parameters</params>, once for each benchmark. A benchmark is one dataset with one set of backtest parameters, and the Benchmarks page lists them. You do not have to ask for the baselines, and their results are shared by every model evaluated there. A baseline shows as "Pending" until it has run, "Not applicable" if it cannot handle the data, or "Failed".'),
+                        i18n.t('You do not have to ask for the baselines. When you run an evaluation, Chap also runs every baseline on the same dataset and <params>backtest parameters</params>.'),
                         { params: children => <ArticleLink to="backtest-parameters">{children}</ArticleLink> },
                     )}
+                </P>
+                <P>
+                    {rich(
+                        i18n.t('They run once for each <benchmark>benchmark</benchmark>, and every model evaluated there is compared with the same baseline results.'),
+                        { benchmark: children => <ArticleLink to="comparing-models">{children}</ArticleLink> },
+                    )}
+                </P>
+                <P>
+                    {i18n.t('A baseline shows as Pending until it has run, and as Failed if the run went wrong. It shows as Not applicable if it cannot handle the data, for example when a place has no case numbers at all, not even zeros.')}
                 </P>
                 <P>
                     {rich(

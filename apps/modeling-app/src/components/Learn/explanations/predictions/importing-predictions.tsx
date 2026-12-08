@@ -9,6 +9,7 @@ import {
     KeyPoints,
     List,
     P,
+    SubSection,
     rich,
 } from '../../blocks';
 import type { Definition, Explanation } from '../types';
@@ -57,6 +58,16 @@ export const explanations = {
                 <P>
                     {i18n.t('Before it writes anything, the app asks DHIS2 to check the whole import. If DHIS2 would reject any value, nothing is imported.')}
                 </P>
+                <SubSection title={i18n.t('The outbreak indicator')}>
+                    <P>
+                        {i18n.t('To import signal outputs, you also need a data element for the outbreak indicator. Give it the value type Number, Integer, a zero or positive integer, Text or Long text, or an option set that holds every code. Number and the integer types only work when every code is a number. A type for positive integers only cannot store the 0 for no signal. The app refuses other types.')}
+                    </P>
+                    <Callout kind="note">
+                        <P>
+                            {i18n.t('In DHIS2, a data element only keeps zeros if it is set to store zero data values. Turn this on for the outbreak indicator, or the 0 for no outbreak can go missing.')}
+                        </P>
+                    </Callout>
+                </SubSection>
             </>
         ),
     },
@@ -83,7 +94,7 @@ export const explanations = {
                 <List
                     items={[
                         rich(
-                            i18n.t('If the run was made with a <policies>signal policy</policies>, the indicator gets the import code of the signal level that fired. A table shows which code each level imports, and what is imported when there is no signal. With Chap Core older than 2.6, the app uses the setup\'s current signal policy instead of the one the run was made with.'),
+                            i18n.t('If the run was made with a <policies>signal policy</policies>, each organisation unit and period gets the import code of the most severe level its forecast reaches. A table shows which code each level imports, and what is imported when no level is reached. With Chap Core older than 2.6, the app uses the setup\'s current signal policy instead of the one the run was made with.'),
                             { policies: children => <ArticleLink to="signal-policies">{children}</ArticleLink> },
                         ),
                         rich(
@@ -93,16 +104,14 @@ export const explanations = {
                     ]}
                 />
                 <P>
-                    {i18n.t('The app checks that the outbreak indicator can store every code. Use the value type Number, Integer, a zero or positive integer, Text or Long text, or an option set that has all the codes. A positive integer cannot store a 0, and other types, such as percentages, are refused.')}
+                    {rich(
+                        i18n.t('The app checks that the outbreak indicator can store every code. See <setup>the outbreak indicator</setup> for the value types it accepts.'),
+                        { setup: children => <ArticleLink to="importing-predictions" section="importing-predictions/setting-up-data-elements">{children}</ArticleLink> },
+                    )}
                 </P>
-                <Callout kind="note">
-                    <P>
-                        {i18n.t('In DHIS2, a data element only keeps zeros if it is set to store zero data values. Turn this on for the outbreak indicator, or the 0 for no outbreak can go missing.')}
-                    </P>
-                </Callout>
                 <P>
                     {rich(
-                        i18n.t('Signals are meant to be <review>reviewed</review> by a person before they go out. Import signal outputs after the review.'),
+                        i18n.t('The import does not look at the <review>review</review>. A declined signal is still imported with its level\'s code. Review the signals first, and agree in your team what to do about declined ones before you import.'),
                         { review: children => <ArticleLink to="signal-review">{children}</ArticleLink> },
                     )}
                 </P>
@@ -150,7 +159,7 @@ export const explanations = {
                 </Callout>
                 <Example>
                     <P>
-                        {i18n.t('Two districts each have a Quantile high of 50 cases. A month that is very high in one district is often an ordinary month in the other, so their highs partly cancel out. The province\'s own 90th percentile is therefore usually below 50 + 50 = 100. It reaches 100 only if the districts always rise and fall together.')}
+                        {i18n.t('Two districts each have a Quantile high of 50 cases. The two are rarely both high in the same month, so the province\'s own Quantile high is usually below 50 + 50 = 100. It reaches 100 only if the districts always rise and fall together.')}
                     </P>
                 </Example>
             </>
@@ -178,8 +187,8 @@ export const explanations = {
                 question={i18n.t('You imported Quantile high for every district and a DHIS2 chart shows its total for the whole province. What is that total?')}
                 options={[
                     {
-                        label: i18n.t('The province\'s 90th percentile'),
-                        explanation: i18n.t('Quantiles do not add up. All districts are rarely high in the same period, so the sum is usually higher than the province\'s own 90th percentile.'),
+                        label: i18n.t('The province\'s Quantile high'),
+                        explanation: i18n.t('Quantiles do not add up. All districts are rarely high in the same period, so the sum is usually higher than the province\'s own Quantile high.'),
                     },
                     {
                         label: i18n.t('Not a quantile of anything. Show the districts one by one instead'),
@@ -188,7 +197,7 @@ export const explanations = {
                     },
                     {
                         label: i18n.t('The highest number of cases the province can get'),
-                        explanation: i18n.t('Quantile high is the 90th percentile, not a maximum, even for a single district.'),
+                        explanation: i18n.t('Quantile high is the top of the 80% band, not a maximum, even for a single district.'),
                     },
                 ]}
             />

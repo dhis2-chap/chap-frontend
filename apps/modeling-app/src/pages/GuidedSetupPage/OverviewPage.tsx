@@ -3,7 +3,7 @@ import { Button, CircularLoader } from '@dhis2/ui';
 import { Card } from '@dhis2-chap/ui';
 import { useNavigate } from 'react-router-dom';
 import { ChapErrorNotice } from '../../components/ChapErrorNotice';
-import { LearnLink } from '../../components/Learn';
+import { LearnLink } from '@/components/Learn';
 import { describeDataset, getRunModelName, type GuidedProgress } from './useGuidedProgress';
 import { describeBacktestParameters, type GuidedSetupSummary } from './guidedStatus';
 import { SetupFlow, StageTag } from './SetupFlow';

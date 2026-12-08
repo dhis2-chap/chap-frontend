@@ -41,8 +41,8 @@ export const explanations = {
                 <Table
                     head={[i18n.t('Band'), i18n.t('Penalty factor')]}
                     rows={[
-                        [i18n.t('50% band, from the 25th to the 75th percentile'), '4'],
-                        [i18n.t('80% band, from the 10th to the 90th percentile'), '10'],
+                        [i18n.t('The 50% band. Its edges are the 25th and the 75th of every 100 possible values, sorted from low to high.'), '4'],
+                        [i18n.t('The 80% band. Its edges are the 10th and the 90th of every 100 possible values.'), '10'],
                     ]}
                 />
                 <Example>
@@ -125,14 +125,17 @@ export const explanations = {
             <InTheApp>
                 <P>
                     {rich(
-                        i18n.t('Winkler 25-75 (log1p) is the second of the default metrics in the <b>Evaluation metrics</b> card of an <evaluations>evaluation</evaluations> and in benchmark tables, unless the defaults were changed. The other three appear under <b>Show all metrics</b>. Lower is better.'),
+                        i18n.t('Winkler 25-75 (log1p) is the second of the default metrics in the <b>Evaluation metrics</b> widget of an <evaluations>evaluation</evaluations> and in benchmark tables, unless the defaults were changed. The other three appear under <b>Show all metrics</b>. Lower is better.'),
                         { evaluations: children => <AppLink to="/evaluate">{children}</AppLink> },
                     )}
                 </P>
                 <P>
                     {rich(
-                        i18n.t('Tick <b>Compare with baseline</b> in a benchmark on the <benchmarks>Benchmarks</benchmarks> page to see the score as an improvement over the baseline.'),
-                        { benchmarks: children => <AppLink to="/evaluate/benchmarks">{children}</AppLink> },
+                        i18n.t('The number next to the score, such as +20% vs 0.52, says how much better or worse the model did than a baseline model. See <compare>the number next to each score</compare>. Benchmark tables on the <benchmarks>Benchmarks</benchmarks> page show it when you tick <b>Compare with baseline</b>.'),
+                        {
+                            compare: children => <ArticleLink to="metrics" section="metrics/compared-with-baseline">{children}</ArticleLink>,
+                            benchmarks: children => <AppLink to="/evaluate/benchmarks">{children}</AppLink>,
+                        },
                     )}
                 </P>
             </InTheApp>

@@ -1,8 +1,7 @@
 import { useId, useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import cx from 'classnames';
-import { AlertLevelTag } from '@/components/BackendAlerts/AlertLevelTag';
-import type { AlertColor } from '@/components/BackendAlerts/alertLevelDisplay';
+import { Tag } from '@dhis2/ui';
 import { applyReview, countReview, groupByOrgUnit, makeSignals, type ReviewStatus } from './review';
 import styles from './SignalReviewDemo.module.css';
 
@@ -12,8 +11,19 @@ const statusLabel = (status: ReviewStatus) => ({
     declined: i18n.t('Declined'),
 })[status];
 
-// As the app colours a two-level policy without saved colours, the first level orange and the last red.
-const LEVEL_COLORS: AlertColor[] = ['orange', 'red'];
+// As the app colours a two-level policy without saved colours, the first level orange and the last red
+// (ALERT_COLORS in components/BackendAlerts/alertLevelDisplay.ts).
+const LEVEL_COLORS = ['#fb8c00', '#e53935'];
+
+/** A signal level as the app shows it: a tag with a coloured dot. */
+const LevelTag = ({ label, color }: { label: string; color: string }) => (
+    <Tag>
+        <span className={styles.levelTag}>
+            <span className={styles.colorDot} style={{ background: color }} />
+            {label}
+        </span>
+    </Tag>
+);
 
 /** Three made-up districts with pending signals. Approve, decline and reset them to see how the review works. */
 export const SignalReviewDemo = () => {
@@ -52,7 +62,7 @@ export const SignalReviewDemo = () => {
                             {group.signals.map(signal => (
                                 <span key={signal.id} className={styles.signal}>
                                     {i18n.t('Month {{number}}', { number: signal.period })}
-                                    <AlertLevelTag display={{ label: levelNames[signal.level], color: LEVEL_COLORS[signal.level] }} />
+                                    <LevelTag label={levelNames[signal.level]} color={LEVEL_COLORS[signal.level]} />
                                 </span>
                             ))}
                         </div>

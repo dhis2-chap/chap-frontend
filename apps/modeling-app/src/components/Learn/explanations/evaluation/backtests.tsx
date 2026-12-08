@@ -23,7 +23,7 @@ export const definitions = {
     },
     'split': {
         term: () => i18n.t('Split'),
-        definition: () => i18n.t('One pretended now-point in a backtest. The model learns from the data up to it and forecasts the periods after it.'),
+        definition: () => i18n.t('One pretended now-point in a backtest. The model may use the data up to and including it, and forecasts the periods after it.'),
         article: 'backtests',
     },
     'hindcast': {
@@ -49,11 +49,14 @@ export const explanations = {
                     )}
                 </P>
                 <P>
-                    {i18n.t('That pretended now-point is called a split, because it splits the data into what the model may learn from and what it is tested on.')}
+                    {i18n.t('Such a test is called a split, because it splits the data into what the model may learn from and what it is tested on. The app names a split by its split period, the first period it forecasts, which is the period right after the now-point.')}
                 </P>
                 <Example>
                     <P>
                         {i18n.t('Say your data runs to December. With a now-point at the end of June, the model reads every month up to June and forecasts July, August and September. Chap already knows what was reported in those months, so it can tell how close the forecast came.')}
+                    </P>
+                    <P>
+                        {i18n.t('In the app, this split shows as split period July.')}
                     </P>
                 </Example>
                 <P>
@@ -90,7 +93,7 @@ export const explanations = {
         ),
     },
     'backtests/data-isolation': {
-        title: () => i18n.t('Strict data isolation'),
+        title: () => i18n.t('The model never sees the answers'),
         Body: () => (
             <>
                 <P>

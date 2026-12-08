@@ -7,6 +7,7 @@ import {
     Check,
     Example,
     Figure,
+    Flow,
     InTheApp,
     KeyPoints,
     List,
@@ -14,6 +15,7 @@ import {
     SubSection,
     Terms,
     rich,
+    type FlowStep,
 } from '../../blocks';
 import { JobStatusExplorer } from '../../interactive/JobStatusExplorer/JobStatusExplorer';
 import type { Definition, Explanation } from '../types';
@@ -25,6 +27,117 @@ export const definitions = {
         article: 'jobs',
     },
 } satisfies Record<string, Definition>;
+
+/** The path of an evaluation through the Modeling App and Chap Core, one step per place where it can stop. */
+const getEvaluationSteps = (): FlowStep[] => [
+    {
+        id: 'dataset',
+        title: i18n.t('Send the data'),
+        place: i18n.t('Modeling App, New dataset'),
+        body: (
+            <>
+                <P>
+                    {i18n.t('The app reads the data from DHIS2 analytics and sends it to Chap Core, which saves it as a dataset in a Create dataset job. This happens once, before any evaluation on that dataset.')}
+                </P>
+                <P>
+                    {rich(
+                        i18n.t('If places or values are missing, look at the data in DHIS2 first. See <check>Check the data</check>.'),
+                        { check: children => <ArticleLink to="datasets" section="datasets/check-the-data">{children}</ArticleLink> },
+                    )}
+                </P>
+            </>
+        ),
+    },
+    {
+        id: 'request',
+        title: i18n.t('Ask for the evaluation'),
+        place: i18n.t('Modeling App, New evaluation'),
+        body: (
+            <>
+                <P>
+                    {i18n.t('The app asks Chap Core to evaluate the chosen configured models on the dataset. Chap Core records the benchmark and queues one job per model. It also queues the baseline models, if they have not run on that benchmark yet.')}
+                </P>
+                <P>
+                    {rich(
+                        i18n.t('The request goes through the DHIS2 route. If it fails with a permission error, the route token does not allow it. See <token>What the token allows</token>.'),
+                        { token: children => <ArticleLink to="chap-connection" section="chap-connection/token-access">{children}</ArticleLink> },
+                    )}
+                </P>
+            </>
+        ),
+    },
+    {
+        id: 'queue',
+        title: i18n.t('Wait in the queue'),
+        place: i18n.t('Chap Core'),
+        body: (
+            <>
+                <P>
+                    {i18n.t('Each job shows Pending until the worker has room to start it. The jobs of every user share one queue.')}
+                </P>
+                <P>
+                    {rich(
+                        i18n.t('If every job stays Pending, the worker may have stopped. See <time>Why evaluations take time</time>.'),
+                        { time: children => <ArticleLink to="jobs" section="jobs/why-evaluations-take-time">{children}</ArticleLink> },
+                    )}
+                </P>
+            </>
+        ),
+    },
+    {
+        id: 'run',
+        title: i18n.t('Train and forecast'),
+        place: i18n.t('Chap Core worker and the model'),
+        body: (
+            <>
+                <P>
+                    {rich(
+                        i18n.t('The worker loads the dataset and the configured model. Most models run as a model service on the Chap server. The baseline models run inside Chap Core. The worker trains the model, once by default, and forecasts each split, with future weather from the <weather>future-weather provider</weather>.'),
+                        { weather: children => <ArticleLink to="backtest-parameters" section="backtest-parameters/future-weather-provider">{children}</ArticleLink> },
+                    )}
+                </P>
+                <P>
+                    {rich(
+                        i18n.t('If the model service has stopped, or the model stops with an error, the job fails. Read its logs first. See <fails>When a job fails</fails>.'),
+                        { fails: children => <ArticleLink to="jobs" section="jobs/when-a-job-fails">{children}</ArticleLink> },
+                    )}
+                </P>
+            </>
+        ),
+    },
+    {
+        id: 'store',
+        title: i18n.t('Store and score'),
+        place: i18n.t('Chap Core'),
+        body: (
+            <P>
+                {i18n.t('Chap Core stores the forecasts and works out the metrics, by comparing each forecast with the reported values. The job then shows Success.')}
+            </P>
+        ),
+    },
+    {
+        id: 'result',
+        title: i18n.t('See the results'),
+        place: i18n.t('Modeling App, Evaluate'),
+        isResult: true,
+        body: (
+            <>
+                <P>
+                    {rich(
+                        i18n.t('The app shows the results of each model as its job finishes. See <reading>Reading evaluation results</reading>.'),
+                        { reading: children => <ArticleLink to="reading-evaluation-results">{children}</ArticleLink> },
+                    )}
+                </P>
+                <P>
+                    {rich(
+                        i18n.t('A prediction run takes the same path, with one training and one forecast. Chap Core never writes to DHIS2. The Modeling App <import>imports the forecasts</import> into DHIS2 data elements when someone chooses to.'),
+                        { import: children => <ArticleLink to="importing-predictions">{children}</ArticleLink> },
+                    )}
+                </P>
+            </>
+        ),
+    },
+];
 
 export const explanations = {
     'jobs/what-a-job-is': {
@@ -59,6 +172,17 @@ export const explanations = {
             </>
         ),
     },
+    'jobs/what-happens': {
+        title: () => i18n.t('What happens when you start an evaluation'),
+        Body: () => (
+            <>
+                <P>
+                    {i18n.t('Choose a step to see what happens there and what can go wrong.')}
+                </P>
+                <Flow label={i18n.t('The path of an evaluation, from DHIS2 data to results')} steps={getEvaluationSteps()} />
+            </>
+        ),
+    },
     'jobs/statuses': {
         title: () => i18n.t('Job statuses and actions'),
         Body: () => (
@@ -83,15 +207,18 @@ export const explanations = {
             <>
                 <P>
                     {rich(
-                        i18n.t('An evaluation is many forecasts, not one. For each model, Chap trains the model and then forecasts every split of the <backtest>backtest</backtest>. With the built-in defaults of Chap Core, seven splits and one training run, that is one training and seven forecasts per model.'),
+                        i18n.t('An evaluation is many forecasts, not one. For each model, Chap trains the model and then forecasts every split of the <backtest>backtest</backtest>.'),
                         { backtest: children => <ArticleLink to="backtest-parameters">{children}</ArticleLink> },
                     )}
+                </P>
+                <P>
+                    {i18n.t('With the default backtest parameters, 7 splits and 1 training run, that is one training and seven forecasts per model. Your team can change the defaults under Modeling defaults.')}
                 </P>
                 <List
                     items={[
                         i18n.t('More splits mean more forecasts. More training runs mean the model is trained again part way through.'),
                         i18n.t('Many modeling packages run in a software environment of their own, such as a Docker container, which takes time to start.'),
-                        i18n.t('All jobs share one queue on the Chap server. A job stays Pending until the jobs before it are done.'),
+                        i18n.t('All jobs share one queue on the Chap server. A job stays Pending until the server has room to start it, which can take a while when long evaluations are running.'),
                         rich(
                             i18n.t('<tuning>Tuning a configuration</tuning> runs a whole backtest for each configuration it tries, so it trains and forecasts many times. It needs Chap Core {{version}} or newer.', {
                                 version: FEATURE_MIN_VERSIONS.hyperparameterTuning,
@@ -100,6 +227,12 @@ export const explanations = {
                         ),
                     ]}
                 />
+                <P>
+                    {rich(
+                        i18n.t('If every job stays Pending, the worker on the Chap server may have stopped. <fails>Whoever runs Chap Core can open /health/ready, which checks the database, the queue and the worker one by one.</fails>'),
+                        { fails: children => <ArticleLink to="run-chap-core" section="run-chap-core/when-something-fails">{children}</ArticleLink> },
+                    )}
+                </P>
                 <Example>
                     <P>
                         {rich(
@@ -175,7 +308,7 @@ export const explanations = {
                     {
                         label: i18n.t('It waits in the queue behind the jobs that are running'),
                         correct: true,
-                        explanation: i18n.t('All jobs share one queue on the Chap server. It starts when the jobs before it are done.'),
+                        explanation: i18n.t('All jobs share one queue on the Chap server. It starts when the server has room for it.'),
                     },
                     {
                         label: i18n.t('It waits for someone to approve it'),

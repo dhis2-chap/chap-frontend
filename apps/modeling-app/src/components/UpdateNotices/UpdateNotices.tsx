@@ -2,9 +2,8 @@ import i18n from '@dhis2/d2-i18n';
 import { NoticeBox } from '@dhis2/ui';
 import { useAuthority } from '../../hooks/useAuthority';
 import { useNewReleases } from '../../hooks/useNewReleases';
+import { LearnLink } from '@/components/Learn';
 import styles from './UpdateNotices.module.css';
-
-const CHAP_CORE_UPDATE_GUIDE_URL = 'https://chap.dhis2.org/chap-modeling-platform/modeling-app/upgrading-installation/';
 
 const ExternalLink = ({ href, children }: { href: string; children: string }) => (
     <a className={styles.link} href={href} target="_blank" rel="noopener noreferrer">{children}</a>
@@ -32,7 +31,7 @@ export const UpdateNotices = () => {
                 <NoticeBox title={i18n.t('Chap Core {{version}} is available', { version: chapCore.version })}>
                     {isSuperUser ? (
                         <span className={styles.links}>
-                            <ExternalLink href={CHAP_CORE_UPDATE_GUIDE_URL}>{i18n.t('Update guide')}</ExternalLink>
+                            <LearnLink article="run-chap-core" section="run-chap-core/update" label={i18n.t('How to update Chap Core')} />
                             <ExternalLink href={chapCore.url}>{i18n.t('Release notes')}</ExternalLink>
                         </span>
                     ) : askAnAdmin}

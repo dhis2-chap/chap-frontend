@@ -11,6 +11,7 @@ import {
     List,
     P,
     Table,
+    Term,
     rich,
 } from '../../blocks';
 import { BandReader } from '../../interactive/BandReader/BandReader';
@@ -102,8 +103,11 @@ export const explanations = {
             <>
                 <P>
                     {rich(
-                        i18n.t('A prediction run forecasts several periods, for example the next three months. How many is set by the <params>backtest parameters</params> of the evaluation the prediction setup was made from, kept within what the modeling package supports. This is the forecast horizon.'),
-                        { params: children => <ArticleLink to="backtest-parameters">{children}</ArticleLink> },
+                        i18n.t('A prediction run forecasts several periods, for example the next three months. How many is set by the <params>backtest parameters</params> of the evaluation the prediction setup was made from, kept within what the modeling package supports. These are the forecast periods. How far ahead one of them lies is its <horizon>forecast horizon</horizon>.'),
+                        {
+                            params: children => <ArticleLink to="backtest-parameters">{children}</ArticleLink>,
+                            horizon: children => <Term id="forecast-horizon">{children}</Term>,
+                        },
                     )}
                 </P>
                 <P>

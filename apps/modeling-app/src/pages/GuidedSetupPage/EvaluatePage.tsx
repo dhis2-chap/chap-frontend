@@ -32,7 +32,7 @@ import { backtestSpecificationQuery } from '../BenchmarksPage/useBacktestSpecifi
 import { type ConfigurationChoice, TUNE } from '@/components/NewEvaluationForm/ModelConfigurationSelect';
 import { FailedRunsNotice } from './FailedRunsNotice';
 import { getPackageModels, type ModelChoice, ModelConfigurations } from '../../components/NewEvaluationForm/ModelConfigurations/ModelConfigurations';
-import { LearnLink } from '../../components/Learn';
+import { LearnLink } from '@/components/Learn';
 import { DEFAULT_TRIALS, findModelTemplate, startTuning } from '../../utils/modelTuning';
 import { StepNav } from './StepNav';
 import { isSameParameters, pickParameters } from './guidedStatus';

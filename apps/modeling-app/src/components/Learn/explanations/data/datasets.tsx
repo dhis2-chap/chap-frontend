@@ -2,20 +2,15 @@ import i18n from '@dhis2/d2-i18n';
 import {
     AppLink,
     ArticleLink,
-    Callout,
     Check,
     Example,
-    Figure,
-    Formula,
     InTheApp,
     KeyPoints,
     P,
     SubSection,
-    Table,
     Terms,
     rich,
 } from '../../blocks';
-import { HistoryCalculator } from '../../interactive/HistoryCalculator/HistoryCalculator';
 import type { Definition, Explanation } from '../types';
 
 export const definitions = {
@@ -90,16 +85,9 @@ export const explanations = {
                     {i18n.t('The form helps you. Names under Suggested are the standard names in Chap Core and the names your models read. Under each column name, a line such as "Read by 3 models" tells you how many models use it. A name no model reads gets a warning.')}
                 </P>
                 <Example>
-                    <Table
-                        head={[i18n.t('Column name'), i18n.t('DHIS2 data item'), i18n.t('Read by')]}
-                        rows={[
-                            ['disease_cases', i18n.t('Malaria confirmed cases'), i18n.t('All models (target)')],
-                            ['rainfall', i18n.t('Total rainfall (mm)'), i18n.t('4 models')],
-                            ['mean_temperature', i18n.t('Average air temperature'), i18n.t('3 models')],
-                            ['Rainfall', i18n.t('Total rainfall (mm)'), i18n.t('No model')],
-                        ]}
-                    />
-                    <P>{i18n.t('The last row holds the same data as the second, but no model reads it, because the name starts with a capital letter. Made-up example.')}</P>
+                    <P>
+                        {rich(i18n.t('Made-up example. Total rainfall imported as <b>rainfall</b> is read by four models. The same data imported as <b>Rainfall</b> is read by none, because the name starts with a capital letter.'))}
+                    </P>
                 </Example>
                 <P>
                     {rich(
@@ -123,60 +111,22 @@ export const explanations = {
         ),
     },
     'datasets/history': {
-        title: () => i18n.t('How much history an evaluation needs'),
+        title: () => i18n.t('Will the data be long enough to evaluate?'),
         Body: () => (
             <>
                 <P>
                     {rich(
-                        i18n.t('An evaluation runs a <backtest>backtest</backtest>. It picks several earlier dates, called splits, and at each one acts as if that date were today. It forecasts ahead from there and compares the forecast with what was reported. All those splits must fit in the dataset, with at least one period before the first split to train on.'),
+                        i18n.t('An evaluation runs a <backtest>backtest</backtest>. It picks several earlier dates, called splits, and at each one acts as if that date were today. It forecasts ahead from there and compares the forecast with what was reported. All those splits must fit in the dataset. The model trains on the data up to and including the first split, so that part needs at least one period.'),
                         { backtest: children => <ArticleLink to="backtests">{children}</ArticleLink> },
                     )}
                 </P>
-                <P>
-                    {rich(
-                        i18n.t('Three of the <params>backtest parameters</params> decide how much data that takes.'),
-                        { params: children => <ArticleLink to="backtest-parameters">{children}</ArticleLink> },
-                    )}
-                </P>
-                <Terms
-                    items={[
-                        {
-                            term: i18n.t('Forecast periods'),
-                            definition: i18n.t('How many periods ahead each split forecasts.'),
-                        },
-                        {
-                            term: i18n.t('Number of splits'),
-                            definition: i18n.t('How many earlier dates the backtest forecasts from.'),
-                        },
-                        {
-                            term: i18n.t('Step between splits'),
-                            definition: i18n.t('How many periods apart those dates are.'),
-                        },
-                    ]}
-                />
-                <Formula>
-                    {i18n.t('Periods needed = Forecast periods + (Number of splits − 1) × Step between splits + 1')}
-                </Formula>
-                <Example>
-                    <P>
-                        {i18n.t('From Chap Core 2.4, the defaults for monthly data are 3 forecast periods, 7 splits and a step of 1. An evaluation then needs 3 + 6 × 1 + 1 = 10 months. The weekly defaults (12 forecast periods, 7 splits, a step of 4) need 12 + 6 × 4 + 1 = 37 weeks. Older Chap Core versions use 10 splits, so they need 13 months or 49 weeks.')}
-                    </P>
-                </Example>
-                <Figure caption={i18n.t('Change the numbers and the length of the data. Each row is one split. By default the model is trained once, on the dark grey data before the first split. Later splits only read the newer data, in light grey, as input. Blue is the forecast that is scored.')}>
-                    <HistoryCalculator />
-                </Figure>
-                <Callout kind="warning">
-                    <P>
-                        {i18n.t('The minimum only makes the splits fit. With exactly 10 months, the model is trained on a single month. Models that learn seasons need several of them, so import as many years as you have good data for. Also note where the scores come from. With the monthly defaults every scored forecast falls in the last 9 months, so part of the year is never tested.')}
-                    </P>
-                </Callout>
                 <SubSection title={i18n.t('Where the app checks it')}>
                     <P>
                         {i18n.t('On New dataset, a range that is too short shows "Too short to evaluate". You can still create the dataset. On New evaluation, the app shows "Not enough history" and will not start the evaluation until the data is long enough or the backtest parameters are smaller.')}
                     </P>
                     <P>
                         {rich(
-                            i18n.t('The defaults apply to everyone using this Chap server. They are set under <defaults>Settings, Modeling defaults</defaults>, separately for weekly and monthly data, so agree on changes with your team.'),
+                            i18n.t('The default backtest parameters apply to everyone using this Chap server. They are set under <defaults>Settings, Modeling defaults</defaults>, separately for weekly and monthly data, so agree on changes with your team.'),
                             { defaults: children => <AppLink to="/settings/modeling-defaults">{children}</AppLink> },
                         )}
                     </P>
@@ -209,6 +159,9 @@ export const explanations = {
                 </P>
                 <P>
                     {i18n.t('A zero is a reported zero. A missing value is no report at all. Many missing values, especially near the end, make forecasts and evaluation scores less trustworthy. Fix gaps in DHIS2 and import a new dataset, or mask a range you know is wrong.')}
+                </P>
+                <P>
+                    {i18n.t('The Modeling App reads the data from the DHIS2 analytics tables, not from the data entry screens. Data entered after the last analytics run is not there yet. If the latest periods look empty, ask your DHIS2 administrator to run analytics, then check the data again.')}
                 </P>
             </>
         ),

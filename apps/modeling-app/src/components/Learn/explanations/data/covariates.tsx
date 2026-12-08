@@ -4,16 +4,14 @@ import {
     ArticleLink,
     Callout,
     Check,
-    Example,
     Figure,
     InTheApp,
     KeyPoints,
     P,
-    SubSection,
-    Table,
     rich,
 } from '../../blocks';
 import { LagExplorer } from '../../interactive/LagExplorer/LagExplorer';
+import { ModelSupportDemo } from '../../interactive/ModelSupportDemo/ModelSupportDemo';
 import type { Definition, Explanation } from '../types';
 
 export const definitions = {
@@ -60,24 +58,16 @@ export const explanations = {
             <>
                 <P>
                     {rich(
-                        i18n.t('A <models>modeling package</models> (the screens call it a model template) lists the covariates it <b>requires</b>. It cannot run without them. Some packages also let you add your own continuous covariates, for example humidity. You add those when you configure a model, and the result is a configured model with its own covariates.'),
+                        i18n.t('A <models>modeling package</models> (the screens call it a model template) lists the covariates it <b>requires</b>. It cannot run without them. Some packages also let you add covariates of your own, as long as they are measured amounts such as humidity. The form calls them additional continuous covariates. You add those when you configure a model, and the result is a configured model with its own covariates.'),
                         { models: children => <ArticleLink to="models">{children}</ArticleLink> },
                     )}
                 </P>
                 <P>
                     {i18n.t('A configured model can run on a dataset only if the dataset has a column for every covariate it reads, required and additional. Extra columns do no harm. A model simply ignores columns it does not read.')}
                 </P>
-                <Example>
-                    <Table
-                        head={[i18n.t('Model'), i18n.t('Reads'), i18n.t('Runs on a dataset with')]}
-                        rows={[
-                            [i18n.t('Package A, default'), 'rainfall, mean_temperature', i18n.t('Both columns')],
-                            [i18n.t('Package A, with humidity'), 'rainfall, mean_temperature, humidity', i18n.t('All three columns')],
-                            [i18n.t('A baseline model'), i18n.t('Only past cases'), i18n.t('Any dataset with the target')],
-                        ]}
-                    />
-                    <P>{i18n.t('Made-up example. The second configuration needs a dataset with a humidity column, so it fits fewer datasets.')}</P>
-                </Example>
+                <Figure caption={i18n.t('Made-up models. Tick the columns a dataset has and see which models can run on it. Names must match exactly, so Rainfall with a capital R does not count.')}>
+                    <ModelSupportDemo />
+                </Figure>
             </>
         ),
     },
@@ -92,30 +82,37 @@ export const explanations = {
                     <LagExplorer trueLag={2} />
                 </Figure>
                 <P>
-                    {i18n.t('Two things that both follow the seasons will match at some lag even if one does not cause the other. Only an evaluation shows whether the covariate helps a forecast.')}
+                    {i18n.t('Rain and cases both rise every rainy season, so they will line up at some lag even if the rain did not cause the cases. Lining up is a hint, not proof. Only an evaluation shows whether the covariate helps a forecast.')}
                 </P>
                 <P>
                     {i18n.t('A model has to learn the lag, or be told it. How a model handles lag is part of the modeling package. Some packages have an option for how many periods back to look, which you set when you configure the model.')}
                 </P>
-                <SubSection title={i18n.t('Future weather in a forecast')}>
-                    <P>
-                        {rich(
-                            i18n.t('When Chap forecasts ahead, the weather of the coming periods is not known yet. A <b>future-weather provider</b> fills it in. The default, Seasonal climatology, uses the usual pattern for that time of year in each location, learned from the data. Values that do not follow the seasons, such as population, keep their last value.'),
-                        )}
-                    </P>
-                    <P>
-                        {rich(
-                            i18n.t('A backtest does the same, so the model never sees the real weather of the periods it forecasts. The exception is Observed weather, which looks ahead. Its scores are not comparable to how the model will do in practice, and it cannot be used for real forecasts. You choose the provider in the <params>backtest parameters</params>.'),
-                            { params: children => <ArticleLink to="backtest-parameters">{children}</ArticleLink> },
-                        )}
-                    </P>
-                    <P>
-                        {i18n.t('Evaluations made with Chap Core older than 2.2 ran with the observed weather, so do not compare their scores with newer ones.')}
-                    </P>
-                    <P>
-                        {i18n.t('This is one reason lag matters. A model that uses rain from two months earlier can forecast the next two months from rain that has already been reported, not from an estimate.')}
-                    </P>
-                </SubSection>
+            </>
+        ),
+    },
+    'covariates/future-weather': {
+        title: () => i18n.t('Weather for the periods being forecast'),
+        Body: () => (
+            <>
+                <P>
+                    {i18n.t('When Chap forecasts ahead, the weather of the coming periods is not known yet. A future-weather provider fills it in, in a real forecast and in a backtest alike. The default, Seasonal climatology, uses the usual weather for that time of year in each place. Population does not follow the seasons, so it keeps its last value.')}
+                </P>
+                <P>
+                    {i18n.t('This is one reason lag matters. A model that uses rain from two months earlier can forecast the next two months from rain that has already been reported.')}
+                </P>
+                <P>
+                    {i18n.t('Evaluations made with Chap Core older than 2.2 ran with the observed weather, so do not compare their scores with newer ones.')}
+                </P>
+                <P>
+                    {rich(
+                        i18n.t('You choose the provider in the backtest parameters. See <providers>Future-weather provider</providers> for the choices.'),
+                        {
+                            providers: children => (
+                                <ArticleLink to="backtest-parameters" section="backtest-parameters/future-weather-provider">{children}</ArticleLink>
+                            ),
+                        },
+                    )}
+                </P>
             </>
         ),
     },

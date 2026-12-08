@@ -6,7 +6,7 @@ import type { LearnArticle } from '../../types';
 const Content = () => (
     <>
         <Lead>
-            {i18n.t('A model on the Chap Model Marketplace can be installed in any Chap installation with one command. This is what Verified means, and how a model gets listed and verified.')}
+            {i18n.t('For model developers and Chap administrators. A model on the Chap Model Marketplace can be installed in any Chap installation with one command. This is what Verified means, and how a model gets listed and verified.')}
         </Lead>
         <Explain id="marketplace-listing/verified-and-unverified" />
         <Explain id="marketplace-listing/steps" />

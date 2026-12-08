@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
-import { DEFAULT_OUTBREAK_PROBABILITY, OUTBREAK_PROBABILITY_OPTIONS } from '@dhis2-chap/ui';
+import { DEFAULT_PROBABILITY, PROBABILITY_OPTIONS } from '../outbreakProbability';
 import {
     CURRENT_YEAR,
     FORECAST,
@@ -36,16 +36,26 @@ const percent = (share: number) => (Number.isFinite(share) ? `${Math.round(share
 type Props = {
     /** Adds a minimum probability and marks the months that would raise a signal. */
     showMinProbability?: boolean;
+    /** Shows the strategy and its settings. Turn off to let the reader change only the minimum probability. */
+    showStrategyControls?: boolean;
+    /** The minimum probabilities to choose from, in percent. */
+    probabilityOptions?: readonly number[];
+    defaultProbability?: number;
 };
 
 /** Made-up monthly cases for six years, the threshold a strategy draws through them, and a forecast measured against it. */
-export const ThresholdDemo = ({ showMinProbability = false }: Props) => {
+export const ThresholdDemo = ({
+    showMinProbability = false,
+    showStrategyControls = true,
+    probabilityOptions = PROBABILITY_OPTIONS,
+    defaultProbability = DEFAULT_PROBABILITY,
+}: Props) => {
     const history = useMemo(makeHistory, []);
     const [strategy, setStrategy] = useState<ThresholdStrategy>('percentile');
     const [stdMultiplier, setStdMultiplier] = useState(2);
     const [percentile, setPercentile] = useState(75);
     const [baselineYears, setBaselineYears] = useState<number | null>(5);
-    const [minProbability, setMinProbability] = useState<number>(DEFAULT_OUTBREAK_PROBABILITY);
+    const [minProbability, setMinProbability] = useState<number>(defaultProbability);
 
     const settings: ThresholdSettings = strategy === 'seasonal'
         ? { strategy, stdMultiplier }
@@ -82,43 +92,47 @@ export const ThresholdDemo = ({ showMinProbability = false }: Props) => {
     return (
         <div className={styles.demo}>
             <div className={styles.controls}>
-                <label className={styles.control}>
-                    {i18n.t('Strategy')}
-                    <select value={strategy} onChange={event => setStrategy(event.target.value as ThresholdStrategy)}>
-                        <option value="percentile">{i18n.t('Seasonal percentile (WHO)')}</option>
-                        <option value="seasonal">{i18n.t('Seasonal mean + k*std')}</option>
-                    </select>
-                </label>
-                {strategy === 'seasonal' && (
-                    <label className={styles.control}>
-                        {i18n.t('SD above mean')}
-                        <select value={stdMultiplier} onChange={event => setStdMultiplier(Number(event.target.value))}>
-                            {SD_OPTIONS.map(value => <option key={value} value={value}>{value}</option>)}
-                        </select>
-                    </label>
-                )}
-                {strategy === 'percentile' && (
+                {showStrategyControls && (
                     <>
                         <label className={styles.control}>
-                            {i18n.t('Percentile (%)')}
-                            <select value={percentile} onChange={event => setPercentile(Number(event.target.value))}>
-                                {PERCENTILE_OPTIONS.map(value => <option key={value} value={value}>{value}</option>)}
+                            {i18n.t('Strategy')}
+                            <select value={strategy} onChange={event => setStrategy(event.target.value as ThresholdStrategy)}>
+                                <option value="percentile">{i18n.t('Seasonal percentile (WHO)')}</option>
+                                <option value="seasonal">{i18n.t('Seasonal mean + k*std')}</option>
                             </select>
                         </label>
-                        <label className={styles.control}>
-                            {i18n.t('Baseline years')}
-                            <select value={baselineYears ?? 'all'} onChange={event => setBaselineYears(event.target.value === 'all' ? null : Number(event.target.value))}>
-                                {BASELINE_OPTIONS.map(value => <option key={value} value={value}>{value}</option>)}
-                                <option value="all">{i18n.t('All history')}</option>
-                            </select>
-                        </label>
+                        {strategy === 'seasonal' && (
+                            <label className={styles.control}>
+                                {i18n.t('SD above mean')}
+                                <select value={stdMultiplier} onChange={event => setStdMultiplier(Number(event.target.value))}>
+                                    {SD_OPTIONS.map(value => <option key={value} value={value}>{value}</option>)}
+                                </select>
+                            </label>
+                        )}
+                        {strategy === 'percentile' && (
+                            <>
+                                <label className={styles.control}>
+                                    {i18n.t('Percentile (%)')}
+                                    <select value={percentile} onChange={event => setPercentile(Number(event.target.value))}>
+                                        {PERCENTILE_OPTIONS.map(value => <option key={value} value={value}>{value}</option>)}
+                                    </select>
+                                </label>
+                                <label className={styles.control}>
+                                    {i18n.t('Baseline years')}
+                                    <select value={baselineYears ?? 'all'} onChange={event => setBaselineYears(event.target.value === 'all' ? null : Number(event.target.value))}>
+                                        {BASELINE_OPTIONS.map(value => <option key={value} value={value}>{value}</option>)}
+                                        <option value="all">{i18n.t('All history')}</option>
+                                    </select>
+                                </label>
+                            </>
+                        )}
                     </>
                 )}
                 {showMinProbability && (
                     <label className={styles.control}>
                         {i18n.t('Min. probability')}
                         <select value={minProbability} onChange={event => setMinProbability(Number(event.target.value))}>
-                            {OUTBREAK_PROBABILITY_OPTIONS.map(value => <option key={value} value={value}>{`${value}%`}</option>)}
+                            {probabilityOptions.map(value => <option key={value} value={value}>{`${value}%`}</option>)}
                         </select>
                     </label>
                 )}

@@ -1,6 +1,13 @@
 import { learnArticles } from './articles';
 import { LEARN_TOPICS } from './topics';
-import { isDefinitionId, learnDefinitions, type Definition, type DefinitionId } from './explanations';
+import {
+    isDefinitionId,
+    learnDefinitions,
+    learnExplanations,
+    type Definition,
+    type DefinitionId,
+    type ExplanationId,
+} from './explanations';
 import { type LearnArticle, type LearnArticleId, type LearnTopicId } from './types';
 
 const byId = new Map<string, LearnArticle>(learnArticles.map(article => [article.id, article]));
@@ -40,26 +47,42 @@ export const getGlossary = (): GlossaryEntry[] =>
 
 const normalise = (text: string) => text.toLocaleLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
 
-/** Articles whose title, summary, keywords or glossary terms contain every word of the query. Title hits first. */
-export const searchArticles = (query: string): LearnArticle[] => {
+export type SearchResult = {
+    article: LearnArticle;
+    /** Set when the hit is one section of the article, found by its title. */
+    section?: ExplanationId;
+};
+
+const sectionsOf = (articleId: LearnArticleId) =>
+    (Object.keys(learnExplanations) as ExplanationId[]).filter(id => id.startsWith(`${articleId}/`));
+
+/**
+ * Articles whose title, summary, keywords or glossary terms contain every word of the query, and sections whose title
+ * contains every word. Results whose own title holds more of the words come first.
+ */
+export const searchArticles = (query: string): SearchResult[] => {
     const words = normalise(query).split(/\s+/).filter(Boolean);
     if (words.length === 0) return [];
-    const scored = getArticlesInOrder().map((article) => {
-        const title = normalise(article.title());
+    const titleScore = (title: string) => words.filter(word => normalise(title).includes(word)).length;
+    const scored = getArticlesInOrder().flatMap((article) => {
         const haystack = normalise([
             article.title(),
             article.summary(),
             ...(article.keywords?.() ?? []),
             ...getArticleDefinitions(article.id).flatMap(definition => [definition.term(), definition.definition()]),
         ].join(' '));
-        const matches = words.every(word => haystack.includes(word));
-        const titleScore = words.filter(word => title.includes(word)).length;
-        return { article, matches, titleScore };
+        const articleHit = words.every(word => haystack.includes(word))
+            ? [{ result: { article }, score: titleScore(article.title()) }]
+            : [];
+        const sectionHits = sectionsOf(article.id).flatMap((section) => {
+            const score = titleScore(learnExplanations[section].title());
+            return score === words.length ? [{ result: { article, section }, score }] : [];
+        });
+        return [...articleHit, ...sectionHits];
     });
     return scored
-        .filter(result => result.matches)
-        .sort((a, b) => b.titleScore - a.titleScore)
-        .map(result => result.article);
+        .sort((a, b) => b.score - a.score)
+        .map(({ result }) => result);
 };
 
 /** The article that explains a Chap Core metric, by the metric's id (such as crps_log1p or coverage_10_90). */

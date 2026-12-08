@@ -7,6 +7,8 @@ import {
     Callout,
     Check,
     Figure,
+    Flow,
+    type FlowStep,
     InTheApp,
     KeyPoints,
     List,
@@ -14,8 +16,8 @@ import {
     Terms,
     rich,
 } from '../../blocks';
-import { ChapFlow, type ChapFlowStep } from '../../interactive/ChapFlow/ChapFlow';
 import type { LearnArticleId } from '../../types';
+import { definitions as modelDefinitions } from '../models/models';
 import type { Definition, Explanation } from '../types';
 
 export const definitions = {
@@ -41,13 +43,13 @@ const StepBody = ({ text, to, linkText }: { text: string; to: LearnArticleId; li
     </>
 );
 
-const getSteps = (): ChapFlowStep[] => {
+const getSteps = (): FlowStep[] => {
     const data = i18n.t('Data');
     const choose = i18n.t('Choose a model');
     const predict = i18n.t('Predict');
     const act = i18n.t('Act');
     const check = i18n.t('Keep checking');
-    const step = (id: string, phase: string, title: string, place: string, body: ReactNode): ChapFlowStep => ({ id, phase, title, place, body });
+    const step = (id: string, phase: string, title: string, place: string, body: ReactNode): FlowStep => ({ id, phase, title, place, body });
     return [
         step('dhis2', data, i18n.t('DHIS2 data'), i18n.t('DHIS2, outside the Modeling App'), (
             <StepBody
@@ -122,16 +124,19 @@ const getSteps = (): ChapFlowStep[] => {
     ];
 };
 
+/** The three meanings of "model", in the order a model goes through them. */
+const MODEL_STAGES = ['modeling-package', 'configured-model', 'trained-model'] as const;
+
 export const explanations = {
     'how-chap-works/data-to-action': {
         title: () => i18n.t('From data to action'),
         Body: () => (
             <>
                 <P>
-                    {i18n.t('The path has ten steps in five parts. First you prepare the data. Then you find out which model forecasts it well. Only then do you predict, act on the forecasts and keep checking the model.')}
+                    {i18n.t('The path goes in five parts. Get the data ready, find a model that forecasts it well, predict, act on the forecasts, and keep checking the model.')}
                 </P>
                 <Figure caption={i18n.t('Choose a step to see what happens there and where to find it in the app. The arrow keys move between steps.')}>
-                    <ChapFlow steps={getSteps()} label={i18n.t('The steps from DHIS2 data to action')} />
+                    <Flow steps={getSteps()} label={i18n.t('The steps from DHIS2 data to action')} />
                 </Figure>
             </>
         ),
@@ -144,20 +149,10 @@ export const explanations = {
                     {i18n.t('The word "model" means three different things in Chap. Knowing which one a screen talks about saves a lot of confusion.')}
                 </P>
                 <Terms
-                    items={[
-                        {
-                            term: i18n.t('Modeling package'),
-                            definition: i18n.t('The code of a model, with choices still open. It cannot forecast yet. Some screens still call it a model template.'),
-                        },
-                        {
-                            term: i18n.t('Configured model'),
-                            definition: i18n.t('A modeling package with its covariates and settings chosen. This is what you evaluate, and what a score belongs to.'),
-                        },
-                        {
-                            term: i18n.t('Trained model'),
-                            definition: i18n.t('A configured model that has learned from data. It is what makes a forecast.'),
-                        },
-                    ]}
+                    items={MODEL_STAGES.map(id => ({
+                        term: modelDefinitions[id].term(),
+                        definition: modelDefinitions[id].definition(),
+                    }))}
                 />
                 <P>
                     {rich(
@@ -206,12 +201,6 @@ export const explanations = {
                         { setup: children => <ArticleLink to="decision-support-setup">{children}</ArticleLink> },
                     )}
                 </P>
-                <P>
-                    {rich(
-                        i18n.t('Evaluations and predictions run in the background on the Chap server and can take a while. You follow them on the <jobs>Jobs</jobs> page.'),
-                        { jobs: children => <ArticleLink to="jobs">{children}</ArticleLink> },
-                    )}
-                </P>
             </>
         ),
     },
@@ -222,8 +211,9 @@ export const explanations = {
             <InTheApp>
                 <P>
                     {rich(
-                        i18n.t('The menu follows the path from data to action. <datasets>Datasets</datasets>, then <evaluate>Evaluate</evaluate> with Overview, Compare and Benchmarks, then <predict>Predict</predict> for prediction setups and <signals>Signal policies</signals>. <models>Models</models> lists the configured models, and <jobs>Jobs</jobs> shows what is running.'),
+                        i18n.t('The menu starts at <dashboard>Dashboard</dashboard>, with your latest evaluations and prediction setups, and then follows the path from data to action. <datasets>Datasets</datasets>, then <evaluate>Evaluate</evaluate> with Overview, Compare and Benchmarks, then <predict>Predict</predict> for prediction setups and <signals>Signal policies</signals>. <models>Models</models> lists the configured models, and <jobs>Jobs</jobs> shows what is running. Learn and Settings are at the bottom.'),
                         {
+                            dashboard: children => <AppLink to="/dashboard">{children}</AppLink>,
                             datasets: children => <AppLink to="/datasets">{children}</AppLink>,
                             evaluate: children => <AppLink to="/evaluate">{children}</AppLink>,
                             predict: children => <AppLink to="/predictions">{children}</AppLink>,

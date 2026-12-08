@@ -8,6 +8,7 @@ import {
     Table,
     rich,
 } from '../../blocks';
+import { MLprojectBuilder } from '../../interactive/MLprojectBuilder/MLprojectBuilder';
 import type { Definition, Explanation } from '../types';
 
 export const definitions = {
@@ -73,12 +74,21 @@ export const explanations = {
                     {
                         title: i18n.t('Describe the model'),
                         body: (
-                            <P>
-                                {rich(
-                                    i18n.t('Fill in the model\'s details in its service, since the marketplace and Chap Core both read them from there. That includes its name, description, version, period type, covariates and user options, and the author, organization, contact, citation and your own <status>maturity status</status>.'),
-                                    { status: children => <ArticleLink to="model-status-and-health" section="model-status-and-health/maturity-status">{children}</ArticleLink> },
-                                )}
-                            </P>
+                            <>
+                                <P>
+                                    {rich(
+                                        i18n.t('Describe the model in its MLproject file, since the marketplace and Chap Core both read the details from the running service. The <code>meta_data</code> block holds the name shown in the app, a description, the author, organization, contact, citation and your own <status>maturity status</status>. <code>supported_period_type</code> says week, month or any, and <code>user_options</code> lists the settings users may change.'),
+                                        { status: children => <ArticleLink to="model-status-and-health" section="model-status-and-health/maturity-status">{children}</ArticleLink> },
+                                    )}
+                                </P>
+                                <MLprojectBuilder initial={{ recordPackages: true }} />
+                                <P>
+                                    {rich(
+                                        i18n.t('<describe>Describe your model and let users configure it</describe> explains every line. Publish the changed file as a new version.'),
+                                        { describe: children => <ArticleLink to="bring-your-model" section="bring-your-model/options-and-description">{children}</ArticleLink> },
+                                    )}
+                                </P>
+                            </>
                         ),
                     },
                     {

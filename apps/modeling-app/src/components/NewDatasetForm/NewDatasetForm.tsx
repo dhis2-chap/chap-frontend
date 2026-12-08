@@ -224,7 +224,7 @@ export const NewDatasetForm = ({ onCreated, guidedSetup = false, nameLabel, name
                                             minimumEvaluationPeriods,
                                         })}
                                         {' '}
-                                        <LearnLink article="backtest-parameters" />
+                                        <LearnLink article="datasets" section="datasets/history" />
                                     </NoticeBox>
                                 )}
 

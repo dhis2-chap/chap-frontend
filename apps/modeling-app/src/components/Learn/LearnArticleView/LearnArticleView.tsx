@@ -1,13 +1,20 @@
 import i18n from '@dhis2/d2-i18n';
-import { ArticleLink, ExternalLink } from '../blocks';
+import type { ReactNode } from 'react';
+import { ArticleLink } from '../blocks';
 import { rich } from '../rich';
 import { getLearnArticle } from '../registry';
 import { getTopic } from '../topics';
-import { LearnDisplayContext, type LearnDisplay } from '../LearnPanel/useLearnPanel';
+import { LearnDisplayContext, type LearnDisplay } from '../LearnProvider';
 import type { LearnArticle } from '../types';
 import styles from './LearnArticleView.module.css';
+import blockStyles from '../blocks/blocks.module.css';
 
 export const LEARNING_MATERIAL_URL = 'https://github.com/dhis2-chap/learning-material';
+
+// The one link out of the app: the credit the CC BY licence asks for. Articles themselves never link outside.
+const ExternalLink = ({ href, children }: { href: string; children: ReactNode }) => (
+    <a className={blockStyles.link} href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+);
 
 type Props = {
     article: LearnArticle;
@@ -40,6 +47,7 @@ export const LearnArticleView = ({ article, display, hideTitle = false }: Props)
                             {related.map(item => (
                                 <li key={item.id}>
                                     <ArticleLink to={item.id}>{item.title()}</ArticleLink>
+                                    {' '}
                                     <span className={styles.relatedSummary}>{item.summary()}</span>
                                 </li>
                             ))}

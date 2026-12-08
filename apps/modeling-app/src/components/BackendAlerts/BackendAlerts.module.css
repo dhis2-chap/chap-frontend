@@ -20,6 +20,10 @@
     font-size: 14px;
 }
 
+.learnLine {
+    margin: 0 0 var(--spacers-dp16);
+}
+
 .levelTag {
     display: inline-flex;
     align-items: center;

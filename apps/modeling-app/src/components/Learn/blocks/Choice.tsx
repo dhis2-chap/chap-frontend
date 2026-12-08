@@ -1,6 +1,6 @@
 import { useSyncExternalStore, type ReactNode } from 'react';
 import i18n from '@dhis2/d2-i18n';
-import cx from 'classnames';
+import { ToggleGroup } from './ToggleGroup';
 import styles from './Choice.module.css';
 
 export type ChoiceOption = {
@@ -35,20 +35,12 @@ export const Choice = ({ label, group, options }: { label: string; group?: strin
 
     return (
         <div className={styles.choice}>
-            <div className={styles.options} role="group" aria-label={label}>
-                <span className={styles.label}>{label}</span>
-                {options.map(option => (
-                    <button
-                        key={option.id}
-                        type="button"
-                        aria-pressed={option.id === chosen.id}
-                        className={cx(styles.option, { [styles.chosen]: option.id === chosen.id })}
-                        onClick={() => select(key, option.id)}
-                    >
-                        {option.label}
-                    </button>
-                ))}
-            </div>
+            <ToggleGroup
+                label={label}
+                options={options}
+                value={chosen.id}
+                onChange={id => select(key, id)}
+            />
             <div className={styles.body}>{chosen.body}</div>
         </div>
     );

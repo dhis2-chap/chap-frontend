@@ -43,7 +43,7 @@ export const explanations = {
                 </P>
                 <P>
                     {rich(
-                        i18n.t('For every forecast in a <backtest>backtest</backtest> (one organisation unit, one period, and one forecast horizon, which is how many periods ahead it was made), Chap counts the share of samples above the reported value. <b>Ratio Above Truth</b> is the average of those shares.'),
+                        i18n.t('Chap looks at every forecast in a <backtest>backtest</backtest>, one organisation unit and one period at a time, and at every number of periods ahead it was made. For each one it counts the share of samples above the reported value. <b>Ratio Above Truth</b> is the average of those shares.'),
                         { backtest: children => <ArticleLink to="backtests">{children}</ArticleLink> },
                     )}
                 </P>
@@ -85,7 +85,7 @@ export const explanations = {
                 </Callout>
                 <Callout kind="note">
                     <P>
-                        {i18n.t('Only samples strictly above the reported value count. In a place with many weeks of zero cases, a forecast of zero for a week with zero cases counts as 0, not 0.5. A ratio a little below 0.5 there may come from the zeros rather than from a real lean.')}
+                        {i18n.t('Only samples above the reported value count, not samples equal to it. When 0 cases were reported and the forecast was 0 too, no sample is above, so that period counts as 0 and not as the 0.5 of a forecast with no lean. In places with many weeks of zero cases, a ratio a little below 0.5 can come from those zeros rather than from a model that forecasts too low.')}
                     </P>
                 </Callout>
             </>

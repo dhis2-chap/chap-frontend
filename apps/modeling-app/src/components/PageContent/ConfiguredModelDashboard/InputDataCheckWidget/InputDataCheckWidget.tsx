@@ -68,7 +68,7 @@ export const InputDataCheckWidget = ({ predictionSetup, latestDatasetId }: Props
             header={(
                 <span className={styles.headerTitle}>
                     {i18n.t('Latest input data')}
-                    <LearnLink article="datasets" variant="icon" />
+                    <LearnLink article="datasets" section="datasets/check-the-data" variant="icon" />
                 </span>
             )}
             noncollapsible

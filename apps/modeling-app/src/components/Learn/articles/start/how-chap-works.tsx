@@ -9,6 +9,7 @@ const Content = () => (
             {i18n.t('Chap turns the case numbers and climate data in DHIS2 into forecasts of disease cases. The Modeling App takes you through every step, from choosing the data to sending reviewed forecasts back into DHIS2.')}
         </Lead>
         <Explain id="how-chap-works/data-to-action" />
+        <Explain id="chap-connection/what-chap-core-does" />
         <Explain id="how-chap-works/kinds-of-model" />
         <Explain id="how-chap-works/evaluate-first" />
         <Explain id="how-chap-works/two-ways" />

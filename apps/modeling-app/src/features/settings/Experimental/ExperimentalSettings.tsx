@@ -72,14 +72,21 @@ export const ExperimentalSettings = () => {
                                 <h3>{i18n.t('Available features')}</h3>
                             </div>
                             <div className={styles.toggleList}>
-                                <ChoiceCard
-                                    title={i18n.t('Scheduling')}
-                                    description={i18n.t('Show scheduling information in the prediction setup dashboard')}
-                                    checked={settings.features[FEATURES.SCHEDULING] ?? false}
-                                    onChange={() => toggleFeature(FEATURES.SCHEDULING)}
-                                    disabled={isSaving || !canEdit}
-                                />
-                                {/* The card toggles on click and key press, so the learning link sits below it. */}
+                                {/* The cards toggle on click and key press, so the learning links sit below them. */}
+                                <div className={styles.choiceWithLearn}>
+                                    <ChoiceCard
+                                        title={i18n.t('Scheduling')}
+                                        description={i18n.t('Show scheduling information in the prediction setup dashboard')}
+                                        checked={settings.features[FEATURES.SCHEDULING] ?? false}
+                                        onChange={() => toggleFeature(FEATURES.SCHEDULING)}
+                                        disabled={isSaving || !canEdit}
+                                    />
+                                    <LearnLink
+                                        article="prediction-setups"
+                                        section="prediction-setups/dashboard"
+                                        label={i18n.t('What scheduling does')}
+                                    />
+                                </div>
                                 <div className={styles.choiceWithLearn}>
                                     <ChoiceCard
                                         title={i18n.t('Decision support setup')}

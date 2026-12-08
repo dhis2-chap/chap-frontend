@@ -72,7 +72,7 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Some packages run as a model service next to Chap Core. Chap checks that the service still runs the code its version was registered with. If the code changed without a new version number, the model gets a red "Needs update" badge, and its details say "This model can\'t run right now".')}
+                    {i18n.t('Some models run as a separate program next to Chap Core, called a model service. Chap checks that the program still runs the same code as when its version was added. If someone changed the code without giving it a new version number, the model gets a red "Needs update" badge, and its details say "This model can\'t run right now".')}
                 </P>
                 <P>
                     {i18n.t('Chap will not run such a model, because its results would be stored under a version whose code is different. You cannot select it for an evaluation or a prediction. Choose another model, or ask your Chap administrator to redeploy that version or release the change as a new version.')}
@@ -88,7 +88,7 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('"Archive" on the Models page hides a configured model from the pickers. As the app puts it, you will still be able to view evaluations for this model, but you will not be able to create new evaluations or predictions. That includes prediction setups that use it, so check those first.')}
+                    {i18n.t('Archive on the Models page hides a configured model from the model pickers. Its evaluations stay, but it cannot run new evaluations or predictions. That includes prediction setups that already use it, so check those first.')}
                 </P>
                 <P>
                     {i18n.t('Archived models come back into view with "Include archived" on the Models page and "Include archived models" on a benchmark.')}

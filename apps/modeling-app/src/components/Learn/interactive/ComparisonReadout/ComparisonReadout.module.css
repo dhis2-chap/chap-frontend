@@ -1,0 +1,40 @@
+/* One row of the Evaluation metrics card: the metric, its score and the comparison with the baseline. */
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding: 8px 10px;
+    border: 1px solid var(--colors-grey300);
+    border-radius: 4px;
+}
+
+.name {
+    flex: 1 1 auto;
+    font-weight: 500;
+}
+
+.score {
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+.comparison {
+    color: var(--colors-grey700);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Same colours as the app: positive is better than the baseline, not necessarily good. */
+.better {
+    color: var(--colors-green800);
+}
+
+.worse {
+    color: var(--colors-red800);
+}
+
+.worked {
+    margin: 0;
+    color: var(--colors-grey800);
+}

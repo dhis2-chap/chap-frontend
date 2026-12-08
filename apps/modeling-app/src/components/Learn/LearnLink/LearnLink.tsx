@@ -3,7 +3,7 @@ import i18n from '@dhis2/d2-i18n';
 import cx from 'classnames';
 import { IconQuestion16, Tooltip } from '@dhis2/ui';
 import { getLearnArticle } from '../registry';
-import { useLearnPanel } from '../LearnPanel/useLearnPanel';
+import { useLearnPanel } from '../LearnProvider';
 import type { LearnArticleId } from '../types';
 import type { ExplanationId } from '../explanations';
 import styles from './LearnLink.module.css';

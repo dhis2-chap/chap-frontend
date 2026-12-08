@@ -11,6 +11,7 @@ import {
     List,
     P,
     Table,
+    Term,
     rich,
 } from '../../blocks';
 import { RankingDemo } from '../../interactive/RankingDemo/RankingDemo';
@@ -76,8 +77,11 @@ export const explanations = {
             <>
                 <P>
                     {rich(
-                        i18n.t('For each period and forecast horizon (how many periods ahead) in the <backtest>backtest</backtest>, Chap takes the median forecast for every organisation unit, turns forecast and reported cases into cases per person, and compares the two orders. The comparison is a <b>Spearman rank correlation</b>. Chap then averages it over the periods and horizons.'),
-                        { backtest: children => <ArticleLink to="backtests">{children}</ArticleLink> },
+                        i18n.t('For each period and <horizon>forecast horizon</horizon> in the <backtest>backtest</backtest>, Chap takes the median forecast for every organisation unit, turns forecast and reported cases into cases per person, and puts the organisation units in order twice, once by the forecast and once by what was reported. It then scores how alike the two orders are, with a standard measure called the <b>Spearman rank correlation</b>, and averages that score over the periods and horizons.'),
+                        {
+                            horizon: children => <Term id="forecast-horizon">{children}</Term>,
+                            backtest: children => <Term id="backtest">{children}</Term>,
+                        },
                     )}
                 </P>
                 <List

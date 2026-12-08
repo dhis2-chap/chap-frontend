@@ -11,6 +11,7 @@ const Content = () => (
         <Explain id="covariates/what-they-are" />
         <Explain id="covariates/required-and-additional" />
         <Explain id="covariates/lag" />
+        <Explain id="covariates/future-weather" />
         <Explain id="covariates/choosing" />
         <Explain id="covariates/in-the-app" />
         <Explain id="covariates/check-adding-covariates" />

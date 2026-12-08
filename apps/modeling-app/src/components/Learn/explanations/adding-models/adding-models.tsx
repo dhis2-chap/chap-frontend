@@ -2,8 +2,8 @@ import i18n from '@dhis2/d2-i18n';
 import {
     AppLink,
     ArticleLink,
-    Callout,
     Check,
+    Flow,
     InTheApp,
     KeyPoints,
     List,
@@ -62,17 +62,71 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Most modeling packages run as a model service, a container that runs next to Chap Core. When it starts, it registers with Chap Core and keeps checking in. Chap Core stores it as a model template, with its version and the exact code it runs.')}
+                    {i18n.t('Most modeling packages run as a model service, a small program of its own that runs on the same server as Chap Core. When it starts, it tells Chap Core that it is there, and Chap Core lists it with its version and the exact code it runs. If the service stops, the model stays in the list, but its evaluations and predictions fail until the service runs again.')}
                 </P>
-                <P>
-                    {i18n.t('Model services are usually built with chapkit, the toolkit the Chap team provides for wrapping a model. chapkit is the supported way, not the only one. A model packaged in another way works too, as long as it answers Chap Core in the same way.')}
-                </P>
-                <P>
-                    {i18n.t('If a model service stops, the model stays in the list, but evaluations and predictions with it fail until the service is back.')}
-                </P>
+                <Flow
+                    label={i18n.t('How a new model reaches the Modeling App')}
+                    steps={[
+                        {
+                            id: 'develop',
+                            title: i18n.t('A model developer makes the model work with Chap'),
+                            place: i18n.t('Their own computer'),
+                            body: (
+                                <P>
+                                    {rich(
+                                        i18n.t('They split the model code into a train and a predict script, describe it in an MLproject file and evaluate it with Chap on example data. <guide>Make your model work with Chap</guide> shows how.'),
+                                        { guide: children => <ArticleLink to="bring-your-model">{children}</ArticleLink> },
+                                    )}
+                                </P>
+                            ),
+                        },
+                        {
+                            id: 'publish',
+                            title: i18n.t('They publish it, and can list it on the Chap Model Marketplace'),
+                            place: i18n.t('GitHub'),
+                            body: (
+                                <P>
+                                    {rich(
+                                        i18n.t('They <publish>package the model as a container image</publish> and publish it. Listing it on the <market>Chap Model Marketplace</market> lets any Chap installation install it with one command.'),
+                                        {
+                                            publish: children => <ArticleLink to="package-and-publish">{children}</ArticleLink>,
+                                            market: children => <ArticleLink to="marketplace-listing">{children}</ArticleLink>,
+                                        },
+                                    )}
+                                </P>
+                            ),
+                        },
+                        {
+                            id: 'install',
+                            title: i18n.t('A Chap administrator installs it'),
+                            place: i18n.t('The Chap Core server'),
+                            body: (
+                                <P>
+                                    {rich(
+                                        i18n.t('The administrator <install>installs the model with chap-admin</install>. The model service starts next to Chap Core, registers there and gets a configuration.'),
+                                        { install: children => <ArticleLink to="install-a-model">{children}</ArticleLink> },
+                                    )}
+                                </P>
+                            ),
+                        },
+                        {
+                            id: 'evaluate',
+                            title: i18n.t('You configure and evaluate it'),
+                            place: i18n.t('The Models and New evaluation pages'),
+                            body: (
+                                <P>
+                                    {rich(
+                                        i18n.t('Add a configuration of your own with New model if you need one. Then <rely>evaluate the model against the baselines</rely> on your data before anyone relies on its forecasts.'),
+                                        { rely: children => <ArticleLink to="adding-models" section="adding-models/before-you-rely">{children}</ArticleLink> },
+                                    )}
+                                </P>
+                            ),
+                        },
+                    ]}
+                />
                 <P>
                     {rich(
-                        i18n.t('Older modeling packages are added another way. Chap Core reads a list of code repositories, each pinned to an exact commit, from its configuration files when it starts. The <baselines>baseline models</baselines> are built into Chap Core and need no installing.'),
+                        i18n.t('Some older modeling packages are listed in Chap Core\'s settings files instead, and the <baselines>baseline models</baselines> are built in. Neither needs installing.'),
                         { baselines: children => <ArticleLink to="baseline-models">{children}</ArticleLink> },
                     )}
                 </P>
@@ -104,13 +158,14 @@ export const explanations = {
                         },
                     ]}
                 />
-                <Callout kind="warning">
-                    <P>
-                        {i18n.t('Verified does not mean that the model forecasts well. The marketplace checks that the model runs, not how good its forecasts are.')}
-                    </P>
-                </Callout>
                 <P>
-                    {i18n.t('A model that is not in the marketplace, such as one your own team built, can be installed from its container image. A model service that registers on its own has no configuration yet. Add one with New model before you can evaluate it.')}
+                    {i18n.t('A model that is not on the marketplace, such as one your own team built, can be installed from its container image. chap-admin then adds one default configuration. A model service that was started by hand has none, so add one with New model before you can evaluate it.')}
+                </P>
+                <P>
+                    {i18n.t('A new version of a modeling package is stored next to the old one, under the same name. Once it has a configuration, it becomes the version that New model offers. The old version is kept, so earlier evaluations still show the version they ran with.')}
+                </P>
+                <P>
+                    {i18n.t('Uninstalling a modeling package hides it from the pickers but does not delete it, so its evaluations stay readable.')}
                 </P>
             </>
         ),
@@ -129,30 +184,18 @@ export const explanations = {
                         { term: i18n.t('Min and max prediction length'), definition: i18n.t('How many periods ahead the model can forecast.') },
                         { term: i18n.t('Required covariates'), definition: i18n.t('Data columns your dataset must have, such as rainfall.') },
                         { term: i18n.t('Allow free additional'), definition: i18n.t('Whether you may add covariates of your own.') },
-                        { term: i18n.t('User options'), definition: i18n.t('The settings you can change, with their defaults. Packages that say which options can be tuned also support automatic tuning.') },
-                        { term: i18n.t('Status'), definition: i18n.t('The authors\' own rating, from Experimental to Production.') },
+                        { term: i18n.t('Requires geo'), definition: i18n.t('Whether the model needs the boundary of each location, its shape on a map.') },
+                        { term: i18n.t('User options'), definition: i18n.t('The settings you can change, with their defaults. If the authors say which settings may be tuned, Chap can also try settings for you.') },
+                        {
+                            term: i18n.t('Status'),
+                            definition: rich(
+                                i18n.t('The authors\' own rating of how ready the model is, from Deprecated and Experimental up to Production. <status>Maturity status</status> explains each one.'),
+                                { status: children => <ArticleLink to="model-status-and-health" section="model-status-and-health/maturity-status">{children}</ArticleLink> },
+                            ),
+                        },
                         { term: i18n.t('Author, organization, contact, documentation and citation'), definition: i18n.t('Who made the model, and where to read more about it.') },
                     ]}
                 />
-            </>
-        ),
-    },
-    'adding-models/versions': {
-        title: () => i18n.t('New versions of a model'),
-        Body: () => (
-            <>
-                <P>
-                    {i18n.t('A new version of a modeling package is stored next to the old one, under the same name. Once it has a configuration, it becomes the version that New model offers. The old version is kept, so earlier evaluations still show the version they ran with.')}
-                </P>
-                <P>
-                    {rich(
-                        i18n.t('Scores belong to the version that ran. "Model updated" on an evaluation means the model now runs another version, so evaluate it again. A red "Needs update" means the code changed without a new version number. <status>Model status and health</status> explains both.'),
-                        { status: children => <ArticleLink to="model-status-and-health">{children}</ArticleLink> },
-                    )}
-                </P>
-                <P>
-                    {i18n.t('Uninstalling a modeling package hides it from the pickers but does not delete it, so its evaluations stay readable.')}
-                </P>
             </>
         ),
     },

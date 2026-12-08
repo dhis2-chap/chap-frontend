@@ -15,6 +15,7 @@ const Content = () => (
         <Explain id="backtest-parameters/future-weather-provider" />
         <Explain id="backtest-parameters/defaults" />
         <Explain id="backtest-parameters/history-needed" />
+        <Explain id="backtest-parameters/what-chap-checks" />
         <Explain id="backtest-parameters/selection-bias-splits" />
         <Explain id="comparing-models/like-with-like" />
         <Explain id="backtest-parameters/choose-before-you-look" />
@@ -43,6 +44,7 @@ export const article: LearnArticle = {
         i18n.t('observed weather'),
         i18n.t('modeling defaults'),
         i18n.t('not enough history'),
+        i18n.t('masked range'),
         i18n.t('horizon'),
     ],
     related: ['backtests', 'comparing-models', 'selection-bias', 'overfitting-and-data-leakage'],

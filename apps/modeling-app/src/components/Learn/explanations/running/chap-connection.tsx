@@ -7,6 +7,8 @@ import {
     ArticleLink,
     Callout,
     Check,
+    Choice,
+    Code,
     Figure,
     InTheApp,
     KeyPoints,
@@ -14,6 +16,7 @@ import {
     P,
     SubSection,
     Table,
+    Terms,
     rich,
 } from '../../blocks';
 import { ChapVersionFeatures, type ChapVersionFeature } from '../../interactive/ChapVersionFeatures/ChapVersionFeatures';
@@ -34,6 +37,7 @@ export const definitions = {
 
 /** The features of the app that need a newer Chap Core than the oldest one it works with. Versions come from the feature gates of the app. */
 const getVersionedFeatures = (): ChapVersionFeature[] => [
+    { id: 'multiModelBacktests', minVersion: FEATURE_MIN_VERSIONS.multiModelBacktests, label: i18n.t('Several models in one evaluation') },
     { id: 'benchmarks', minVersion: FEATURE_MIN_VERSIONS.benchmarks, label: i18n.t('Benchmarks, and the decision support setup built on them') },
     { id: 'backtestParameters', minVersion: FEATURE_MIN_VERSIONS.backtestParameters, label: i18n.t('Backtest parameters on New evaluation') },
     { id: 'backtestTargetColumn', minVersion: FEATURE_MIN_VERSIONS.backtestTargetColumn, label: i18n.t('Target column of an evaluation') },
@@ -98,8 +102,12 @@ export const explanations = {
                     ordered
                     items={[
                         i18n.t('Is the Chap Core URL right, and does it end with /**?'),
-                        i18n.t('Is the Chap server running? Ask whoever runs it.'),
+                        i18n.t('Is the Chap server running? Whoever runs it can open {{url}} on the server, or the same path on the CHAP_BIND_ADDRESS address if one is set. It answers healthy when Chap Core is up.', {
+                            url: 'http://127.0.0.1:8000/health',
+                            interpolation: { escapeValue: false },
+                        }),
                         i18n.t('Does the server need an API token, and was it accepted?'),
+                        i18n.t('Does your user have the F_CHAP_MODELING_APP authority? Only users who have it can use the route the app made. A DHIS2 administrator adds it to your user role in the Users app.'),
                     ]}
                 />
             </>
@@ -111,6 +119,9 @@ export const explanations = {
             <>
                 <P>
                     {i18n.t('A DHIS2 route forwards requests from an app to another server, so the browser never talks to Chap Core directly. The Modeling App uses the route with the code chap. When you add it from the app, it is named Chap Modeling App and only users with the F_CHAP_MODELING_APP authority can use it.')}
+                </P>
+                <P>
+                    {i18n.t('So to use the Modeling App, a user role needs both the Modeling app and the F_CHAP_MODELING_APP authority. A DHIS2 administrator gives them in the Users app.')}
                 </P>
                 <P>
                     {i18n.t('To add or edit the route you need the authority to manage routes in DHIS2. Without it, the page says you do not have permission to add or modify routes.')}
@@ -135,10 +146,16 @@ export const explanations = {
                 </SubSection>
                 <SubSection title={i18n.t('The API token')}>
                     <P>
-                        {i18n.t('Chap API token (optional) is for a Chap server that requires a token. Enter the token configured on the server, or leave it blank if it needs none. New tokens are stored encrypted in DHIS2 on versions that support it.')}
+                        {i18n.t('Chap API token (optional) is for a Chap server that requires a token. Enter the token that whoever runs Chap Core made for the Modeling App, or leave it blank if the server needs none. Every user of the app works through this one token. The app stores it encrypted in DHIS2, which needs DHIS2 2.40.7, 2.41.4, 2.42 or newer. On older versions it cannot set a token.')}
+                    </P>
+                    <P>
+                        {i18n.t('DHIS2 cannot keep an encrypted token when the route is changed. So when you edit a route that has a token, the app asks you to enter the token again, or to remove it.')}
                     </P>
                     <P>
                         {i18n.t('Under Chap settings, Authentication shows whether the server accepted the token. If the server does not report token protection, the page asks you to keep it on a private network or behind a firewall.')}
+                    </P>
+                    <P>
+                        {i18n.t('A token is one shared password. It does not replace keeping Chap Core off the public internet. Keep the server on a private network, and use HTTPS when it must be reached from outside.')}
                     </P>
                 </SubSection>
                 <Callout kind="warning" title={i18n.t('Public access')}>
@@ -146,6 +163,143 @@ export const explanations = {
                         {i18n.t('If the route is shared with all users, the page warns that anyone can use it, which can expose sensitive data. Open Sharing on the route and remove access for All users.')}
                     </P>
                 </Callout>
+            </>
+        ),
+    },
+    'chap-connection/which-address': {
+        title: () => i18n.t('Which address to enter'),
+        Body: () => (
+            <>
+                <P>
+                    {i18n.t('DHIS2 calls Chap Core from the DHIS2 server, not from your browser. So the address must work from where DHIS2 runs. When DHIS2 runs in Docker, localhost means the DHIS2 container itself, not the computer, so it does not reach Chap Core.')}
+                </P>
+                <Choice
+                    label={i18n.t('Where DHIS2 runs')}
+                    group="dhis2-host"
+                    options={[
+                        {
+                            id: 'docker-desktop',
+                            label: i18n.t('In Docker on the same Mac or Windows computer'),
+                            body: (
+                                <>
+                                    <P>
+                                        {i18n.t('Docker Desktop lets a container reach the computer it runs on by the name host.docker.internal. Enter this URL. Chap Core needs no change.')}
+                                    </P>
+                                    <Code>{'http://host.docker.internal:8000/**'}</Code>
+                                </>
+                            ),
+                        },
+                        {
+                            id: 'docker-linux',
+                            label: i18n.t('In Docker on the same Linux computer'),
+                            body: (
+                                <>
+                                    <P>
+                                        {i18n.t('On Linux, use the address of the computer on the Docker network, often {{address}}. The first command shows it.', {
+                                            address: '172.17.0.1',
+                                        })}
+                                    </P>
+                                    <Code>{'ip -4 addr show docker0'}</Code>
+                                    <Code>{'http://172.17.0.1:8000/**'}</Code>
+                                    <P>
+                                        {rich(i18n.t('Chap Core only answers on 127.0.0.1 unless told otherwise. Set <code>CHAP_BIND_ADDRESS</code> to the same address in the .env file of Chap Core, then start Chap Core again with docker compose up -d, with the same -f files as before.'))}
+                                    </P>
+                                    <Code file=".env">{'CHAP_BIND_ADDRESS=172.17.0.1'}</Code>
+                                </>
+                            ),
+                        },
+                        {
+                            id: 'other-server',
+                            label: i18n.t('On another server'),
+                            body: (
+                                <>
+                                    <P>
+                                        {rich(i18n.t('Use the private address of the Chap server, the one DHIS2 reaches over your internal network, and set <code>CHAP_BIND_ADDRESS</code> to that address on the Chap server. The address {{address}} below is made up.', {
+                                            address: '10.0.0.5',
+                                        }))}
+                                    </P>
+                                    <Code>{'http://10.0.0.5:8000/**'}</Code>
+                                    <P>
+                                        {i18n.t('If DHIS2 can only reach Chap Core over the internet, put a reverse proxy with HTTPS in front of Chap Core, set an API token and enter the HTTPS address.')}
+                                    </P>
+                                    <Code>{'https://chap.example.org/**'}</Code>
+                                </>
+                            ),
+                        },
+                    ]}
+                />
+                <Callout kind="warning">
+                    <P>
+                        {rich(
+                            i18n.t('Never set CHAP_BIND_ADDRESS to 0.0.0.0 on a server. <private>Who can reach Chap Core</private> explains why.'),
+                            { private: children => <ArticleLink to="run-chap-core" section="run-chap-core/keep-it-private">{children}</ArticleLink> },
+                        )}
+                    </P>
+                </Callout>
+            </>
+        ),
+    },
+    'chap-connection/token-access': {
+        title: () => i18n.t('What the token allows'),
+        Body: () => (
+            <>
+                <P>
+                    {i18n.t('From Chap Core 2.9.0, each token has a tier. With viewer, users can read results but cannot run anything or open Jobs. With analyst, they can also import data, run evaluations and predictions, and change prediction setups. They cannot add models, change Modeling defaults or signal policies, approve signals or delete anything. Give the Modeling App an admin token, or the single CHAP_API_TOKEN, unless you mean to limit every user.')}
+                </P>
+                <Choice
+                    label={i18n.t('Tier of the route token')}
+                    group="token-tier"
+                    options={[
+                        {
+                            id: 'viewer',
+                            label: i18n.t('viewer'),
+                            body: (
+                                <Terms
+                                    items={[
+                                        {
+                                            term: i18n.t('Works'),
+                                            definition: i18n.t('Lists of datasets, models, evaluations, prediction setups, predictions and signals, and the results and charts of each.'),
+                                        },
+                                        {
+                                            term: i18n.t('Fails'),
+                                            definition: i18n.t('The Jobs page, the data of a dataset and its download, New dataset, New evaluation, running a prediction, and everything that fails for analyst.'),
+                                        },
+                                    ]}
+                                />
+                            ),
+                        },
+                        {
+                            id: 'analyst',
+                            label: i18n.t('analyst'),
+                            body: (
+                                <Terms
+                                    items={[
+                                        {
+                                            term: i18n.t('Works'),
+                                            definition: i18n.t('Everything a viewer can do, plus the Jobs page, New dataset, New evaluation, running predictions, and creating and changing prediction setups.'),
+                                        },
+                                        {
+                                            term: i18n.t('Fails'),
+                                            definition: i18n.t('New model and new configurations, Modeling defaults, creating or changing signal policies and choosing one for a prediction setup, approving and declining signals, renaming evaluations, and every delete.'),
+                                        },
+                                    ]}
+                                />
+                            ),
+                        },
+                        {
+                            id: 'admin',
+                            label: i18n.t('admin'),
+                            body: (
+                                <P>
+                                    {i18n.t('Everything works. The single CHAP_API_TOKEN of a Chap server is an admin token.')}
+                                </P>
+                            ),
+                        },
+                    ]}
+                />
+                <P>
+                    {i18n.t('If some actions fail with a permission error while others work, the route token has a tier that does not allow them.')}
+                </P>
             </>
         ),
     },
@@ -188,7 +342,7 @@ export const explanations = {
                         [
                             i18n.t('Modeling defaults'),
                             i18n.t('Default metrics, which rank models in the order listed, the default baseline model, and weekly and monthly backtest defaults. They apply to everyone using this Chap server.'),
-                            i18n.t('Anyone who can use the Modeling App. Agree on changes as a team.'),
+                            i18n.t('Anyone who can use the Modeling App, if the route token is an admin token or the server needs none. Agree on changes as a team.'),
                         ],
                         [
                             i18n.t('Data Pruning'),

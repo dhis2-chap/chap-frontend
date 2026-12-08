@@ -19,13 +19,21 @@ WORKDIR /work
 COPY .Rprofile renv.lock ./
 COPY renv/ renv/
 RUN Rscript -e "renv::restore(prompt = FALSE)"
-COPY . .`;
+COPY . .
+
+# The commit the image is built from, reported by the service. The publish workflow sets it.
+ARG GIT_REVISION=""
+ENV GIT_REVISION=\${GIT_REVISION}`;
 
 const DOCKERFILE_PY = `FROM ghcr.io/dhis2-chap/chapkit-py-cli:latest
 WORKDIR /work
 COPY pyproject.toml ./
 RUN uv pip install --python /app/.venv/bin/python -r pyproject.toml
-COPY . .`;
+COPY . .
+
+# The commit the image is built from, reported by the service. The publish workflow sets it.
+ARG GIT_REVISION=""
+ENV GIT_REVISION=\${GIT_REVISION}`;
 
 const GIT_PUSH = 'git add -A && git commit -m "Package the model as a Docker image" && git push';
 
@@ -82,7 +90,8 @@ export const explanations = {
                                 <P>
                                     {rich(i18n.t('The Dockerfile installs the packages before it copies the scripts, so editing a script does not reinstall them. It expects the files that recorded the packages, <code>renv.lock</code> with <code>.Rprofile</code> and the <code>renv</code> folder for R, or <code>pyproject.toml</code> for Python.'))}
                                 </P>
-                                <ByLanguage r={<Code>{DOCKERFILE_R}</Code>} python={<Code>{DOCKERFILE_PY}</Code>} />
+                                <ByLanguage r={<Code file="Dockerfile">{DOCKERFILE_R}</Code>} python={<Code file="Dockerfile">{DOCKERFILE_PY}</Code>} />
+                                <P>{i18n.t('The last two lines record the commit the image is built from. Chap Core and the marketplace use it to check which code runs, and do not accept an image without it. The publish workflow fills it in.')}</P>
                             </>
                         ),
                     },
@@ -91,7 +100,7 @@ export const explanations = {
                         body: (
                             <>
                                 <P>{i18n.t('From your model\'s folder, build and start the image. The first build takes a few minutes.')}</P>
-                                <Code>docker compose up --build</Code>
+                                <Code>{'docker compose up --build'}</Code>
                                 <P>{i18n.t('The model now answers at localhost port 9090. In another terminal, check that Chap can use it.')}</P>
                                 <Code>{EVAL_IMAGE}</Code>
                                 <P>
@@ -126,8 +135,8 @@ export const explanations = {
                         title: i18n.t('Publish a fixed version'),
                         body: (
                             <>
-                                <P>{i18n.t('Push a tag to publish a version that does not move. The image then also gets the tag 1.0.0.')}</P>
-                                <Code>git tag v1.0.0 && git push --tags</Code>
+                                <P>{i18n.t('Set the version in the MLproject file, such as 1.0.0, and push it. Then push a tag with the same number and a v in front. The image then also gets the tag 1.0.0. For every later change, raise the version and tag again.')}</P>
+                                <Code>{'git tag v1.0.0 && git push --tags'}</Code>
                                 <P>
                                     {rich(
                                         i18n.t('A Chap administrator can now <install>install the model</install> from the image. To make it available to every Chap installation, <list>list it on the Chap Model Marketplace</list>.'),

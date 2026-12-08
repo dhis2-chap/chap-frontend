@@ -5,13 +5,16 @@ import {
     Callout,
     Check,
     Example,
+    Figure,
     InTheApp,
     KeyPoints,
     P,
     SubSection,
     Table,
+    Term,
     rich,
 } from '../../blocks';
+import { ComparisonReadout } from '../../interactive/ComparisonReadout/ComparisonReadout';
 import type { Definition, Explanation } from '../types';
 
 export const definitions = {
@@ -60,15 +63,14 @@ export const explanations = {
                     {i18n.t('Some metrics look only at the median. Others look at the whole forecast, or at one of its bands. Both kinds are useful, but they answer different questions.')}
                 </P>
                 <Table
-                    head={['', i18n.t('Deterministic'), i18n.t('Probabilistic')]}
+                    head={['', i18n.t('Median only'), i18n.t('Whole forecast or a band')]}
                     rows={[
-                        [i18n.t('Looks at'), i18n.t('The median only'), i18n.t('The whole forecast, or a band')],
                         [i18n.t('Examples'), i18n.t('MAE, RMSE, MAPE'), i18n.t('CRPS, coverage, Winkler score')],
-                        [i18n.t('Does not see'), i18n.t('Whether the model was honest about how unsure it was'), i18n.t('CRPS misses nothing. Coverage and the Winkler score see one band only, not the median.')],
+                        [i18n.t('What it cannot see'), i18n.t('Whether the band was too wide or too narrow'), i18n.t('Coverage and the Winkler score check a band and ignore the median. CRPS sees both.')],
                     ]}
                 />
                 <P>
-                    {i18n.t('Two models can have the same median and very different bands. A deterministic metric gives them the same score. A probabilistic one can tell them apart.')}
+                    {i18n.t('Two models can have the same median and very different bands. A median-only metric gives them the same score. A whole-forecast metric can tell them apart.')}
                 </P>
             </>
         ),
@@ -86,6 +88,9 @@ export const explanations = {
                         [i18n.t('How far off was the median, as a share of what was reported?'), <ArticleLink key="mape" to="mape">{i18n.t('MAPE')}</ArticleLink>],
                         [i18n.t('How often did the reported value land inside the band?'), <ArticleLink key="coverage" to="coverage">{i18n.t('Coverage')}</ArticleLink>],
                         [i18n.t('Was the band narrow and still right?'), <ArticleLink key="winkler" to="winkler-score">{i18n.t('Winkler score')}</ArticleLink>],
+                        [i18n.t('Does the model lean too high or too low, again and again?'), <ArticleLink key="sample-bias" to="sample-bias">{i18n.t('Ratio Above Truth')}</ArticleLink>],
+                        [i18n.t('Does the forecast put the places in the right order, from most to least affected?'), <ArticleLink key="ranking" to="org-unit-ranking">{i18n.t('Org Unit Ranking')}</ArticleLink>],
+                        [i18n.t('Would a signal policy have caught real outbreaks, without too many false alarms?'), <ArticleLink key="outbreak" to="outbreak-metrics">{i18n.t('Outbreak detection metrics')}</ArticleLink>],
                     ]}
                 />
                 <P>
@@ -104,7 +109,10 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Unless your administrator has changed them, Chap shows these six first, in this order. The ones marked (log1p) are on the log scale, log(1 + cases).')}
+                    {rich(
+                        i18n.t('Unless your administrator has changed them, Chap shows these six first, in this order. The ones marked (log1p) look at how many times too high or too low a forecast was, not at how many cases apart, so small and large districts count about the same. <logscale>The log scale</logscale> explains how.'),
+                        { logscale: children => <ArticleLink to="metrics" section="metrics/log-scale">{children}</ArticleLink> },
+                    )}
                 </P>
                 <Table
                     head={[i18n.t('Metric'), i18n.t('Better')]}
@@ -119,8 +127,11 @@ export const explanations = {
                 />
                 <P>
                     {rich(
-                        i18n.t('Most metrics are errors, so <b>lower is better</b>. Coverage is the main exception. It is the share of reported values inside a band, and <b>higher is better, up to a target</b> of 0.8 for the 80% band and 0.5 for the 50% band. A few others are best <b>close to a target</b>, such as Ratio Above Truth, which should be near 0.5 (see <bias>sample bias</bias>).'),
-                        { bias: children => <ArticleLink to="sample-bias">{children}</ArticleLink> },
+                        i18n.t('Most metrics are errors, so <b>lower is better</b>. A few are not. <ranking>Org Unit Ranking</ranking> is <b>higher is better</b>. Coverage is the share of reported values inside a band, and <b>higher is better, up to a target</b> of 0.8 for the 80% band and 0.5 for the 50% band. Ratio Above Truth is best <b>close to a target</b> of 0.5 (see <bias>sample bias</bias>).'),
+                        {
+                            ranking: children => <ArticleLink to="org-unit-ranking">{children}</ArticleLink>,
+                            bias: children => <ArticleLink to="sample-bias">{children}</ArticleLink>,
+                        },
                     )}
                 </P>
                 <P>
@@ -135,13 +146,43 @@ export const explanations = {
             </>
         ),
     },
+    'metrics/compared-with-baseline': {
+        title: () => i18n.t('The number next to each score'),
+        Body: () => (
+            <>
+                <P>
+                    {rich(
+                        i18n.t('Next to each score the <b>Evaluation metrics</b> widget shows how the model did against a <baseline>baseline model</baseline> on the same data, for example +20% vs 0.52. The 0.52 is the baseline\'s own score. Choose another model under <b>Compare with</b>, or <b>No comparison</b> to hide it.'),
+                        { baseline: children => <Term id="baseline-model">{children}</Term> },
+                    )}
+                </P>
+                <Table
+                    head={[i18n.t('Metrics'), i18n.t('How to read the number')]}
+                    rows={[
+                        [i18n.t('CRPS, MAE, RMSE, MAPE and the Winkler scores'), i18n.t('Percentage better or worse than the baseline. +20% means 20% better, -20% means 20% worse.')],
+                        [i18n.t('Coverage and Ratio Above Truth'), i18n.t('How much closer to the target than the baseline, as a plain number such as +0.1. Positive means closer.')],
+                        [i18n.t('Org Unit Ranking'), i18n.t('How much higher the score is than the baseline\'s, as a plain number such as +0.2. Positive means the places are put in a better order.')],
+                    ]}
+                />
+                <Figure caption={i18n.t('Made-up scores. CRPS (log1p) is lower-is-better, so a model below the baseline shows a positive percentage.')}>
+                    <ComparisonReadout kind="skill_ratio" direction="lower" defaultScore={0.4} defaultReference={0.5} metricName={i18n.t('CRPS (log1p)')} />
+                </Figure>
+                <Figure caption={i18n.t('Made-up scores. Coverage 10-90 aims for 0.8, so the number says how much closer to 0.8 the model is. Move the model above 0.8 and it counts as on target.')}>
+                    <ComparisonReadout kind="target_distance" target={0.8} targetBehavior="at_least" defaultScore={0.7} defaultReference={0.6} metricName={i18n.t('Coverage 10-90')} />
+                </Figure>
+                <P>
+                    {i18n.t('Green and positive always means better than the baseline, whichever way the metric itself goes.')}
+                </P>
+            </>
+        ),
+    },
     'metrics/log-scale': {
         title: () => i18n.t('The log scale (log1p)'),
         Body: () => (
             <>
                 <P>
                     {rich(
-                        i18n.t('Metrics with <b>(log1p)</b> in the name are calculated on log(1 + cases) instead of on cases. Both the forecast and the reported value are transformed first. The 1 is added so that zero cases still works.'),
+                        i18n.t('Metrics with <b>(log1p)</b> in the name look at how many times too high or too low a forecast was, not how many cases apart. Chap does this by turning every number into log(1 + cases) before scoring. The 1 is added so that periods with zero cases still work.'),
                     )}
                 </P>
                 <P>
@@ -172,7 +213,7 @@ export const explanations = {
             <InTheApp>
                 <P>
                     {rich(
-                        i18n.t('Open an evaluation from <evaluations>Evaluations</evaluations> to see the <b>Evaluation metrics</b> card. Benchmark tables on the <benchmarks>Benchmarks</benchmarks> page show one column per metric.'),
+                        i18n.t('Open an evaluation from <evaluations>Evaluations</evaluations> to see the <b>Evaluation metrics</b> widget. Benchmark tables on the <benchmarks>Benchmarks</benchmarks> page show one column per metric.'),
                         {
                             evaluations: children => <AppLink to="/evaluate">{children}</AppLink>,
                             benchmarks: children => <AppLink to="/evaluate/benchmarks">{children}</AppLink>,
@@ -183,6 +224,12 @@ export const explanations = {
                     {rich(
                         i18n.t('An administrator can choose which metrics are shown first, and in which order, in <defaults>Settings, Modeling defaults</defaults>. The order also decides which metric models are ranked by.'),
                         { defaults: children => <AppLink to="/settings/modeling-defaults">{children}</AppLink> },
+                    )}
+                </P>
+                <P>
+                    {rich(
+                        i18n.t('When you <tuning>tune a model</tuning>, Chap scores each configuration it tries by the first metric in this order that tuning can use. That is CRPS (log1p) unless someone changed the order.'),
+                        { tuning: children => <ArticleLink to="configurations-and-tuning">{children}</ArticleLink> },
                     )}
                 </P>
             </InTheApp>
@@ -220,7 +267,7 @@ export const explanations = {
                 items={[
                     i18n.t('A metric turns every forecast and reported value of an evaluation into one number.'),
                     i18n.t('MAE, RMSE and MAPE look at the median only. CRPS, coverage and the Winkler score look at the whole forecast or a band.'),
-                    i18n.t('Most metrics are lower-is-better. Coverage should reach its target, and a few others, such as Ratio Above Truth, should be close to one.'),
+                    i18n.t('Most metrics are lower-is-better. Coverage should reach its target, and a few others should be close to a set value, such as 0.5 for Ratio Above Truth.'),
                     i18n.t('Read every score against a baseline on the same data, then look at the plots.'),
                 ]}
             />

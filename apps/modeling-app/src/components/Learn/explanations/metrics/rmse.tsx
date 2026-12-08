@@ -19,7 +19,7 @@ import type { Definition, Explanation } from '../types';
 export const definitions = {
     rmse: {
         term: () => i18n.t('RMSE (root mean squared error)'),
-        definition: () => i18n.t('The square root of the average squared miss of the median forecast, in cases. Big misses count more than in MAE.'),
+        definition: () => i18n.t('How far the median forecast was off, in cases, like MAE, but big misses count extra.'),
         article: 'rmse',
     },
 } satisfies Record<string, Definition>;
@@ -102,8 +102,14 @@ export const explanations = {
             <InTheApp>
                 <P>
                     {rich(
-                        i18n.t('RMSE is one of the default metrics in the <b>Evaluation metrics</b> card of an <evaluations>evaluation</evaluations> and in benchmark tables. By default it comes right after MAE, so you can read the two together. Lower is better.'),
+                        i18n.t('RMSE is one of the default metrics in the <b>Evaluation metrics</b> widget of an <evaluations>evaluation</evaluations> and in benchmark tables. By default it comes right after MAE, so you can read the two together. Lower is better.'),
                         { evaluations: children => <AppLink to="/evaluate">{children}</AppLink> },
+                    )}
+                </P>
+                <P>
+                    {rich(
+                        i18n.t('The number next to the score, such as +20% vs 14, says how much better or worse the model did than a baseline model. See <compare>the number next to each score</compare>.'),
+                        { compare: children => <ArticleLink to="metrics" section="metrics/compared-with-baseline">{children}</ArticleLink> },
                     )}
                 </P>
             </InTheApp>

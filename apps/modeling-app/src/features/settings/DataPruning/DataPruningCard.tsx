@@ -11,6 +11,7 @@ import { DataElementSelector, DataElement } from './DataElementSelector';
 import { ConfirmPruningModal } from './ConfirmPruningModal';
 import { PruningResultsModal } from './PruningResultsModal';
 import { useDataPruning, PruningResult } from './hooks/useDataPruning';
+import { LearnLink } from '@/components/Learn';
 import styles from './DataPruningCard.module.css';
 
 const MAX_DATA_ELEMENTS = 10;
@@ -141,6 +142,13 @@ export const DataPruningCard = () => {
                         <h2>{i18n.t('Prune data values')}</h2>
                         <p className={styles.description}>
                             {i18n.t('Select data elements whose data values you want to permanently delete across all organisation units and time periods.', { max: MAX_DATA_ELEMENTS })}
+                        </p>
+                        <p className={styles.description}>
+                            <LearnLink
+                                article="chap-connection"
+                                section="chap-connection/settings"
+                                label={i18n.t('Before you prune data')}
+                            />
                         </p>
                     </div>
 

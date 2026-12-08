@@ -25,7 +25,7 @@ export const SchedulingWidget = ({
                 header={(
                     <span className={styles.headerTitle}>
                         {i18n.t('Scheduling')}
-                        <LearnLink article="prediction-setups" variant="icon" />
+                        <LearnLink article="prediction-setups" section="prediction-setups/dashboard" variant="icon" />
                     </span>
                 )}
                 noncollapsible

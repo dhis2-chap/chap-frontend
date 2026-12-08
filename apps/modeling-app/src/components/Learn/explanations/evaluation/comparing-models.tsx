@@ -39,12 +39,12 @@ export const explanations = {
                 </P>
                 <P>
                     {rich(
-                        i18n.t('Models run on the same dataset, target column and backtest parameters are grouped in one <b>benchmark</b> on the <benchmarks>Benchmarks</benchmarks> page, whatever you name the runs. Benchmarks need Chap Core 2.4 or newer. <params>Backtest parameters</params> explains the settings.'),
-                        {
-                            benchmarks: children => <AppLink to="/evaluate/benchmarks">{children}</AppLink>,
-                            params: children => <ArticleLink to="backtest-parameters">{children}</ArticleLink>,
-                        },
+                        i18n.t('Models run on the same dataset, target column and backtest parameters are grouped in one <b>benchmark</b> on the <benchmarks>Benchmarks</benchmarks> page, whatever you name the runs. Benchmarks need Chap Core 2.4 or newer.'),
+                        { benchmarks: children => <AppLink to="/evaluate/benchmarks">{children}</AppLink> },
                     )}
+                </P>
+                <P>
+                    {i18n.t('The same dataset means the same saved dataset in Chap. Importing the same data again creates a new dataset, and its evaluations land in a new benchmark. Every backtest parameter must match too, including the future-weather provider and the number of training runs.')}
                 </P>
                 <Callout kind="warning">
                     <P>
@@ -70,7 +70,10 @@ export const explanations = {
 
                 <SubSection title={i18n.t('Compare with baseline')}>
                     <P>
-                        {i18n.t('Chap Core runs its simple baseline models on every benchmark by itself. Tick Compare with baseline and choose the one to compare with. It starts at the Default baseline model from the modeling defaults, which is Seasonal shift persistence unless someone changed it.')}
+                        {rich(
+                            i18n.t('Chap Core runs its simple baseline models on every benchmark by itself. Tick Compare with baseline and choose the one to compare with. It starts at the Default baseline model from the modeling defaults, see <baselines>Baseline models</baselines>.'),
+                            { baselines: children => <ArticleLink to="baseline-models" section="baseline-models/how-chap-runs-them">{children}</ArticleLink> },
+                        )}
                     </P>
                     <P>
                         {i18n.t('The table then shows how each run did compared with the baseline. Positive means better than the baseline, negative means worse. For error scores such as CRPS, MAE and RMSE this is the relative improvement.')}
@@ -85,7 +88,7 @@ export const explanations = {
                     </Example>
                     <P>
                         {rich(
-                            i18n.t('Coverage has a target instead, so it is compared by how much closer to the target it is than the baseline. For Coverage 10-90 the target is 80%, and anything from 80% up reaches it. A model at 78% beats a baseline at 70%, because it is closer to 80%. A model at 85% and one at 95% count as equal. See <coverage>Coverage</coverage>.'),
+                            i18n.t('Coverage is compared in another way, because it has a target. Coverage 10-90 should be 0.8, meaning 8 in 10 reported values inside the 80% band, and anything from 0.8 up counts as on target. The table shows how much closer to 0.8 the model got than the baseline. Made-up example. The baseline is at 0.70, 0.10 short of the target, and the model at 0.78, 0.02 short, so the model is 0.08 closer and the table shows +0.08. Two models at 0.85 and 0.95 are both on target and count as equal. See <coverage>Coverage</coverage>.'),
                             { coverage: children => <ArticleLink to="coverage">{children}</ArticleLink> },
                         )}
                     </P>
@@ -126,7 +129,7 @@ export const explanations = {
             <>
                 <P>
                     {rich(
-                        i18n.t('The default metrics are shown first on benchmarks and evaluations, and rank models in the order listed. They are set under Metrics in <defaults>Modeling defaults</defaults> and apply to everyone using the Chap server. Unless changed, the first is CRPS (log1p), CRPS on a scale that keeps large districts from drowning out small ones. Show all metrics shows the rest, and <metrics>Metrics</metrics> explains them.'),
+                        i18n.t('The default metrics are the columns shown first on benchmarks and evaluations, in the order listed. The first one is the metric the decision support setup sorts by and the selection bias summary uses. They are set under Metrics in <defaults>Modeling defaults</defaults> and apply to everyone using the Chap server. Unless changed, the first is CRPS (log1p), CRPS on a scale that keeps large districts from drowning out small ones. Show all metrics shows the rest, and <metrics>Metrics</metrics> explains them.'),
                         {
                             defaults: children => <AppLink to="/settings/modeling-defaults">{children}</AppLink>,
                             metrics: children => <ArticleLink to="metrics">{children}</ArticleLink>,

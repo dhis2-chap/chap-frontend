@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { LearnNav } from '@/components/Learn/LearnNav';
+import { LearnNav } from './LearnNav';
 import styles from './LearnPage.module.css';
 
 export const LearnLayout = ({ children }: { children: ReactNode }) => (

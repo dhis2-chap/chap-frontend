@@ -16,8 +16,6 @@ import { LearnLink } from '@/components/Learn';
 import { BacktestDefaultsFields } from './BacktestDefaultsFields';
 import styles from './ModelingDefaults.module.css';
 
-const CUSTOM_METRICS_GUIDE_URL = 'https://chap.dhis2.org/chap-modeling-platform/contributor/creating_custom_metrics/';
-
 const settingsSchema = z.object({
     metricSortOrder: z.array(z.string()),
     selectedMetrics: z.array(z.string()).min(1, i18n.t('Select at least one metric')),
@@ -111,9 +109,7 @@ const DefaultsForm = ({ data }: { data: Awaited<ReturnType<typeof loadDefaults>>
                     <p className={styles.description}>
                         {i18n.t('The default metrics are shown first on benchmarks and evaluations, and rank models in the order listed.')}
                         {' '}
-                        <a className={styles.link} href={CUSTOM_METRICS_GUIDE_URL} target="_blank" rel="noopener noreferrer">
-                            {i18n.t('Learn how to add custom metrics')}
-                        </a>
+                        <LearnLink article="extend-chap-core" section="extend-chap-core/steps" label={i18n.t('Learn how to add custom metrics')} />
                     </p>
                     <Controller
                         name="selectedMetrics"

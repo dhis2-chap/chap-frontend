@@ -47,8 +47,8 @@ export const explanations = {
                 <Table
                     head={[i18n.t('Metric'), i18n.t('Band'), i18n.t('Target')]}
                     rows={[
-                        [i18n.t('Coverage 10-90'), i18n.t('80% band, from the 10th to the 90th percentile'), '0.8'],
-                        [i18n.t('Coverage 25-75'), i18n.t('50% band, from the 25th to the 75th percentile'), '0.5'],
+                        [i18n.t('Coverage 10-90'), i18n.t('The 80% band. Its edges are the 10th and the 90th of every 100 possible values, sorted from low to high, hence 10-90.'), '0.8'],
+                        [i18n.t('Coverage 25-75'), i18n.t('The 50% band. Its edges are the 25th and the 75th of every 100 possible values, hence 25-75.'), '0.5'],
                     ]}
                 />
                 <Example>
@@ -113,7 +113,7 @@ export const explanations = {
             <InTheApp>
                 <P>
                     {rich(
-                        i18n.t('Coverage 10-90 is one of the default metrics in the <b>Evaluation metrics</b> card of an <evaluations>evaluation</evaluations>, shown with "target 0.8" next to it. When the score is more than 0.15 below its target, it is shown in a warning colour. Coverage 25-75 appears under <b>Show all metrics</b>.'),
+                        i18n.t('Coverage 10-90 is one of the default metrics in the <b>Evaluation metrics</b> widget of an <evaluations>evaluation</evaluations>, shown with "target 0.8" next to it. When the score is more than 0.15 below its target, it is shown in a warning colour. Coverage 25-75 appears under <b>Show all metrics</b>.'),
                         { evaluations: children => <AppLink to="/evaluate">{children}</AppLink> },
                     )}
                 </P>

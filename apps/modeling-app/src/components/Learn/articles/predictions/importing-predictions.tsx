@@ -24,7 +24,7 @@ const Content = () => (
 export const article: LearnArticle = {
     id: 'importing-predictions',
     topic: 'predictions',
-    order: 4,
+    order: 3,
     title: () => i18n.t('Importing predictions'),
     summary: () => i18n.t('How to send a prediction run to DHIS2 data elements, with its quantiles, signal outputs and the option to clear old values.'),
     keywords: () => [

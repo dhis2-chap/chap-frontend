@@ -6,6 +6,8 @@ import {
     Callout,
     Check,
     Figure,
+    Flow,
+    type FlowStep,
     InTheApp,
     KeyPoints,
     List,
@@ -13,7 +15,6 @@ import {
     SubSection,
     rich,
 } from '../../blocks';
-import { ChapFlow, type ChapFlowStep } from '../../interactive/ChapFlow/ChapFlow';
 import type { Definition, Explanation } from '../types';
 
 export const definitions = {
@@ -24,7 +25,7 @@ export const definitions = {
     },
 } satisfies Record<string, Definition>;
 
-const getSteps = (): ChapFlowStep[] => {
+const getSteps = (): FlowStep[] => {
     const setup = i18n.t('Decision support setup');
     const after = i18n.t('After the setup');
     return [
@@ -87,7 +88,7 @@ export const explanations = {
             <>
                 <P>
                     {rich(
-                        i18n.t('A setup is <b>the decision to support, its data and the backtest parameters</b> its models are evaluated with. Every model in a setup is tested on the same data in the same way, so their scores can be compared fairly.'),
+                        i18n.t('A setup is <b>a decision, the data for it and the backtest parameters</b>. The decision is what the forecasts should help you do, for example when to send extra malaria tests to each district. The backtest parameters are the rules for testing models on past data, such as how far ahead to forecast. Every model in a setup is tested on the same data with the same rules, so their scores can be compared fairly.'),
                     )}
                 </P>
                 <P>
@@ -95,8 +96,11 @@ export const explanations = {
                 </P>
                 <P>
                     {rich(
-                        i18n.t('The setup does not keep anything of its own. It reads what exists in Chap Core, so anyone can pick up a setup where someone else left off. Its data is a normal dataset, and its evaluations show as a benchmark on the <benchmarks>Benchmarks</benchmarks> page.'),
-                        { benchmarks: children => <AppLink to="/evaluate/benchmarks">{children}</AppLink> },
+                        i18n.t('A setup is not saved as a separate record. It is made of a dataset and its evaluations, which anyone with access can open, so anyone can pick it up where someone else left off. The decision you name becomes the name of its dataset, which is listed on <datasets>Datasets</datasets>. Its evaluations show as one benchmark on the <benchmarks>Benchmarks</benchmarks> page.'),
+                        {
+                            datasets: children => <AppLink to="/datasets">{children}</AppLink>,
+                            benchmarks: children => <AppLink to="/evaluate/benchmarks">{children}</AppLink>,
+                        },
                     )}
                 </P>
             </>
@@ -128,7 +132,7 @@ export const explanations = {
         Body: () => (
             <>
                 <Figure caption={i18n.t('Choose a step to see what you do there. The last box, marked with an arrow, is what the three steps make.')}>
-                    <ChapFlow steps={getSteps()} label={i18n.t('The steps of a decision support setup')} />
+                    <Flow steps={getSteps()} label={i18n.t('The steps of a decision support setup')} />
                 </Figure>
                 <P>
                     {i18n.t('The list of setups shows a tag for where each one is waiting. Not evaluated, Evaluating, Ready for a prediction setup, or Has a prediction setup.')}
@@ -136,7 +140,7 @@ export const explanations = {
                 <P>
                     {rich(
                         i18n.t('Evaluations can take a while. You can leave the page; the results will be there when you come back. The <jobs>Jobs</jobs> page shows the progress.'),
-                        { jobs: children => <ArticleLink to="jobs">{children}</ArticleLink> },
+                        { jobs: children => <AppLink to="/jobs">{children}</AppLink> },
                     )}
                 </P>
             </>
@@ -183,7 +187,7 @@ export const explanations = {
                 </P>
                 <SubSection title={i18n.t('Copy the setup')}>
                     <P>
-                        {i18n.t('To try other parameters, for example forecasting two months ahead in place of three, open the Evaluate step and choose Copy setup with other backtest parameters under Backtest parameters. The button shows once the setup has its first evaluation. The copy keeps the decision and the data, and gets results of its own. It is saved as a setup of its own with its first evaluation.')}
+                        {i18n.t('To try other parameters, for example two months ahead in place of three, choose Copy setup with other backtest parameters on the Evaluate step. The button shows once the setup has its first evaluation. The copy keeps the decision and the data, and gets results of its own.')}
                     </P>
                     <P>
                         {i18n.t('If the same data already has a setup with those parameters, the app tells you, so you can add models to that one in place of making a twin.')}
@@ -210,7 +214,7 @@ export const explanations = {
             <InTheApp>
                 <P>
                     {rich(
-                        i18n.t('Once turned on, open <guided>Decision support setup (experimental)</guided> in the menu. An evaluation that is not yet in a prediction setup also has Continue in decision support setup under Quick actions. Everything the setup makes is also in the menu, under <datasets>Datasets</datasets>, <benchmarks>Benchmarks</benchmarks> and <predict>Predict</predict>.'),
+                        i18n.t('Once turned on, open <guided>Decision support setup (experimental)</guided> in the menu. An evaluation that is not yet in a prediction setup also has Continue in decision support setup under Quick actions, unless you opened it from a setup. Everything the setup makes is also in the menu, under <datasets>Datasets</datasets>, <benchmarks>Benchmarks</benchmarks> and <predict>Predict</predict>.'),
                         {
                             guided: children => <AppLink to="/guided">{children}</AppLink>,
                             datasets: children => <AppLink to="/datasets">{children}</AppLink>,

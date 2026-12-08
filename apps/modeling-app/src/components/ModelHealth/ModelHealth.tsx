@@ -51,7 +51,7 @@ export const ModelHealthNotice = ({ model, showLearnLink = false }: NoticeProps)
                 {showLearnLink && (
                     <>
                         {' '}
-                        <LearnLink article="model-status-and-health" />
+                        <LearnLink article="model-status-and-health" section="model-status-and-health/needs-update" />
                     </>
                 )}
             </NoticeBox>

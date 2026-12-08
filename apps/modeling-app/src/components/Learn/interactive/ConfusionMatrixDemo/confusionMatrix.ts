@@ -19,7 +19,7 @@ export type Confusion = {
     fp: number;
     /** Outbreaks that were missed. */
     fn: number;
-    /** Quiet periods left quiet. */
+    /** Periods without an outbreak that raised no signal. */
     tn: number;
 };
 
@@ -67,5 +67,5 @@ export const sensitivity = (c: Confusion) => ratio(c.tp, c.tp + c.fn);
 /** Share of signals that were outbreaks. */
 export const ppv = (c: Confusion) => ratio(c.tp, c.tp + c.fp);
 
-/** Share of quiet periods that stayed quiet. */
+/** Of all periods without an outbreak, the share that raised no signal: TN / (TN + FP). */
 export const specificity = (c: Confusion) => ratio(c.tn, c.tn + c.fp);

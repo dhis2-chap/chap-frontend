@@ -27,6 +27,7 @@ import cn from 'classnames';
 import { AuthorAssessedStatus, type ModelSpecRead } from '@dhis2-chap/ui';
 import { toDataTestKey } from '@/utils/dataTestKey';
 import { ModelCommit } from '@/components/ModelCommit';
+import { LearnLink } from '@/components/Learn';
 import styles from './ModelSelectionModal.module.css';
 import { ModelHealthBadge, ModelHealthNotice } from '@/components/ModelHealth/ModelHealth';
 import { hasRevisionMismatch } from '@/utils/modelHealth';
@@ -428,7 +429,11 @@ export const ModelSelectionModal = (props: Props) => {
 
                                         {hasAuthorNote && (
                                             <div className={styles.authorNote}>
-                                                <span className={styles.authorNoteLabel}>{i18n.t('Author note')}</span>
+                                                <span className={styles.authorNoteLabel}>
+                                                    {i18n.t('Author note')}
+                                                    {' '}
+                                                    <LearnLink article="adding-models" section="adding-models/what-authors-describe" variant="icon" />
+                                                </span>
                                                 {focusedModel.authorNote}
                                             </div>
                                         )}

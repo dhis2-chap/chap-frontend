@@ -12,6 +12,7 @@ const Content = () => (
         <Explain id="datasets/column-names" />
         <Explain id="datasets/periods-and-locations" />
         <Explain id="datasets/history" />
+        <Explain id="backtest-parameters/history-needed" />
         <Explain id="datasets/masked-ranges" />
         <Explain id="datasets/check-the-data" />
         <Explain id="datasets/in-the-app" />

@@ -2,9 +2,9 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import cx from 'classnames';
 import { groupIntoPhases, moveIndex, numberSteps } from './flowLayout';
-import styles from './ChapFlow.module.css';
+import styles from './Flow.module.css';
 
-export type ChapFlowStep = {
+export type FlowStep = {
     id: string;
     title: string;
     /** Optional group name shown in front of consecutive steps, such as "Data" or "Predict". */
@@ -18,7 +18,7 @@ export type ChapFlowStep = {
 };
 
 type Props = {
-    steps: ChapFlowStep[];
+    steps: FlowStep[];
     /** Names the diagram for screen readers. */
     label: string;
     initialStepId?: string;
@@ -28,7 +28,7 @@ type Props = {
  * A path of numbered steps, optionally ending in a result. Choosing a step shows what happens there
  * and where to find it. The steps wrap to fit narrow panels; arrow keys move between them.
  */
-export const ChapFlow = ({ steps, label, initialStepId }: Props) => {
+export const Flow = ({ steps, label, initialStepId }: Props) => {
     const initialIndex = Math.max(0, steps.findIndex(step => step.id === initialStepId));
     const [selected, setSelected] = useState(initialIndex);
     const buttons = useRef<(HTMLButtonElement | null)[]>([]);

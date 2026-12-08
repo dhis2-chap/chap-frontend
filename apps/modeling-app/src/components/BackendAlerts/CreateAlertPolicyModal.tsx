@@ -28,6 +28,8 @@ import { useCreateAlertPolicy } from '@/hooks/useAlertPolicies';
 import { useThresholdStrategies } from '@/hooks/useThresholdStrategies';
 import { getChapErrorMessage } from '@/utils/chapErrors';
 import { useSaveAlertPolicyDisplay } from '@/hooks/useAlertPolicyDisplay';
+import { FieldLabel } from '@/components/FieldLabel';
+import { LearnLink } from '@/components/Learn';
 import { alertColorSchema } from './alertLevelDisplay';
 import { AlertColorSelect } from './AlertColorSelect';
 import styles from './BackendAlerts.module.css';
@@ -163,6 +165,9 @@ export const CreateAlertPolicyModal = ({ onClose, onCreated }: Props) => {
         <Modal large onClose={onClose} dataTest="create-alert-policy-modal">
             <ModalTitle>{i18n.t('New signal policy')}</ModalTitle>
             <ModalContent>
+                <p className={styles.learnLine}>
+                    <LearnLink article="signal-policies" />
+                </p>
                 <fieldset className={styles.form} disabled={isLocked}>
                     <Controller
                         name="name"
@@ -182,18 +187,30 @@ export const CreateAlertPolicyModal = ({ onClose, onCreated }: Props) => {
                         name="noAlertCode"
                         control={control}
                         render={({ field }) => (
-                            <InputField
-                                name={field.name}
-                                label={i18n.t('No signal import code')}
-                                helpText={i18n.t('Must match the value type or option set of the outbreak indicator.')}
-                                value={field.value}
-                                onChange={({ value }) => field.onChange(value ?? '')}
-                                error={!!errors.noAlertCode}
-                                validationText={errors.noAlertCode?.message}
-                            />
+                            <div>
+                                <FieldLabel label={i18n.t('No signal import code')} htmlFor={field.name}>
+                                    <LearnLink
+                                        article="importing-predictions"
+                                        section="importing-predictions/signal-outputs"
+                                        variant="icon"
+                                    />
+                                </FieldLabel>
+                                <InputField
+                                    name={field.name}
+                                    helpText={i18n.t('Must match the value type or option set of the outbreak indicator.')}
+                                    value={field.value}
+                                    onChange={({ value }) => field.onChange(value ?? '')}
+                                    error={!!errors.noAlertCode}
+                                    validationText={errors.noAlertCode?.message}
+                                />
+                            </div>
                         )}
                     />
-                    <p className={styles.help}>{i18n.t('Levels are saved in this order, from least to most severe.')}</p>
+                    <p className={styles.help}>
+                        {i18n.t('Levels are saved in this order, from least to most severe.')}
+                        {' '}
+                        <LearnLink article="signal-policies" section="signal-policies/when-raised" variant="icon" />
+                    </p>
                     {fields.map((field, index) => {
                         const strategy = levels[index]?.strategy;
                         const levelErrors = errors.levels?.[index];
@@ -268,22 +285,27 @@ export const CreateAlertPolicyModal = ({ onClose, onCreated }: Props) => {
                                         name={`levels.${index}.strategy`}
                                         control={control}
                                         render={({ field: input }) => (
-                                            <SingleSelectField
-                                                dense
-                                                label={i18n.t('Strategy')}
-                                                loading={isStrategiesLoading}
-                                                disabled={isLocked}
-                                                // An unmatched selected value makes SingleSelect throw in dev builds.
-                                                selected={thresholdStrategies?.some(item => item.id === input.value) ? input.value : undefined}
-                                                onChange={({ selected }) => {
-                                                    input.onChange(selected);
-                                                    setValue(`levels.${index}.value`, DEFAULT_VALUE[selected as LevelValues['strategy']]);
-                                                }}
-                                            >
-                                                {thresholdStrategies?.map(item => (
-                                                    <SingleSelectOption key={item.id} value={item.id} label={item.displayName} />
-                                                ))}
-                                            </SingleSelectField>
+                                            <div>
+                                                <FieldLabel label={i18n.t('Strategy')}>
+                                                    <LearnLink article="thresholds" section="thresholds/strategies" variant="icon" />
+                                                </FieldLabel>
+                                                <SingleSelectField
+                                                    dense
+                                                    dataTest="alert-level-strategy"
+                                                    loading={isStrategiesLoading}
+                                                    disabled={isLocked}
+                                                    // An unmatched selected value makes SingleSelect throw in dev builds.
+                                                    selected={thresholdStrategies?.some(item => item.id === input.value) ? input.value : undefined}
+                                                    onChange={({ selected }) => {
+                                                        input.onChange(selected);
+                                                        setValue(`levels.${index}.value`, DEFAULT_VALUE[selected as LevelValues['strategy']]);
+                                                    }}
+                                                >
+                                                    {thresholdStrategies?.map(item => (
+                                                        <SingleSelectOption key={item.id} value={item.id} label={item.displayName} />
+                                                    ))}
+                                                </SingleSelectField>
+                                            </div>
                                         )}
                                     />
                                     <Controller
@@ -327,21 +349,29 @@ export const CreateAlertPolicyModal = ({ onClose, onCreated }: Props) => {
                                         name={`levels.${index}.probability`}
                                         control={control}
                                         render={({ field: input }) => (
-                                            <SingleSelectField
-                                                dense
-                                                label={i18n.t('Min. probability')}
-                                                disabled={isLocked}
-                                                selected={input.value}
-                                                onChange={({ selected }) => input.onChange(selected)}
-                                            >
-                                                {OUTBREAK_PROBABILITY_OPTIONS.map(probability => (
-                                                    <SingleSelectOption
-                                                        key={probability}
-                                                        value={String(probability)}
-                                                        label={`${probability}%`}
+                                            <div>
+                                                <FieldLabel label={i18n.t('Min. probability')}>
+                                                    <LearnLink
+                                                        article="signal-policies"
+                                                        section="signal-policies/minimum-probability"
+                                                        variant="icon"
                                                     />
-                                                ))}
-                                            </SingleSelectField>
+                                                </FieldLabel>
+                                                <SingleSelectField
+                                                    dense
+                                                    disabled={isLocked}
+                                                    selected={input.value}
+                                                    onChange={({ selected }) => input.onChange(selected)}
+                                                >
+                                                    {OUTBREAK_PROBABILITY_OPTIONS.map(probability => (
+                                                        <SingleSelectOption
+                                                            key={probability}
+                                                            value={String(probability)}
+                                                            label={`${probability}%`}
+                                                        />
+                                                    ))}
+                                                </SingleSelectField>
+                                            </div>
                                         )}
                                     />
                                 </div>

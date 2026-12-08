@@ -11,6 +11,7 @@ import {
     Terms,
     rich,
 } from '../../blocks';
+import { MLprojectBuilder } from '../../interactive/MLprojectBuilder/MLprojectBuilder';
 import type { Definition, Explanation } from '../types';
 
 export const definitions = {
@@ -87,29 +88,38 @@ const RUN_SCRIPTS = `mkdir -p output
 Rscript train.R input/trainData.csv output/model.bin
 Rscript predict.R output/model.bin input/trainData.csv input/futureClimateData.csv output/predictions.csv`;
 
-const MLPROJECT = `name: my_model
+// A made-up config file, as Chap passes it for {model_config}. Chap Core and chapkit nest the chosen values under
+// user_option_values (chapkit ml/runner.py dump_config_yaml, format chap_core).
+const MODEL_CONFIG = `user_option_values:
+  n_lags: 3`;
 
-required_covariates:
-  - rainfall
-  - mean_temperature
+// A made-up search space with the three kinds of range Chap Core accepts (chap_core/hpo/search_space.py).
+const HPO_SEARCH_SPACE = `hpo_search_space:
+  n_lags:
+    type: int
+    low: 1
+    high: 6
+  precision:
+    type: float
+    low: 0.001
+    high: 1.0
+    log: true
+  context_length:
+    values: [6, 12, 24]`;
 
-entry_points:
-  train:
-    parameters:
-      train_data: str
-      model: str
-    command: "Rscript train.R {train_data} {model}"
-  predict:
-    parameters:
-      historic_data: str
-      future_data: str
-      model: str
-      out_file: str
-    command: "Rscript predict.R {model} {historic_data} {future_data} {out_file}"`;
+const READ_CONFIG_R = `library(yaml)
+args <- commandArgs(trailingOnly = TRUE)
+config <- read_yaml(args[3])  # in predict.R, args[5]
+n_lags <- config$user_option_values$n_lags
+if (is.null(n_lags)) n_lags <- 3`;
 
-const MLPROJECT_PY = MLPROJECT
-    .replace('Rscript train.R', 'python train.py')
-    .replace('Rscript predict.R', 'python predict.py');
+const READ_CONFIG_PY = `import sys
+
+import yaml
+
+with open(sys.argv[3]) as f:  # in predict.py, sys.argv[5]
+    config = yaml.safe_load(f) or {}
+n_lags = (config.get("user_option_values") or {}).get("n_lags", 3)`;
 
 const CHAP_EVAL = 'chap eval --model-name . --dataset-csv https://raw.githubusercontent.com/dhis2-chap/chap-core/master/example_data/laos_subset.csv --output-file eval.nc --plot --run-config.as-chapkit --run-config.ignore-environment';
 
@@ -172,6 +182,11 @@ export const explanations = {
                         title: i18n.t('Install Chap on your machine'),
                         body: (
                             <>
+                                <Callout>
+                                    <P>
+                                        {i18n.t('On Windows, Chap runs inside WSL2, a Linux environment that is part of Windows. Install WSL2, open its terminal and run every command in this guide there. Keep the model folder inside WSL2 too, not on the Windows drive, since that is much faster.')}
+                                    </P>
+                                </Callout>
                                 <P>
                                     {rich(i18n.t('Chap is installed with uv, a tool for Python programs, even if your model is in R. Install uv, then Chap, and check that the <code>chap</code> command works. R models also need R.'))}
                                 </P>
@@ -213,16 +228,16 @@ export const explanations = {
                                     r={(
                                         <>
                                             <P>{i18n.t('A Poisson regression from rainfall and temperature ends up as three files.')}</P>
-                                            <Code>{`# lib.R\n${LIB_R}`}</Code>
-                                            <Code>{`# train.R\n${TRAIN_R}`}</Code>
-                                            <Code>{`# predict.R\n${PREDICT_R}`}</Code>
+                                            <Code file="lib.R">{LIB_R}</Code>
+                                            <Code file="train.R">{TRAIN_R}</Code>
+                                            <Code file="predict.R">{PREDICT_R}</Code>
                                         </>
                                     )}
                                     python={(
                                         <>
                                             <P>{i18n.t('A linear regression from rainfall and temperature, as in the Python template, ends up as two files.')}</P>
-                                            <Code>{`# train.py\n${TRAIN_PY}`}</Code>
-                                            <Code>{`# predict.py\n${PREDICT_PY}`}</Code>
+                                            <Code file="train.py">{TRAIN_PY}</Code>
+                                            <Code file="predict.py">{PREDICT_PY}</Code>
                                         </>
                                     )}
                                 />
@@ -277,15 +292,28 @@ export const explanations = {
                                 <P>
                                     {rich(i18n.t('Create a file named <code>MLproject</code>, without a file extension, in your model\'s folder.'))}
                                 </P>
-                                <ByLanguage r={<Code>{MLPROJECT}</Code>} python={<Code>{MLPROJECT_PY}</Code>} />
+                                <P>{i18n.t('Fill in your model, and copy the file below.')}</P>
+                                <MLprojectBuilder />
                                 <List
                                     items={[
                                         rich(i18n.t('<code>name</code> is a short name for the model, without spaces.')),
+                                        rich(i18n.t('<code>version</code> is the version Chap Core stores the model under. Raise it, for example to 1.1.0, every time you publish changed code. Chap Core refuses new code under a version it already has.')),
                                         rich(i18n.t('<code>required_covariates</code> lists the dataset columns the model reads besides period, location and cases. Chap checks that a dataset has them before it runs the model.')),
                                         rich(i18n.t('<code>command</code> is what Chap runs. Keep the placeholder names, since Chap fills them in, and put them in the order your scripts expect.')),
                                     ]}
                                 />
                             </>
+                        ),
+                    },
+                    {
+                        title: i18n.t('Describe the model and its settings'),
+                        body: (
+                            <P>
+                                {rich(
+                                    i18n.t('The other lines of the MLproject file describe the model in the Modeling App, and can give users a setting to change. <describe>Describe your model and let users configure it</describe> explains each line, and how a script reads the chosen settings.'),
+                                    { describe: children => <ArticleLink to="bring-your-model" section="bring-your-model/options-and-description">{children}</ArticleLink> },
+                                )}
+                            </P>
                         ),
                     },
                     {
@@ -296,6 +324,13 @@ export const explanations = {
                                 <Code>{CHAP_EVAL}</Code>
                                 <P>
                                     {rich(i18n.t('<code>--run-config.as-chapkit</code> runs the model the way a Chap server will. <code>--run-config.ignore-environment</code> uses the R or Python packages you already have. <code>--plot</code> writes <code>eval.html</code>, the forecasts against the real case counts. Open it in a browser.'))}
+                                </P>
+                                <P>
+                                    {i18n.t('chap eval forecasts 3 periods ahead from 7 splits, one period apart, whatever the period type. For weekly data the Modeling App uses 12 periods with 4 periods between splits, unless your team changed the defaults under Modeling defaults. To run the same backtest as the app on weekly data, add these options.')}
+                                </P>
+                                <Code>{'--backtest-params.n-periods 12 --backtest-params.stride 4'}</Code>
+                                <P>
+                                    {rich(i18n.t('Add <code>--strict</code> to stop before the run when the dataset does not meet the model\'s requirements. Without it, chap eval only warns.'))}
                                 </P>
                             </>
                         ),
@@ -334,6 +369,89 @@ export const explanations = {
                     },
                 ]}
             />
+        ),
+    },
+    'bring-your-model/options-and-description': {
+        title: () => i18n.t('Describe your model and let users configure it'),
+        Body: () => (
+            <>
+                <P>
+                    {i18n.t('Besides the commands, the MLproject file says what the Modeling App shows about the model and which settings users can change. Chap Core reads all of it from the model when the model registers. Each line is optional.')}
+                </P>
+                <Terms
+                    items={[
+                        {
+                            term: 'version',
+                            definition: i18n.t('The version Chap Core stores the model under. "View info" on the Models page shows it. Raise it whenever you publish changed code.'),
+                        },
+                        {
+                            term: 'meta_data',
+                            definition: rich(i18n.t('What "View info" shows about the model. <code>display_name</code> is its name, <code>description</code> says in a sentence or two what it does, and <code>author</code>, <code>organization</code>, <code>contact_email</code> and <code>documentation_url</code> say who made it and where to read more. <code>author_note</code> shows as Author note, with the description used when it is left out, and <code>citation_info</code> shows as Citation.')),
+                        },
+                        {
+                            term: 'author_assessed_status',
+                            definition: rich(
+                                i18n.t('Inside <code>meta_data</code>, your own rating of how ready the model is. gray, red, orange, yellow and green show in the app as Deprecated, Experimental, Limited, Testing and Production. <status>Maturity status</status> explains each one.'),
+                                { status: children => <ArticleLink to="model-status-and-health" section="model-status-and-health/maturity-status">{children}</ArticleLink> },
+                            ),
+                        },
+                        {
+                            term: 'supported_period_type',
+                            definition: i18n.t('month, week or any. "View info" shows it as the supported period.'),
+                        },
+                        {
+                            term: 'allow_free_additional_continuous_covariates',
+                            definition: i18n.t('true lets users add covariates of their own on New model, besides the required ones. The scripts then get extra columns whose names they cannot know in advance. "View info" shows it as Allow free additional.'),
+                        },
+                        {
+                            term: 'requires_geo',
+                            definition: rich(i18n.t('true says the model needs the boundary of each location. Add <code>{{placeholder}}</code> to the commands, and Chap passes the path of a GeoJSON file with the boundaries. "View info" shows it as Requires geo.', {
+                                placeholder: '{polygons}',
+                                interpolation: { escapeValue: false },
+                            })),
+                        },
+                        {
+                            term: 'max_prediction_periods',
+                            definition: rich(i18n.t('How many periods ahead the model can forecast at most. <code>min_prediction_periods</code> is the least. "View info" shows both as prediction length. Older files write <code>max_prediction_length</code>, which still works.')),
+                        },
+                        {
+                            term: 'user_options',
+                            definition: i18n.t('The settings users can change, each with a type and a default. New model shows a field for each, and "View info" lists them.'),
+                        },
+                        {
+                            term: 'hpo_search_space',
+                            definition: i18n.t('The settings Chap may tune, each with the range to try. With it, "Tune automatically" on New evaluation works for the model.'),
+                        },
+                    ]}
+                />
+                <P>{i18n.t('Only options listed under hpo_search_space are tuned, and each range must fit the option\'s type.')}</P>
+                <P>
+                    {rich(i18n.t('A whole-number setting takes <code>low</code>, <code>high</code> and <code>type</code> int. A decimal one takes <code>type</code> float, and <code>log</code> true when the range spans several powers of ten. A setting with a few fixed choices lists them under <code>values</code>. Each name must also be under user_options.'))}
+                </P>
+                <Code file="MLproject">{HPO_SEARCH_SPACE}</Code>
+                <P>
+                    {rich(i18n.t('<b>Reading the settings.</b> Add <code>{{placeholder}}</code> to both commands, as the builder does when users can change a setting. Chap then passes the path of a small file. The chosen values are under user_option_values, as in this part of it.', {
+                        placeholder: '{model_config}',
+                        interpolation: { escapeValue: false },
+                    }))}
+                </P>
+                <Code file="config.yml">{MODEL_CONFIG}</Code>
+                <P>{i18n.t('In train the file is the third argument, in predict the fifth. Keep a default in the script for a setting the file leaves out.')}</P>
+                <ByLanguage
+                    r={(
+                        <>
+                            <Code>{READ_CONFIG_R}</Code>
+                            <P>{i18n.t('Record the yaml package with the other packages.')}</P>
+                        </>
+                    )}
+                    python={(
+                        <>
+                            <Code>{READ_CONFIG_PY}</Code>
+                            <P>{i18n.t('Record the pyyaml package with the other packages.')}</P>
+                        </>
+                    )}
+                />
+            </>
         ),
     },
     'bring-your-model/troubleshooting': {

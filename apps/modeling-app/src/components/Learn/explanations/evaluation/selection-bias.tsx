@@ -11,11 +11,16 @@ import {
     List,
     P,
     SubSection,
+    Table,
     Terms,
     rich,
 } from '../../blocks';
 import { SelectionBiasDemo } from '../../interactive/SelectionBiasDemo/SelectionBiasDemo';
+import { getMinimumSelectionBiasSplits } from '@/components/NewEvaluationForm/selectionBiasSplits';
 import type { Definition, Explanation } from '../types';
+
+// The rows of the table of fewest splits: the forecast periods most backtests use.
+const MINIMUM_SPLITS_SHOWN = [1, 2, 3, 4, 5];
 
 export const definitions = {
     'selection-bias': {
@@ -101,18 +106,6 @@ export const explanations = {
                     </P>
                 </Example>
 
-                <SubSection title={i18n.t('How Chap estimates it')}>
-                    <P>
-                        {i18n.t('No model is run again. Chap draws the splits of the evaluation again 2,000 times, in blocks of neighbouring splits, so in each draw some splits come up twice and some not at all. In each draw it picks the best model on the drawn splits, and then checks that pick against the overall best model on the splits the draw left out.')}
-                    </P>
-                    <P>
-                        {i18n.t('If the same model comes out best in every draw, its lead does not depend on which splits happened to be in the backtest, and the bias is zero. The more often another model wins a draw, the larger the bias. The summary says how many draws another model won.')}
-                    </P>
-                    <P>
-                        {i18n.t('The summary also says the estimate is rough. It comes from one benchmark, and it can come out too low, for example when the models do well or badly together for long stretches.')}
-                    </P>
-                </SubSection>
-
                 <SubSection title={i18n.t('When it says Not estimated')}>
                     <P>
                         {i18n.t('Chap Core gives the reason. These are the common ones.')}
@@ -125,12 +118,35 @@ export const explanations = {
                         ]}
                     />
                     <P>
+                        {i18n.t('The estimate needs more splits the further ahead each split forecasts, because neighbouring splits forecast some of the same periods.')}
+                    </P>
+                    <Table
+                        head={[i18n.t('Forecast periods'), i18n.t('Fewest splits')]}
+                        rows={MINIMUM_SPLITS_SHOWN.map(nPeriods => [String(nPeriods), String(getMinimumSelectionBiasSplits(nPeriods))])}
+                    />
+                    <P>
                         {rich(
-                            i18n.t('The estimate needs many splits, and more when you forecast further ahead. Forecasts from neighbouring splits cover some of the same periods, so Chap only scores a left-out split that is far enough from every drawn one. It needs at least 4 splits with 1 forecast period, 9 with 2 and 20 with 3. The built-in monthly defaults, 3 forecast periods and 7 splits, are too few. The estimate also assumes a Step between splits of 1. See <params>Backtest parameters</params>.'),
-                            { params: children => <ArticleLink to="backtest-parameters">{children}</ArticleLink> },
+                            i18n.t('So the monthly defaults, 3 forecast periods and 7 splits, have too few splits. See <params>Backtest parameters</params>.'),
+                            { params: children => <ArticleLink to="backtest-parameters" section="backtest-parameters/selection-bias-splits">{children}</ArticleLink> },
                         )}
                     </P>
                 </SubSection>
+            </>
+        ),
+    },
+    'selection-bias/how-estimated': {
+        title: () => i18n.t('How Chap estimates the selection bias'),
+        Body: () => (
+            <>
+                <P>
+                    {i18n.t('No model is run again. Chap replays the benchmark about 2,000 times. Each replay draws the splits at random, so some splits count twice and some not at all, and asks which model would have won.')}
+                </P>
+                <P>
+                    {i18n.t('If the same model wins every replay, its lead does not hang on a few lucky splits, and the estimated bias is zero. When another model wins a replay, Chap looks at the splits that replay left out, and at how much worse that winner did there than the overall best model. The estimated bias is the average of this over all replays. The summary says how many replays another model won.')}
+                </P>
+                <P>
+                    {i18n.t('The estimate is rough. It comes from one benchmark, and it comes out too low when all the models do well, or all do badly, for long stretches such as a whole season.')}
+                </P>
             </>
         ),
     },

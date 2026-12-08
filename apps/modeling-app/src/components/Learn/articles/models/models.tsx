@@ -6,7 +6,7 @@ import type { LearnArticle } from '../../types';
 const Content = () => (
     <>
         <Lead>
-            {i18n.t('A model in Chap goes through four stages, from code to forecast. Knowing which stage you are looking at tells you what a score belongs to and what you can still change.')}
+            {i18n.t('A model in Chap goes through three stages before it makes a forecast. Knowing which stage you are looking at tells you what a score belongs to and what you can still change.')}
         </Lead>
         <Explain id="models/stages" />
         <Explain id="models/modeling-package" />

@@ -4,16 +4,19 @@ import i18n from '@dhis2/d2-i18n';
 import { InputField } from '@dhis2/ui';
 import { guides } from '@docs/index';
 import { LEARN_TOPICS } from '@/components/Learn/topics';
-import { getArticlesByTopic, searchArticles } from '@/components/Learn/registry';
-import type { LearnArticle } from '@/components/Learn/types';
+import { getArticlesByTopic, searchArticles, type SearchResult } from '@/components/Learn/registry';
+import { getLearnPath, learnExplanations } from '@/components/Learn';
 import { LearnLayout } from './LearnLayout';
 import styles from './LearnPage.module.css';
 
-const ArticleCard = ({ article }: { article: LearnArticle }) => (
+/** An article, or one section of it found by search, which opens the article at that section. */
+const ResultCard = ({ article, section }: SearchResult) => (
     <li>
-        <Link className={styles.card} to={`/learn/${article.id}`}>
-            <span className={styles.cardTitle}>{article.title()}</span>
-            <span className={styles.cardSummary}>{article.summary()}</span>
+        <Link className={styles.card} to={getLearnPath(article.id, section)}>
+            <span className={styles.cardTitle}>{section ? learnExplanations[section].title() : article.title()}</span>
+            <span className={styles.cardSummary}>
+                {section ? i18n.t('A section of {{article}}', { article: article.title() }) : article.summary()}
+            </span>
         </Link>
     </li>
 );
@@ -45,14 +48,16 @@ export const LearnIndexPage = () => {
             {query.trim() ? (
                 <section className={styles.topicSection} aria-live="polite">
                     <h2 className={styles.topicTitle}>
-                        {i18n.t('{{count}} article found', {
+                        {i18n.t('{{count}} result found', {
                             count: results.length,
-                            defaultValue: '{{count}} article found',
-                            defaultValue_plural: '{{count}} articles found',
+                            defaultValue: '{{count}} result found',
+                            defaultValue_plural: '{{count}} results found',
                         })}
                     </h2>
                     <ul className={styles.cards}>
-                        {results.map(article => <ArticleCard key={article.id} article={article} />)}
+                        {results.map(result => (
+                            <ResultCard key={`${result.article.id}-${result.section ?? ''}`} {...result} />
+                        ))}
                     </ul>
                 </section>
             ) : (
@@ -62,7 +67,7 @@ export const LearnIndexPage = () => {
                             <h2 className={styles.topicTitle}>{topic.title()}</h2>
                             <p className={styles.topicDescription}>{topic.description()}</p>
                             <ul className={styles.cards}>
-                                {getArticlesByTopic(topic.id).map(article => <ArticleCard key={article.id} article={article} />)}
+                                {getArticlesByTopic(topic.id).map(article => <ResultCard key={article.id} article={article} />)}
                             </ul>
                         </section>
                     ))}

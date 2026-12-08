@@ -25,7 +25,7 @@ export const definitions = {
     },
     'prediction-trend': {
         term: () => i18n.t('Prediction trend'),
-        definition: () => i18n.t('All prediction runs of a setup so far, scored together against the baseline.'),
+        definition: () => i18n.t('All prediction runs of a setup so far, scored together and compared with the baseline.'),
         article: 'monitoring',
     },
     'prediction-origin-period': {
@@ -57,11 +57,11 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('A forecast can only be scored once the period it forecast is over and its cases are reported. Every prediction run stores the reported cases it was given. When a later run brings in the cases for periods an earlier run forecast, those forecasts are scored.')}
+                    {i18n.t('A forecast can only be scored once the period it forecast is over and its cases are reported. Each prediction run brings in the newest reported cases, and Chap uses them to score what earlier runs forecast for the same periods. For example, a run with data up to March forecasts April, May and June. A month later, the next run brings in the reported cases for April, and that earlier run\'s forecast for April is scored.')}
                 </P>
                 <P>
                     {rich(
-                        i18n.t('At every run Chap also forecasts with the <baselines>baseline models</baselines> on the same data. Each run is scored on the forecasts that both it and the baseline made, pooled over all locations and periods ahead. The two scores are then compared.'),
+                        i18n.t('At every run Chap also makes forecasts with the <baselines>baseline models</baselines>, on the same data. When the reported cases are in, Chap scores each run\'s forecasts and the baseline\'s forecasts for the same places and periods, all together, and compares the two scores.'),
                         { baselines: children => <ArticleLink to="baseline-models">{children}</ArticleLink> },
                     )}
                 </P>
@@ -113,7 +113,7 @@ export const explanations = {
                         },
                         {
                             term: i18n.t('Prediction trend'),
-                            definition: i18n.t('Thick line. All runs so far pooled together. It is steadier than the single runs.'),
+                            definition: i18n.t('Thick line. All runs so far, scored together as one. It moves less than the single runs.'),
                         },
                     ]}
                 />
@@ -192,7 +192,7 @@ export const explanations = {
                     {
                         label: i18n.t('Keep running predictions and watch whether the trend moves down'),
                         correct: true,
-                        explanation: i18n.t('The trend pools all runs and is the steadier signal. If it keeps sliding towards zero, check the data and evaluate again.'),
+                        explanation: i18n.t('The trend scores all runs together, so it moves less than single runs. If it keeps sliding towards zero, check the data and evaluate again.'),
                     },
                     {
                         label: i18n.t('Nothing, because the evaluation was good'),

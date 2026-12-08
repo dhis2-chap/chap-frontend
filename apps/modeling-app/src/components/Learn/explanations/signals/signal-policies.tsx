@@ -57,7 +57,7 @@ export const explanations = {
                             ),
                         },
                         { term: i18n.t('Response action (optional)'), definition: i18n.t('What people should do when this level is reached. Reviewers see it next to the signal.') },
-                        { term: i18n.t('Strategy'), definition: i18n.t('The threshold the forecast is measured against, with its setting, Percentile (%) and Baseline years, or SD above mean.') },
+                        { term: i18n.t('Strategy'), definition: i18n.t('How the threshold is drawn. Seasonal percentile (WHO) asks for Percentile (%) and Baseline years. Seasonal mean + k*std asks for SD above mean.') },
                         { term: i18n.t('Min. probability'), definition: i18n.t('How likely it must be that cases cross the threshold before the level fires, 10, 25, 50, 75 or 90%.') },
                     ]}
                 />
@@ -96,10 +96,10 @@ export const explanations = {
                     </P>
                 </Example>
                 <P>
-                    {i18n.t('Chap ranks levels by the order you saved them in, not by their thresholds. Make each level at least as strict as the one before it, with a threshold as high or higher and a minimum probability as high or higher. A more severe level that is easier to reach fires in periods meant for the milder one and hides it. If it is easier on both settings, the milder level is never shown at all.')}
+                    {i18n.t('Chap decides which level is more severe by the order you saved them in, not by their numbers. So make each level harder to reach than the one before it. Give it a higher threshold, a higher minimum probability, or both, but never a lower one. If Respond is easier to reach than Monitor on both settings, Respond fires whenever Monitor would, and Monitor never shows.')}
                 </P>
                 <Figure caption={i18n.t('A made-up district. Change the minimum probability and see which forecast months would raise a signal at this level.')}>
-                    <ThresholdDemo showMinProbability />
+                    <ThresholdDemo showMinProbability showStrategyControls={false} />
                 </Figure>
             </>
         ),
@@ -158,6 +158,11 @@ export const explanations = {
                             signals: children => <AppLink to="/signals">{children}</AppLink>,
                             review: children => <ArticleLink to="signal-review">{children}</ArticleLink>,
                         },
+                    )}
+                </P>
+                <P>
+                    {rich(
+                        i18n.t('On a prediction run\'s Prediction details, switch on <b>Signal levels</b> to show the signals the run raised on the plots, with the thresholds of its policy. <b>Explore thresholds</b> hides them while it is on. A run made without a signal policy shows that no policy was recorded.'),
                     )}
                 </P>
             </InTheApp>

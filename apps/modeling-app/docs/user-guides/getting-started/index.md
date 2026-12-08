@@ -6,7 +6,7 @@ order: 0
 
 # Getting Started
 
-The Modeling app connects your DHIS2 health data to Chap (Climate & Health Modeling Platform) - an open platform for climate-informed disease forecasting.
+The Modeling app connects your DHIS2 health data to Chap, an open platform for climate-informed disease forecasting.
 
 You probably already see patterns in your data. Cases rise after the rains. Certain districts get hit first. Some months are always worse. The Modeling app takes these patterns and turns them into forecasts - predictions of what's coming, not just descriptions of what happened.
 

@@ -2,7 +2,6 @@ import i18n from '@dhis2/d2-i18n';
 import {
     AppLink,
     ArticleLink,
-    Callout,
     Check,
     Example,
     Figure,
@@ -11,6 +10,7 @@ import {
     KeyPoints,
     P,
     Table,
+    Term,
     Terms,
     rich,
 } from '../../blocks';
@@ -105,11 +105,6 @@ export const explanations = {
                         { metrics: children => <ArticleLink to="metrics">{children}</ArticleLink> },
                     )}
                 </P>
-                <Callout kind="warning">
-                    <P>
-                        {i18n.t('CRPS is not a percentage, and CRPS (log1p) is not in cases. A CRPS (log1p) of 0.3 means nothing alone. Compare it with the baseline model\'s score on the same evaluation.')}
-                    </P>
-                </Callout>
             </>
         ),
     },
@@ -126,7 +121,7 @@ export const explanations = {
                 <P>
                     {rich(
                         i18n.t('As with every metric, the number only means something next to a <baseline>baseline model</baseline>. "CRPS (log1p) 20% better than the baseline" is a useful sentence. "CRPS (log1p) 0.3" is not.'),
-                        { baseline: children => <ArticleLink to="baseline-models">{children}</ArticleLink> },
+                        { baseline: children => <Term id="baseline-model">{children}</Term> },
                     )}
                 </P>
             </>
@@ -139,14 +134,17 @@ export const explanations = {
             <InTheApp>
                 <P>
                     {rich(
-                        i18n.t('CRPS (log1p) is listed first in the <b>Evaluation metrics</b> card of an <evaluations>evaluation</evaluations> and in benchmark tables, unless the defaults were changed. CRPS and CRPS Normalized appear under <b>Show all metrics</b>. Lower is better.'),
+                        i18n.t('CRPS (log1p) is listed first in the <b>Evaluation metrics</b> widget of an <evaluations>evaluation</evaluations> and in benchmark tables, unless the defaults were changed. CRPS and CRPS Normalized appear under <b>Show all metrics</b>. Lower is better.'),
                         { evaluations: children => <AppLink to="/evaluate">{children}</AppLink> },
                     )}
                 </P>
                 <P>
                     {rich(
-                        i18n.t('Tick <b>Compare with baseline</b> in a benchmark on the <benchmarks>Benchmarks</benchmarks> page to see each score as an improvement over the baseline. +20% means 20% better than it, -20% means 20% worse.'),
-                        { benchmarks: children => <AppLink to="/evaluate/benchmarks">{children}</AppLink> },
+                        i18n.t('The number next to the score, such as +20% vs 0.52, says how much better or worse the model did than a baseline model. See <compare>the number next to each score</compare>. Benchmark tables on the <benchmarks>Benchmarks</benchmarks> page show it when you tick <b>Compare with baseline</b>.'),
+                        {
+                            compare: children => <ArticleLink to="metrics" section="metrics/compared-with-baseline">{children}</ArticleLink>,
+                            benchmarks: children => <AppLink to="/evaluate/benchmarks">{children}</AppLink>,
+                        },
                     )}
                 </P>
             </InTheApp>

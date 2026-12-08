@@ -29,6 +29,7 @@ export const article: LearnArticle = {
         i18n.t('run prediction'),
         i18n.t('training period'),
         i18n.t('last training period'),
+        i18n.t('training data cutoff'),
         i18n.t('scheduling'),
         i18n.t('predict'),
     ],

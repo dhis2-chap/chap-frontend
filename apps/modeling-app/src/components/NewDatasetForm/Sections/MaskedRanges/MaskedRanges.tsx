@@ -26,7 +26,7 @@ export const MaskedRanges = ({ periodSettings, isTargetSupported }: Props) => {
                 <h3 className={styles.title}>
                     {i18n.t('Masked ranges')}
                     {' '}
-                    <LearnLink article="datasets" variant="icon" />
+                    <LearnLink article="datasets" section="datasets/masked-ranges" variant="icon" />
                 </h3>
                 <p className={styles.description}>
                     {i18n.t('Leave out disease cases from periods that do not reflect normal transmission, such as an outbreak response or a reporting gap, so models do not learn from them.')}

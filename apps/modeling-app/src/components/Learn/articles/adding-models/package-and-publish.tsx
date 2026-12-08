@@ -6,7 +6,7 @@ import type { LearnArticle } from '../../types';
 const Content = () => (
     <>
         <Lead>
-            {i18n.t('To run next to a Chap installation and show up in the Modeling App, a model is packaged as a container image and published from GitHub.')}
+            {i18n.t('For model developers. To run next to a Chap installation and show up in the Modeling App, a model is packaged as a container image and published from GitHub.')}
         </Lead>
         <Explain id="package-and-publish/before-you-start" />
         <Explain id="package-and-publish/steps" />

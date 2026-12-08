@@ -1,4 +1,5 @@
-@value m-medium: (min-width: 768px);
+/* Below this width the panel covers the page, so the page keeps its full width. */
+@value m-wide: (min-width: 1024px);
 
 .panel {
     grid-area: panel;
@@ -9,16 +10,34 @@
     box-shadow: -2px 0 8px rgba(33, 41, 52, 0.08);
     position: fixed;
     inset: 0;
-    z-index: 10;
+    /* Covers the page and the app's own layers, such as the header bar, while the panel is an overlay. */
+    z-index: 3001;
 }
 
-@media m-medium {
+@media m-wide {
     .panel {
-        position: static;
+        position: relative;
         inline-size: min(480px, 40vw);
         min-inline-size: 360px;
         block-size: 100%;
         min-block-size: 0;
+    }
+
+    /*
+     * A @dhis2/ui modal is centred in a full-width layer, so the panel would cover its right side (the close button
+     * and the Cancel and Save buttons). While the panel is open, the modal's layer ends where the panel starts, and
+     * the modal is centred in the space that is left. The width is the panel's width from the rule above.
+     * This relies on the class names of the @dhis2/ui 10 Layer (layer, translucent, backdrop); check it when
+     * upgrading @dhis2/ui.
+     */
+    :global(body):has(.panel) :global(div.layer.translucent),
+    :global(body):has(.panel) :global(div.layer.translucent > div.backdrop) {
+        min-inline-size: 0;
+        inline-size: calc(100vw - max(360px, min(480px, 40vw)));
+    }
+
+    :global(body):has(.panel) :global(div.layer.translucent aside[role='dialog']) {
+        max-inline-size: calc(100vw - max(360px, min(480px, 40vw)) - 128px);
     }
 }
 

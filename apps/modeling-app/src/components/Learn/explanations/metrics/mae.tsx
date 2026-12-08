@@ -99,6 +99,12 @@ export const explanations = {
                         { evaluations: children => <AppLink to="/evaluate">{children}</AppLink> },
                     )}
                 </P>
+                <P>
+                    {rich(
+                        i18n.t('The number next to the score, such as +20% vs 14, says how much better or worse the model did than a baseline model. See <compare>the number next to each score</compare>.'),
+                        { compare: children => <ArticleLink to="metrics" section="metrics/compared-with-baseline">{children}</ArticleLink> },
+                    )}
+                </P>
             </InTheApp>
         ),
     },

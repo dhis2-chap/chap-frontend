@@ -9,6 +9,7 @@ const Content = () => (
             {i18n.t('Evaluations, prediction runs and dataset imports run as jobs, in the background on the Chap server. The Jobs page shows what is waiting, running, finished or failed.')}
         </Lead>
         <Explain id="jobs/what-a-job-is" />
+        <Explain id="jobs/what-happens" />
         <Explain id="jobs/statuses" />
         <Explain id="jobs/why-evaluations-take-time" />
         <Explain id="jobs/when-a-job-fails" />
@@ -33,7 +34,8 @@ export const article: LearnArticle = {
         i18n.t('debug info'),
         i18n.t('cancel'),
         i18n.t('queue'),
+        i18n.t('worker'),
     ],
-    related: ['chap-connection', 'backtest-parameters', 'how-chap-works'],
+    related: ['chap-connection', 'run-chap-core', 'backtest-parameters', 'how-chap-works'],
     Content,
 };

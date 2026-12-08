@@ -6,7 +6,7 @@ import { LEARN_TOPICS } from './topics';
 import { LEARN_ARTICLE_IDS, isLearnArticleId } from './types';
 import { explanationModules, learnDefinitions, learnExplanations } from './explanations';
 
-// The real package entry imports locale files that only exist after a build.
+// The real package entry pulls in @dhis2/maps-gl, which does not load in Node.
 vi.mock('@dhis2-chap/ui', async () => ({
     ...await import('../../../../../packages/ui/src/utils/outbreakAlerts'),
     useChapStatus: vi.fn(),
@@ -56,8 +56,14 @@ describe('learn registry', () => {
 
     it('finds articles by title words first', () => {
         const results = searchArticles('mae');
-        expect(results[0]?.id).toBe('mae');
+        expect(results[0]?.article.id).toBe('mae');
         expect(searchArticles('   ')).toEqual([]);
+    });
+
+    it('finds a section by its title', () => {
+        const [first] = searchArticles('does not show up');
+        expect(first?.section).toBeDefined();
+        expect(first?.section?.startsWith(`${first?.article.id}/`)).toBe(true);
     });
 
     it('maps Chap Core metric ids to their article', () => {

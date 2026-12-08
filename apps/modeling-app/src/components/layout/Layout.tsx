@@ -3,7 +3,8 @@ import { Sidebar } from '../sidebar';
 import css from './Layout.module.css';
 import { RouteHandle } from '../../App';
 import cx from 'classnames';
-import { LearnPanel } from '../Learn/LearnPanel';
+import { LearnPanel } from '@/components/Learn';
+import { RouterLearnProvider } from './RouterLearnProvider';
 
 export const ID_MAIN_LAYOUT = 'main-layout';
 interface BaseLayoutProps {
@@ -13,11 +14,13 @@ interface BaseLayoutProps {
 
 export const BaseLayout = ({ children, sidebar }: BaseLayoutProps) => {
     return (
-        <div className={css.wrapper}>
-            {sidebar}
-            <div id={ID_MAIN_LAYOUT} className={css.main}>{children}</div>
-            <LearnPanel />
-        </div>
+        <RouterLearnProvider>
+            <div className={css.wrapper}>
+                {sidebar}
+                <div id={ID_MAIN_LAYOUT} className={css.main}>{children}</div>
+                <LearnPanel />
+            </div>
+        </RouterLearnProvider>
     );
 };
 

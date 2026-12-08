@@ -105,8 +105,14 @@ export const explanations = {
             <InTheApp>
                 <P>
                     {rich(
-                        i18n.t('MAPE is one of the default metrics in the <b>Evaluation metrics</b> card of an <evaluations>evaluation</evaluations> and in benchmark tables. Its score is the only one shown in percent. Lower is better. When you compare models with a baseline, every metric is shown as a percentage better or worse than the baseline, which is something else.'),
+                        i18n.t('MAPE is one of the default metrics in the <b>Evaluation metrics</b> widget of an <evaluations>evaluation</evaluations> and in benchmark tables. Its score is the only one shown in percent. Lower is better.'),
                         { evaluations: children => <AppLink to="/evaluate">{children}</AppLink> },
+                    )}
+                </P>
+                <P>
+                    {rich(
+                        i18n.t('Do not mix the score up with the number next to it, such as +20% vs 35. That percentage says how much better or worse the model did than a baseline model. See <compare>the number next to each score</compare>.'),
+                        { compare: children => <ArticleLink to="metrics" section="metrics/compared-with-baseline">{children}</ArticleLink> },
                     )}
                 </P>
             </InTheApp>

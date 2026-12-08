@@ -16,6 +16,8 @@ export const NewPredictionPage = () => {
             <PageHeader
                 pageTitle={i18n.t('Run prediction')}
                 pageDescription={i18n.t('Create a prediction run for this setup.')}
+                learnArticle="prediction-setups"
+                learnLabel={i18n.t('How a prediction run works')}
             />
 
             <Button

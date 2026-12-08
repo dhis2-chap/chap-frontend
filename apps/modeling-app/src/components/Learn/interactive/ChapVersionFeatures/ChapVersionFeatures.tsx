@@ -2,8 +2,7 @@ import { useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import cx from 'classnames';
 import { IconCheckmarkCircle16, IconCross16 } from '@dhis2/ui';
-import { compareVersions } from '@/utils/compareVersions';
-import { getVersionSteps, hasFeature, type VersionedFeature } from './versionFeatures';
+import { compareVersions, getVersionSteps, hasFeature, type VersionedFeature } from './versionFeatures';
 import styles from './ChapVersionFeatures.module.css';
 
 export type ChapVersionFeature = VersionedFeature & {

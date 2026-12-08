@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getVersionSteps, hasFeature } from './versionFeatures';
+import * as app from '@/utils/compareVersions';
+import { compareVersions, getVersionSteps, hasFeature, isVersionCompatible } from './versionFeatures';
 
 const features = [
     { id: 'benchmarks', minVersion: '2.4.0' },
@@ -32,5 +33,17 @@ describe('getVersionSteps', () => {
 
     it('returns no versions for no features and no extras', () => {
         expect(getVersionSteps([])).toEqual([]);
+    });
+});
+
+describe('compareVersions', () => {
+    it('agrees with the app', () => {
+        const pairs: [string, string][] = [
+            ['2.9.0', '2.9.0'], ['2.10.0', '2.9.1'], ['1.1.5', '2.0'], ['2.6', '2.6.0'], ['3.0.0', '2.99.99'],
+        ];
+        for (const [a, b] of pairs) {
+            expect(Math.sign(compareVersions(a, b))).toBe(app.compareVersions(a, b));
+            expect(isVersionCompatible(a, b)).toBe(app.isVersionCompatible(a, b));
+        }
     });
 });

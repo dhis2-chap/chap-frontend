@@ -1,8 +1,8 @@
 import { useId, useMemo, useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
-import { DEFAULT_OUTBREAK_PROBABILITY, OUTBREAK_PROBABILITY_OPTIONS } from '@dhis2-chap/ui';
 import cx from 'classnames';
 import { countConfusion, outcomeOf, type Outcome } from '../ConfusionMatrixDemo/confusionMatrix';
+import { DEFAULT_PROBABILITY, PROBABILITY_OPTIONS } from '../outbreakProbability';
 import { makePastMonths } from './tradeOff';
 import styles from './SignalTradeOffDemo.module.css';
 
@@ -23,10 +23,14 @@ const OUTCOME_CLASS: Record<Outcome, string> = {
 };
 
 /** Three made-up years of a backtest. Move the minimum probability and see which outbreaks get a signal and how many false alarms come with them. */
-export const SignalTradeOffDemo = () => {
+export const SignalTradeOffDemo = ({ probabilityOptions = PROBABILITY_OPTIONS, defaultProbability = DEFAULT_PROBABILITY }: {
+    /** The minimum probabilities to choose from, in percent. */
+    probabilityOptions?: readonly number[];
+    defaultProbability?: number;
+}) => {
     const labelId = useId();
     const months = useMemo(makePastMonths, []);
-    const [minProbability, setMinProbability] = useState<number>(DEFAULT_OUTBREAK_PROBABILITY);
+    const [minProbability, setMinProbability] = useState<number>(defaultProbability);
     const counts = countConfusion(months, minProbability / 100);
     const outbreaks = counts.tp + counts.fn;
 
@@ -34,7 +38,7 @@ export const SignalTradeOffDemo = () => {
         <div className={styles.demo}>
             <div className={styles.controls} role="group" aria-labelledby={labelId}>
                 <span id={labelId} className={styles.controlLabel}>{i18n.t('Min. probability')}</span>
-                {OUTBREAK_PROBABILITY_OPTIONS.map(value => (
+                {probabilityOptions.map(value => (
                     <button
                         key={value}
                         type="button"

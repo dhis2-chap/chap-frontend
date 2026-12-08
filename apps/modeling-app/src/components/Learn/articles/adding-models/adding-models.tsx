@@ -6,16 +6,16 @@ import type { LearnArticle } from '../../types';
 const Content = () => (
     <>
         <Lead>
-            {i18n.t('New model on the Models page configures a modeling package that Chap already has. A modeling package that Chap does not have yet is installed in Chap Core by a Chap administrator. This is how that works, and what to check before you rely on the new model.')}
+            {i18n.t('For anyone who needs a model that is not in the list yet, and for the Chap administrator who installs it. New model on the Models page configures a modeling package that Chap already has. A modeling package that Chap does not have yet is installed in Chap Core by a Chap administrator. This is how that works, and what to check before you rely on the new model.')}
         </Lead>
         <Explain id="adding-models/two-kinds" />
-        <Explain id="adding-models/guides" />
         <Explain id="adding-models/model-services" />
         <Explain id="adding-models/marketplace" />
         <Explain id="adding-models/what-authors-describe" />
-        <Explain id="adding-models/versions" />
+        <Explain id="model-status-and-health/version" />
         <Explain id="adding-models/before-you-rely" />
         <Explain id="adding-models/in-the-app" />
+        <Explain id="adding-models/guides" />
         <Explain id="adding-models/check" />
         <Explain id="adding-models/key-points" />
     </>

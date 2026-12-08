@@ -7,6 +7,7 @@ import {
     Button,
 } from '@dhis2/ui';
 import i18n from '@dhis2/d2-i18n';
+import { LearnLink } from '@/components/Learn';
 import { useDeleteModel } from '../hooks/useDeleteModel';
 
 type Props = {
@@ -37,8 +38,9 @@ export const DeleteModelModal = ({
             </ModalTitle>
             <ModalContent>
                 <p>
-                    {i18n.t('You will still be able to view evaluations for this model, but you will not be able to create new evaluations or predictions.')}
+                    {i18n.t('You will still be able to view evaluations for this model, but it cannot run new evaluations or predictions, also in prediction setups that already use it.')}
                 </p>
+                <LearnLink article="model-status-and-health" section="model-status-and-health/archived" />
             </ModalContent>
             <ModalActions>
                 <ButtonStrip>

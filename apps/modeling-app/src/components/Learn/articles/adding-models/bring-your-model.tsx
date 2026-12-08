@@ -10,6 +10,7 @@ const Content = () => (
         </Lead>
         <Explain id="bring-your-model/what-chap-needs" />
         <Explain id="bring-your-model/steps" />
+        <Explain id="bring-your-model/options-and-description" />
         <Explain id="bring-your-model/troubleshooting" />
     </>
 );

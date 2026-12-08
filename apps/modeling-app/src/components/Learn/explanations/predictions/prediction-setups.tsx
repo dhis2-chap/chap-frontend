@@ -19,7 +19,7 @@ import type { Definition, Explanation } from '../types';
 export const definitions = {
     'prediction-setup': {
         term: () => i18n.t('Prediction setup'),
-        definition: () => i18n.t('A configured model saved from an evaluation with its locations, data sources and horizon, ready to make forecasts.'),
+        definition: () => i18n.t('A configured model saved from an evaluation with its locations, data sources and forecast periods, ready to make forecasts.'),
         article: 'prediction-setups',
     },
     'prediction-run': {
@@ -58,6 +58,12 @@ export const explanations = {
                             { baselines: children => <ArticleLink to="baseline-models">{children}</ArticleLink> },
                         )}
                     </P>
+                    <P>
+                        {rich(
+                            i18n.t('A setup made from an evaluation that used the Observed weather provider cannot run. That weather is not known yet when you predict, so Chap refuses every run. Evaluate again with another <provider>future-weather provider</provider> and make the setup from that evaluation.'),
+                            { provider: children => <ArticleLink to="backtest-parameters" section="backtest-parameters/future-weather-provider">{children}</ArticleLink> },
+                        )}
+                    </P>
                 </Callout>
             </>
         ),
@@ -84,8 +90,8 @@ export const explanations = {
                             definition: i18n.t('Weekly or monthly, and the first period of the evaluation\'s dataset. Every run trains from that period.'),
                         },
                         {
-                            term: i18n.t('Forecast horizon and future weather'),
-                            definition: i18n.t('How many periods ahead to forecast and which future-weather provider to use, both from the evaluation\'s backtest parameters.'),
+                            term: i18n.t('Forecast periods and future weather'),
+                            definition: i18n.t('How many periods to forecast and which future-weather provider to use, both from the evaluation\'s backtest parameters.'),
                         },
                         {
                             term: i18n.t('Signal policy'),
@@ -111,7 +117,7 @@ export const explanations = {
             <>
                 <P>
                     {rich(
-                        i18n.t('Choose <b>Run prediction</b> on the setup and give the run a name under <b>Prediction run name</b>. Under <b>Training period</b>, the first period is fixed to the setup\'s training start period. Pick the second one, the last training period, which must be a completed period.'),
+                        i18n.t('Choose <b>Run prediction</b> on the setup and give the run a name under <b>Prediction run name</b>. Under <b>Training period</b>, the start is fixed to the setup\'s training start period. You pick the end, the last training period, which must be a period that is already over. Chap forecasts the periods right after it. For example, on 10 May with monthly data, pick April, and a setup with three forecast periods forecasts May, June and July.'),
                     )}
                 </P>
                 <P>
@@ -162,13 +168,25 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Opening a setup shows a dashboard of widgets. Three of them lead to what you do next.')}
+                    {i18n.t('Opening a setup shows a dashboard of widgets.')}
                 </P>
                 <Terms
                     items={[
                         {
                             term: i18n.t('Predictions'),
                             definition: i18n.t('Every run of the setup. Open a run to see its forecast, or import it into DHIS2.'),
+                        },
+                        {
+                            term: i18n.t('Quick actions'),
+                            definition: i18n.t('Run prediction, Go to last run and Edit setup.'),
+                        },
+                        {
+                            term: i18n.t('Recent activity'),
+                            definition: i18n.t('The jobs of this setup\'s prediction runs, as a chart or a table, with their status and logs. View all activity opens the full list.'),
+                        },
+                        {
+                            term: i18n.t('Configuration'),
+                            definition: i18n.t('The setup\'s settings, such as the model, the period type, the signal policy, the training start period and the organisation units.'),
                         },
                         {
                             term: i18n.t('Latest input data'),
@@ -238,7 +256,7 @@ export const explanations = {
         Body: () => (
             <KeyPoints
                 items={[
-                    i18n.t('A setup is made from one evaluation and keeps its model, locations, data and horizon.'),
+                    i18n.t('A setup is made from one evaluation and keeps its model, locations, data and forecast periods.'),
                     i18n.t('Only the name, signal policy, default import mapping and schedule can change later.'),
                     i18n.t('Every run trains the configured model again. Pick the newest completed period as the last training period.'),
                     i18n.t('Make setups only from models that beat the baselines.'),

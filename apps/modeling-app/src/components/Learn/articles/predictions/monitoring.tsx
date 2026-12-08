@@ -21,7 +21,7 @@ const Content = () => (
 export const article: LearnArticle = {
     id: 'monitoring',
     topic: 'predictions',
-    order: 3,
+    order: 4,
     title: () => i18n.t('Model performance monitoring'),
     summary: () => i18n.t('How the app scores each prediction run against a baseline once cases are reported, and what to do when a model drifts.'),
     keywords: () => [

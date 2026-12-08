@@ -45,15 +45,13 @@
     max-width: 420px;
 }
 
-.sources {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-}
-
-.sources label,
 .check {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+}
+
+.hint {
+    color: var(--colors-grey700);
+    font-size: 13px;
 }

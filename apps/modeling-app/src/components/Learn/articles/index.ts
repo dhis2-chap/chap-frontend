@@ -37,6 +37,8 @@ import { article as bringYourModel } from './adding-models/bring-your-model';
 import { article as packageAndPublish } from './adding-models/package-and-publish';
 import { article as marketplaceListing } from './adding-models/marketplace-listing';
 import { article as installAModel } from './adding-models/install-a-model';
+import { article as runChapCore } from './running/run-chap-core';
+import { article as extendChapCore } from './contributing/extend-chap-core';
 
 export const learnArticles: LearnArticle[] = [
     howChapWorks,
@@ -77,4 +79,6 @@ export const learnArticles: LearnArticle[] = [
     packageAndPublish,
     marketplaceListing,
     installAModel,
+    runChapCore,
+    extendChapCore,
 ];

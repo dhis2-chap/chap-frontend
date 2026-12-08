@@ -32,7 +32,7 @@ export const definitions = {
     },
     'specificity': {
         term: () => i18n.t('Specificity'),
-        definition: () => i18n.t('Of all quiet periods, the share that stayed quiet.'),
+        definition: () => i18n.t('Of all periods without an outbreak, the share that raised no signal.'),
         article: 'outbreak-metrics',
     },
     'f1': {
@@ -52,7 +52,7 @@ export const definitions = {
     },
     'balanced-accuracy': {
         term: () => i18n.t('Balanced accuracy'),
-        definition: () => i18n.t('The average of sensitivity and specificity, so outbreaks and quiet periods count the same.'),
+        definition: () => i18n.t('The average of sensitivity and specificity, so periods with and without an outbreak count the same.'),
         article: 'outbreak-metrics',
     },
     'mcc': {
@@ -96,7 +96,7 @@ export const explanations = {
             <>
                 <P>
                     {rich(
-                        i18n.t('A <policy>signal policy</policy> has one or more levels. Each level has a <thresholds>threshold</thresholds> for what counts as unusually many cases, and a minimum probability, the Min. probability field. Chap scores each level on its own, for every forecast in the <backtest>backtest</backtest> (one organisation unit, one period, and one forecast horizon, which is how many periods ahead it was made).'),
+                        i18n.t('A <policy>signal policy</policy> has one or more levels. Each level has a <thresholds>threshold</thresholds>, the number of cases that counts as unusually many, and a minimum probability (the Min. probability field). Chap replays each level on its own over every forecast in the <backtest>backtest</backtest>. A forecast here means one organisation unit, one period, made a given number of periods ahead.'),
                         {
                             policy: children => <ArticleLink to="signal-policies">{children}</ArticleLink>,
                             thresholds: children => <ArticleLink to="thresholds">{children}</ArticleLink>,
@@ -112,7 +112,7 @@ export const explanations = {
                         },
                         {
                             term: i18n.t('Signal'),
-                            definition: i18n.t('The share of the forecast above the threshold reached the minimum probability. This is the signal the model would have raised.'),
+                            definition: i18n.t('The forecast gave at least the minimum probability that cases would go above the threshold, for example 75% or more. This is the signal the model would have raised.'),
                         },
                     ]}
                 />
@@ -135,10 +135,10 @@ export const explanations = {
                         { term: i18n.t('True positive'), definition: i18n.t('Outbreaks that raised a signal.') },
                         { term: i18n.t('False positive'), definition: i18n.t('Signals without an outbreak. A false alarm.') },
                         { term: i18n.t('False negative'), definition: i18n.t('Outbreaks that were missed.') },
-                        { term: i18n.t('True negative'), definition: i18n.t('Quiet periods left quiet. No outbreak and no signal.') },
+                        { term: i18n.t('True negative'), definition: i18n.t('No outbreak and no signal.') },
                     ]}
                 />
-                <Figure caption={i18n.t('Move the minimum probability down and more outbreaks raise a signal, but more quiet months do too. Move it up and the signals become more reliable, but outbreaks are missed.')}>
+                <Figure caption={i18n.t('Move the minimum probability down and more outbreaks raise a signal, but so do more months without an outbreak. Move it up and the signals become more reliable, but outbreaks are missed.')}>
                     <ConfusionMatrixDemo />
                 </Figure>
             </>
@@ -165,16 +165,6 @@ export const explanations = {
                         ]}
                     />
                 </SubSection>
-                <SubSection title={i18n.t('Under Show all metrics')}>
-                    <Terms
-                        items={[
-                            termOf(definitions.accuracy),
-                            termOf(definitions.npv),
-                            termOf(definitions['balanced-accuracy']),
-                            termOf(definitions.mcc),
-                        ]}
-                    />
-                </SubSection>
                 <P>
                     {i18n.t('A score shows "Not defined" when it cannot be counted, for example sensitivity in a backtest without any outbreak.')}
                 </P>
@@ -191,29 +181,12 @@ export const explanations = {
             </Callout>
         ),
     },
-    'outbreak-metrics/policy-overall': {
-        title: () => i18n.t('Outbreak scores for the policy overall'),
-        Body: () => (
-            <>
-                <P>
-                    {i18n.t('A policy with several levels puts each forecast in one category, either no level or the most severe level it reached. These scores judge the whole policy at once.')}
-                </P>
-                <Terms
-                    items={[
-                        termOf(definitions['categorical-accuracy']),
-                        termOf(definitions['macro-f1']),
-                        termOf(definitions['weighted-kappa']),
-                    ]}
-                />
-            </>
-        ),
-    },
     'outbreak-metrics/trade-off': {
         title: () => i18n.t('Missed outbreaks or false alarms'),
         Body: () => (
             <>
                 <P>
-                    {i18n.t('No setting gives both. A lower minimum probability catches more outbreaks and raises more false alarms. A higher one gives fewer, more reliable signals and misses more. Which is right depends on the decision. What does it cost to act when nothing happens, and what does it cost to be unprepared?')}
+                    {i18n.t('No minimum probability avoids both missed outbreaks and false alarms. Which one to accept depends on what it costs to act when nothing happens, and what it costs to be unprepared.')}
                 </P>
                 <P>
                     {rich(
@@ -242,6 +215,38 @@ export const explanations = {
                     )}
                 </P>
             </InTheApp>
+        ),
+    },
+    'outbreak-metrics/more-scores': {
+        title: () => i18n.t('The other outbreak scores'),
+        Body: () => (
+            <>
+                <SubSection title={i18n.t('Under Show all metrics')}>
+                    <P>
+                        {rich(i18n.t('Click <b>Show all metrics</b> in the Outbreak detection widget to add four more scores for each level.'))}
+                    </P>
+                    <Terms
+                        items={[
+                            termOf(definitions.accuracy),
+                            termOf(definitions.npv),
+                            termOf(definitions['balanced-accuracy']),
+                            termOf(definitions.mcc),
+                        ]}
+                    />
+                </SubSection>
+                <SubSection title={i18n.t('Policy overall')}>
+                    <P>
+                        {i18n.t('A policy with several levels puts each forecast in one category, either no level or the most severe level it reached. The Policy overall line under the table judges the whole policy at once.')}
+                    </P>
+                    <Terms
+                        items={[
+                            termOf(definitions['categorical-accuracy']),
+                            termOf(definitions['macro-f1']),
+                            termOf(definitions['weighted-kappa']),
+                        ]}
+                    />
+                </SubSection>
+            </>
         ),
     },
     'outbreak-metrics/check-accuracy': {

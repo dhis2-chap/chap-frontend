@@ -42,7 +42,10 @@ export const explanations = {
                     {i18n.t('Past data holds a pattern, such as the season or the effect of rainfall, and noise, such as a late report or a one-off cluster of cases. A flexible model can learn the noise as well as the pattern. It then fits the data it learned from very well and forecasts new periods badly, because the noise does not repeat.')}
                 </P>
                 <P>
-                    {i18n.t('A model gets more flexible with more covariates, more lags, and more settings it can tune. Little data makes it worse. Short histories and small organisation units with few cases have more noise and less pattern to learn from.')}
+                    {rich(
+                        i18n.t('A model gets more flexible the more <covariates>inputs</covariates> it has, such as rainfall, temperature and how many earlier months it looks back at, and the more settings it can tune. Little data makes it worse. Short histories and small organisation units with few cases have more noise and less pattern to learn from.'),
+                        { covariates: children => <ArticleLink to="covariates">{children}</ArticleLink> },
+                    )}
                 </P>
                 <Figure caption={i18n.t('Twelve made-up training months of cases against rainfall. Raise the complexity and the curve fits the training months ever better. Then show the new months. Their miss falls to its smallest at a middling complexity, then rises as the curve starts to follow the noise.')}>
                     <OverfittingDemo />
@@ -75,7 +78,7 @@ export const explanations = {
                     items={[
                         i18n.t('Testing on randomly chosen periods instead of later ones. The model has then seen the periods around the test, before and after.'),
                         i18n.t('Giving the model the weather that was really observed in the forecast periods. When you forecast for real, that weather is not known yet.'),
-                        i18n.t('Covariates that are only known after the period, or that are worked out from the cases themselves.'),
+                        i18n.t('Covariates that are only known after the period, or that are made from the cases themselves. For example, cases per 1,000 people worked out from the same case numbers the model forecasts.'),
                         i18n.t('Changing the model, its covariates or the backtest parameters after looking at the scores, until the scores look good.'),
                         i18n.t('Cleaning or filling in the data with the whole series, such as filling a missing month with an average that includes later years.'),
                     ]}
@@ -85,7 +88,7 @@ export const explanations = {
                         items={[
                             i18n.t('Every split forecasts periods that come after the ones the model learns from.'),
                             i18n.t('The cases of the forecast periods are never given to the model.'),
-                            i18n.t('The weather for the forecast periods comes from a future-weather provider that only sees the data before the now-point.'),
+                            i18n.t('The weather for the forecast periods comes from a future-weather provider that only sees the data up to the now-point.'),
                             i18n.t('Tuning scores configurations on the training periods only.'),
                         ]}
                     />

@@ -14,6 +14,7 @@ import styles from './ViewModelInfoModal.module.css';
 import { ChapErrorNotice } from '../../../../../ChapErrorNotice';
 import { useModels } from '@/hooks/useModels';
 import { ModelHealthNotice } from '@/components/ModelHealth/ModelHealth';
+import { LearnLink } from '@/components/Learn';
 
 type Props = {
     id: number;
@@ -111,7 +112,11 @@ export const ViewModelInfoModal = ({ id, sourceUrl, onClose }: Props) => {
                                 <span className={styles.metaLabel}>{i18n.t('Contact')}</span>
                                 <span className={styles.metaValue}>{template.contactEmail || '—'}</span>
 
-                                <span className={styles.metaLabel}>{i18n.t('Status')}</span>
+                                <span className={styles.metaLabel}>
+                                    {i18n.t('Status')}
+                                    {' '}
+                                    <LearnLink article="model-status-and-health" section="model-status-and-health/maturity-status" variant="icon" />
+                                </span>
                                 <span className={styles.metaValue}>
                                     {template.authorAssessedStatus
                                         ? assessmentLabels[template.authorAssessedStatus] || template.authorAssessedStatus
@@ -135,7 +140,11 @@ export const ViewModelInfoModal = ({ id, sourceUrl, onClose }: Props) => {
                         )}
 
                         <section className={styles.section}>
-                            <h3 className={styles.sectionTitle}>{i18n.t('Model template')}</h3>
+                            <h3 className={styles.sectionTitle}>
+                                {i18n.t('Model template')}
+                                {' '}
+                                <LearnLink article="adding-models" section="adding-models/what-authors-describe" variant="icon" />
+                            </h3>
                             <div className={styles.metaGrid}>
                                 <span className={styles.metaLabel}>{i18n.t('Template name')}</span>
                                 <span className={styles.metaValue}>{template.name}</span>

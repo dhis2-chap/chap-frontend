@@ -36,6 +36,6 @@ export const article: LearnArticle = {
         i18n.t('evaluation setup'),
         i18n.t('default metrics'),
     ],
-    related: ['baseline-models', 'selection-bias', 'reading-evaluation-results', 'metrics'],
+    related: ['baseline-models', 'selection-bias', 'reading-evaluation-results', 'metrics', 'backtest-parameters'],
     Content,
 };

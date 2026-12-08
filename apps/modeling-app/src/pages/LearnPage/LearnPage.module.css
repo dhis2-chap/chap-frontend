@@ -1,4 +1,5 @@
-@value m-medium: (min-width: 768px);
+/* Two columns only when the article still gets room next to the app menu and the Learn menu. */
+@value m-wide: (min-width: 1100px);
 
 .layout {
     display: grid;
@@ -7,7 +8,7 @@
     margin-block-start: 8px;
 }
 
-@media m-medium {
+@media m-wide {
     .layout {
         grid-template-columns: 230px minmax(0, 1fr);
     }

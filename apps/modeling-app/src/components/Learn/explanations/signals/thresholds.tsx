@@ -10,9 +10,9 @@ import {
     KeyPoints,
     P,
     SubSection,
-    Table,
     rich,
 } from '../../blocks';
+import { ExceedanceDots } from '../../interactive/ExceedanceDots/ExceedanceDots';
 import { ThresholdDemo } from '../../interactive/ThresholdDemo/ThresholdDemo';
 import type { Definition, Explanation } from '../types';
 
@@ -47,6 +47,9 @@ export const explanations = {
                         i18n.t('So Chap computes one threshold for <b>each calendar month</b> (or each week, for weekly data) and for <b>each organisation unit</b>, from the history in the dataset. Every forecast period is then measured against the threshold for its own month or week.'),
                     )}
                 </P>
+                <P>
+                    {i18n.t('For a prediction run, the history is the data the run was trained on, from the training start period of its setup to the last training period. With the percentile strategy, if that data covers fewer years than Baseline years asks for, Chap uses the years it has. A short history gives a less reliable line.')}
+                </P>
             </>
         ),
     },
@@ -64,8 +67,13 @@ export const explanations = {
                         )}
                     </P>
                     <P>
-                        {i18n.t('Baseline years counts back from the last complete year in the dataset. With Baseline years set, a year that is still in progress is left out, so an outbreak under way cannot lift the line it is measured against. All history uses every year, including the one in progress, and so does mean + k*std.')}
+                        {i18n.t('Baseline years counts back from the last complete year. A year that is still in progress is left out, so an outbreak happening now cannot raise its own threshold. If you leave Baseline years empty, the form shows All history and Chap uses every year, the one in progress included. Seasonal mean + k*std always uses every year.')}
                     </P>
+                    <Example title={i18n.t('Made-up dates')}>
+                        <P>
+                            {i18n.t('With 5 baseline years and data up to March 2026, Chap uses 2021 to 2025. The year 2026 is left out because it is not complete. With All history, 2026 is used too.')}
+                        </P>
+                    </Example>
                     <P>
                         {rich(
                             i18n.t('The <b>endemic channel</b> is the band between the 25th and the 75th percentile. Inside it, cases are as expected for the season. Above its upper line, cases are higher than in most past years.'),
@@ -79,7 +87,15 @@ export const explanations = {
                         )}
                     </P>
                     <P>
-                        {i18n.t('Case counts are lopsided. One past epidemic year makes the standard deviation large, which can lift the threshold far above any normal year. That is why the percentile strategy is often the safer choice.')}
+                        {i18n.t('One epidemic year lifts this line much more than a percentile.')}
+                    </P>
+                    <Example title={i18n.t('Made-up numbers')}>
+                        <P>
+                            {i18n.t('Four Junes had 80, 90, 95 and 100 cases, and one epidemic June had 600. Mean + 2 SD puts the June threshold near 650, far above every normal June. The 75th percentile stays at 100.')}
+                        </P>
+                    </Example>
+                    <P>
+                        {i18n.t('That is why the percentile strategy is often the safer choice.')}
                     </P>
                 </SubSection>
                 <Figure caption={i18n.t('Made-up monthly cases for one district. Year 2 had an epidemic from May to August. Switch to mean + k*std and see the line jump in those months. With the percentile, try 3 baseline years to leave the epidemic year out, or the 90th percentile to see it matter again.')}>
@@ -103,19 +119,12 @@ export const explanations = {
                         { bands: children => <ArticleLink to="forecasts-and-bands">{children}</ArticleLink> },
                     )}
                 </P>
-                <Example title={i18n.t('Made-up numbers')}>
-                    <Table
-                        head={[i18n.t('Month'), i18n.t('Threshold'), i18n.t('Possible values above it'), i18n.t('Probability')]}
-                        rows={[
-                            [i18n.t('Month 1'), '60', i18n.t('54 of 100'), '54%'],
-                            [i18n.t('Month 2'), '115', i18n.t('60 of 100'), '60%'],
-                            [i18n.t('Month 3'), '151', i18n.t('76 of 100'), '76%'],
-                        ]}
-                    />
-                    <P>
-                        {i18n.t('When the median forecast sits right on the threshold, the probability is about 50%. The further the band lies above the line, the closer the probability gets to 100%.')}
-                    </P>
-                </Example>
+                <Figure caption={i18n.t('Move the threshold and count the possible values above it. The numbers are made up.')}>
+                    <ExceedanceDots />
+                </Figure>
+                <P>
+                    {i18n.t('When the median forecast sits right on the threshold, the probability is about 50%. The further the band lies above the line, the closer the probability gets to 100%.')}
+                </P>
                 <P>
                     {rich(
                         i18n.t('A <policies>signal policy</policies> then decides how high this probability must be before Chap raises a signal.'),
@@ -137,7 +146,7 @@ export const explanations = {
                 </P>
                 <Callout kind="warning">
                     <P>
-                        {i18n.t('A percentile with baseline years can fail for the whole dataset at once. Chap counts the baseline years back from the last complete year of the dataset, and when no data falls in that window, for example in a dataset that covers only part of one year, it cannot compute any threshold. The explorer then shows Unable to calculate thresholds, and a prediction run whose signal policy has such a level fails instead of raising signals.')}
+                        {i18n.t('A percentile with baseline years can fail for the whole dataset at once. Chap counts the baseline years back from the last complete year of the dataset, and when no data falls in that window, for example in a dataset that covers only part of one year, it cannot compute any threshold. The explorer then shows Unable to calculate thresholds, and a prediction run whose signal policy has such a level is marked Failed. Its forecast is saved, but no signals are raised.')}
                     </P>
                 </Callout>
             </>
@@ -161,7 +170,7 @@ export const explanations = {
                 </P>
                 <P>
                     {rich(
-                        i18n.t('Watch <b>Organisation units exceeding threshold</b> change, and open a few plots to check that the <b>Endemic threshold</b> line looks sensible for those places. With the percentile strategy, the plots also show the <b>Endemic channel</b> between the lower and the upper percentile.'),
+                        i18n.t('Under <b>Minimum outbreak probability</b>, choose how likely crossing the threshold must be before a place counts. Then watch <b>Organisation units exceeding threshold</b> and <b>Periods exceeding threshold</b> change, and open a few plots to check that the <b>Endemic threshold</b> line looks sensible for those places. With the percentile strategy, the plots also show the <b>Endemic channel</b> between the lower and the upper percentile.'),
                     )}
                 </P>
                 <P>

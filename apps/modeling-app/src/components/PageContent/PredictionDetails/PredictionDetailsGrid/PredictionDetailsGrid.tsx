@@ -197,7 +197,7 @@ export const PredictionDetailsGrid = ({
                     isPaused={policyThresholds.isPaused}
                     error={policyThresholds.error}
                     onRetry={policyThresholds.refetch}
-                    hint={i18n.t('Edit the signal policy to change its thresholds.')}
+                    hint={i18n.t('Thresholds are fixed once a policy is saved. Create a new policy to use other thresholds.')}
                 />
             )}
             <Switch

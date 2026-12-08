@@ -139,7 +139,7 @@ export const OverfittingDemo = ({ initialComplexity = 1, initialShowUnseen = fal
                     ? <strong>{i18n.t('{{count}} cases', { count: Math.round(current.unseenMiss) })}</strong>
                     : (
                             <strong>
-                                <span aria-hidden="true">?</span>
+                                <span aria-hidden="true">{'?'}</span>
                                 <span className={styles.visuallyHidden}>{i18n.t('Hidden until you show the new months')}</span>
                             </strong>
                         )}

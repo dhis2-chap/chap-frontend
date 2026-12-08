@@ -104,10 +104,13 @@ export const explanations = {
                         },
                     )}
                 </P>
+                <P>
+                    {i18n.t('Signals stay linked to the forecast that raised them, so the app cannot delete a prediction run that raised signals.')}
+                </P>
                 <Callout kind="warning">
                     <P>
                         {rich(
-                            i18n.t('Importing signal outputs to DHIS2 is a separate step on the Import prediction page (see <import>importing predictions</import>). The outbreak indicator written there is worked out from the policy and the forecast for each organisation unit and period that has a threshold; it does not wait for the review. Agree in your team whether you import before or after the review.'),
+                            i18n.t('Importing signal outputs to DHIS2 is a separate step on the Import prediction page (see <import>importing predictions</import>). The outbreak indicator written there is worked out from the policy and the forecast for each organisation unit and period that has a threshold. It does not wait for the review. A declined signal is still imported with its level\'s code, so import after the review and agree in your team how to handle declined signals.'),
                             { import: children => <ArticleLink to="importing-predictions">{children}</ArticleLink> },
                         )}
                     </P>
@@ -162,7 +165,7 @@ export const explanations = {
                     i18n.t('Every signal starts as pending; a person approves or declines it.'),
                     i18n.t('Look at the evidence and the policy\'s track record, and add what you know about the place.'),
                     i18n.t('Approve clears a signal for dissemination. It does not confirm an outbreak.'),
-                    i18n.t('Importing signal outputs to DHIS2 does not check the review yet, so agree whether you import before or after it.'),
+                    i18n.t('Importing signal outputs ignores the review. A declined signal is still imported.'),
                 ]}
             />
         ),

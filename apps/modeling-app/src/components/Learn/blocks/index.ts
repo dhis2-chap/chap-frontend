@@ -3,7 +3,6 @@ export {
     ArticleLink,
     Callout,
     Example,
-    ExternalLink,
     Figure,
     Formula,
     InTheApp,
@@ -17,6 +16,11 @@ export {
     Terms,
 } from './blocks';
 export { Check, type CheckOption } from './Check';
-export { Code, Steps, type Step } from './Steps';
+export { Steps, type Step } from './Steps';
+export { Code } from './Code';
 export { ByLanguage, Choice, type ChoiceOption } from './Choice';
+export { Flow, type FlowStep } from './Flow';
+export { Slider } from './Slider';
+export { ToggleGroup, type ToggleOption } from './ToggleGroup';
+export { Term } from './Term';
 export { rich } from '../rich';

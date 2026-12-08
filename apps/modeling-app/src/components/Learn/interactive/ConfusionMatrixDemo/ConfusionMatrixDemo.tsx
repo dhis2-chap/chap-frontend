@@ -34,7 +34,7 @@ const outcomeLabel = (outcome: Outcome) => ({
     tp: i18n.t('Outbreak with a signal'),
     fp: i18n.t('False alarm'),
     fn: i18n.t('Missed outbreak'),
-    tn: i18n.t('Quiet, no signal'),
+    tn: i18n.t('No outbreak, no signal'),
 })[outcome];
 
 /** Twelve made-up months, each with a forecast probability of an outbreak. A slider sets which months raise a signal. */
@@ -125,7 +125,7 @@ export const ConfusionMatrixDemo = ({ periods = DEMO_PERIODS, initialMinimum = 0
                     <tr>
                         <th scope="row" className={styles.head}>{i18n.t('No outbreak')}</th>
                         <MatrixCell outcome="fp" count={counts.fp} caption={i18n.t('Signals without an outbreak.')} />
-                        <MatrixCell outcome="tn" count={counts.tn} caption={i18n.t('Quiet periods left quiet.')} />
+                        <MatrixCell outcome="tn" count={counts.tn} caption={i18n.t('No outbreak and no signal.')} />
                     </tr>
                 </tbody>
             </table>
@@ -160,7 +160,7 @@ export const ConfusionMatrixDemo = ({ periods = DEMO_PERIODS, initialMinimum = 0
                     <dd>
                         <strong>{percent(specificity(counts))}</strong>
                         <span>
-                            {i18n.t('{{quiet}} of {{periods}} quiet months stayed quiet.', {
+                            {i18n.t('{{quiet}} of {{periods}} months without an outbreak raised no signal.', {
                                 quiet: counts.tn,
                                 periods: counts.tn + counts.fp,
                             })}

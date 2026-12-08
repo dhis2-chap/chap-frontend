@@ -95,3 +95,8 @@
 .alertPolicySelect {
     margin-block-start: var(--spacers-dp12);
 }
+
+.importMappingLearnLine {
+    margin: 0;
+    margin-inline: 12px;
+}

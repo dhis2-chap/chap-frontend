@@ -13,28 +13,22 @@
     gap: 8px 20px;
 }
 
-.slider {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 2px 8px;
+.length {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 
-.slider label {
+.length label {
     color: var(--colors-grey900);
 }
 
-.slider input {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: 100%;
-    accent-color: var(--colors-blue600);
-}
-
-.slider output {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--colors-grey900);
+.length input {
+    inline-size: 7em;
+    font: inherit;
+    padding: 3px 6px;
+    border: 1px solid var(--colors-grey500);
+    border-radius: 3px;
 }
 
 .table {
@@ -55,11 +49,18 @@
     color: var(--colors-grey900);
 }
 
-.month {
+.period {
     font-size: 9px;
     text-align: center;
     overflow: hidden;
     color: var(--colors-grey700);
+}
+
+/* Week numbers are shown every fourth week, so they may run into the empty columns after them. */
+.period.week {
+    text-align: start;
+    overflow: visible;
+    white-space: nowrap;
 }
 
 .rowLabel {
@@ -79,9 +80,14 @@
     border: 1px dashed var(--colors-grey400);
 }
 
-.read {
+.trained {
     background: var(--colors-blue200);
     border: 1px solid var(--colors-blue600);
+}
+
+.read {
+    background: var(--colors-blue050);
+    border: 1px solid var(--colors-blue300);
 }
 
 .forecast {
@@ -121,9 +127,14 @@
     border: 1px dashed var(--colors-grey400);
 }
 
-.key.read {
+.key.trained {
     background: var(--colors-blue200);
     border: 1px solid var(--colors-blue600);
+}
+
+.key.read {
+    background: var(--colors-blue050);
+    border: 1px solid var(--colors-blue300);
 }
 
 .key.forecast {
@@ -140,7 +151,30 @@
     line-height: 1.5;
 }
 
-.tooShort {
+.problem {
     margin: 0;
     color: var(--colors-red700);
+}
+
+/* Many periods: no gaps and no borders, or the borders would hide the colours. */
+.dense .table {
+    column-gap: 0;
+}
+
+.dense .cell {
+    border: none;
+    border-radius: 0;
+    background: var(--colors-grey200);
+}
+
+.dense .cell.trained {
+    background: var(--colors-blue400);
+}
+
+.dense .cell.read {
+    background: var(--colors-blue100);
+}
+
+.dense .cell.forecast {
+    background: var(--colors-yellow500);
 }

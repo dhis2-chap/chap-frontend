@@ -1,0 +1,87 @@
+.builder {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--colors-grey900);
+}
+
+.fields {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--colors-grey400);
+    border-radius: 4px;
+    background: var(--colors-grey050);
+    min-width: 0;
+}
+
+.legend {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--colors-grey700);
+    padding: 0 4px;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+}
+
+.row > * {
+    flex: 1 1 180px;
+}
+
+.field,
+.number {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.field > span,
+.number > span {
+    font-weight: 500;
+}
+
+.field input,
+.number input {
+    font: inherit;
+    padding: 6px 8px;
+    border: 1px solid var(--colors-grey500);
+    border-radius: 3px;
+    max-width: 420px;
+}
+
+.number input {
+    max-width: 120px;
+}
+
+.field input.code {
+    font-family: monospace;
+}
+
+.option {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nested {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-inline-start: 22px;
+}

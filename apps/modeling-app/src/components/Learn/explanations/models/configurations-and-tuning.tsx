@@ -92,8 +92,11 @@ export const explanations = {
                 <List
                     ordered
                     items={[
-                        i18n.t('Chap takes the periods the evaluation trains on, the data from before the first split.'),
-                        i18n.t('It tries configurations with different values of the tunable user options. It scores each one with a backtest inside those training periods, by RMSE.'),
+                        i18n.t('Chap takes only the data up to and including the evaluation\'s first now-point. The periods the evaluation scores stay hidden from tuning, so the result stays fair.'),
+                        rich(
+                            i18n.t('It tries configurations with different values for the user options that can be tuned. It tests each one with a backtest inside that earlier data, and scores it by the first metric in <defaults>Modeling defaults</defaults> that tuning can use. That is CRPS (log1p) unless someone changed the order.'),
+                            { defaults: children => <AppLink to="/settings/modeling-defaults">{children}</AppLink> },
+                        ),
                         i18n.t('It saves the best one as a new configured model, named "Tuned" and a short code, such as "Tuned 3f9a1c".'),
                         i18n.t('It evaluates that configured model on the evaluation\'s splits, like any other model. The Modeling App also evaluates the default configuration, or the first configuration of a package without one, so you can see what tuning adds. In a decision support setup, it leaves the default out if that has been evaluated already.'),
                     ]}

@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import i18n from '@dhis2/d2-i18n';
 import cx from 'classnames';
 import { IconInfo16, IconWarning16 } from '@dhis2/ui';
-import { useLearnDisplay, useLearnPanel } from '../LearnPanel/useLearnPanel';
+import { useLearnDisplay, useLearnHost } from '../LearnProvider';
 import type { LearnArticleId } from '../types';
 import type { ExplanationId } from '../explanations';
 import { getLearnPath } from '../links';
@@ -103,9 +102,9 @@ export const Example = ({ title, children }: { title?: string; children: ReactNo
 );
 
 /** Where the concept appears in the Modeling App, with links to the pages. */
-export const InTheApp = ({ children }: { children: ReactNode }) => (
+export const InTheApp = ({ title, children }: { title?: string; children: ReactNode }) => (
     <div className={styles.inTheApp}>
-        <p className={styles.inTheAppTitle}>{i18n.t('In the Modeling App')}</p>
+        <p className={styles.inTheAppTitle}>{title ?? i18n.t('In the Modeling App')}</p>
         {children}
     </div>
 );
@@ -128,25 +127,30 @@ export const Figure = ({ caption, children }: { caption?: ReactNode; children: R
     </figure>
 );
 
-/** A link to another learning article. It opens in the side panel or as a page, wherever the current one is shown. */
-export const ArticleLink = ({ to, section, children }: { to: LearnArticleId; section?: ExplanationId; children: ReactNode }) => {
+/**
+ * A link to another learning article. It opens in the side panel or as a page, wherever the current one is shown.
+ * Without a side panel it is a plain link to the article page.
+ */
+export const ArticleLink = ({ to, section, className, children }: {
+    to: LearnArticleId;
+    section?: ExplanationId;
+    className?: string;
+    children: ReactNode;
+}) => {
     const display = useLearnDisplay();
-    const { open } = useLearnPanel();
-    if (display === 'page') {
-        return <Link className={styles.link} to={getLearnPath(to, section)}>{children}</Link>;
+    const { Link, panel } = useLearnHost();
+    if (display === 'page' || !panel) {
+        return <Link className={cx(styles.link, className)} to={getLearnPath(to, section)}>{children}</Link>;
     }
     return (
-        <button type="button" className={cx(styles.link, styles.linkButton)} onClick={() => open(to, section)}>
+        <button type="button" className={cx(styles.link, styles.linkButton, className)} onClick={() => panel.open(to, section)}>
             {children}
         </button>
     );
 };
 
 /** A link to a page of the Modeling App, such as /evaluate/benchmarks. */
-export const AppLink = ({ to, children }: { to: string; children: ReactNode }) => (
-    <Link className={styles.link} to={to}>{children}</Link>
-);
-
-export const ExternalLink = ({ href, children }: { href: string; children: ReactNode }) => (
-    <a className={styles.link} href={href} target="_blank" rel="noopener noreferrer">{children}</a>
-);
+export const AppLink = ({ to, children }: { to: string; children: ReactNode }) => {
+    const { Link } = useLearnHost();
+    return <Link className={styles.link} to={to}>{children}</Link>;
+};

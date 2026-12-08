@@ -83,43 +83,11 @@
     background: var(--colors-grey100);
 }
 
-.toggle:focus-visible,
-.copy:focus-visible {
+.toggle:focus-visible {
     outline: 2px solid var(--colors-blue600);
     outline-offset: 1px;
 }
 
 .body {
     padding: 0 12px 4px 46px;
-}
-
-.code {
-    position: relative;
-    margin: 0 0 12px;
-}
-
-.code pre {
-    margin: 0;
-    padding: 10px 64px 10px 12px;
-    border-radius: 4px;
-    background: var(--colors-grey900);
-    color: var(--colors-grey050);
-    font-size: 12.5px;
-    line-height: 1.5;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.copy {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    font: inherit;
-    font-size: 12px;
-    padding: 2px 8px;
-    border-radius: 3px;
-    border: 1px solid var(--colors-grey600);
-    background: var(--colors-grey800);
-    color: var(--colors-grey050);
-    cursor: pointer;
 }

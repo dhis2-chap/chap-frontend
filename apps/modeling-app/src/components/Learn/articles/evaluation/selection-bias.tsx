@@ -10,6 +10,7 @@ const Content = () => (
         </Lead>
         <Explain id="selection-bias/why" />
         <Explain id="selection-bias/summary" />
+        <Explain id="selection-bias/how-estimated" />
         <Explain id="selection-bias/what-to-do" />
         <Explain id="selection-bias/in-the-app" />
         <Explain id="selection-bias/check-expected" />

@@ -1,8 +1,8 @@
 import { NavLink } from 'react-router-dom';
 import i18n from '@dhis2/d2-i18n';
 import cx from 'classnames';
-import { LEARN_TOPICS } from '../topics';
-import { getArticlesByTopic } from '../registry';
+import { LEARN_TOPICS } from '@/components/Learn/topics';
+import { getArticlesByTopic } from '@/components/Learn/registry';
 import styles from './LearnNav.module.css';
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) => cx(styles.link, { [styles.active]: isActive });

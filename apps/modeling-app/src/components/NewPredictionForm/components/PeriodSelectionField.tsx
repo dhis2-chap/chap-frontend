@@ -34,7 +34,7 @@ export const PeriodSelectionField = ({
         <div className={styles.container}>
             <div className={styles.labelRow}>
                 <Label>{i18n.t('Training period')}</Label>
-                <LearnLink article="prediction-setups" variant="icon" />
+                <LearnLink article="prediction-setups" section="prediction-setups/running-a-prediction" variant="icon" />
             </div>
 
             <div className={styles.rangeRow}>

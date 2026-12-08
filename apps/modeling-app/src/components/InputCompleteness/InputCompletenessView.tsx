@@ -114,7 +114,7 @@ export const InputCompletenessView = ({ observations, periods, orgUnits, variabl
                 <h3 className={styles.title}>
                     {i18n.t('Data completeness')}
                     {' '}
-                    <LearnLink article="datasets" variant="icon" />
+                    <LearnLink article="datasets" section="datasets/check-the-data" variant="icon" />
                 </h3>
                 <Button small secondary disabled={!isZoomed} onClick={() => chartRef.current?.chart.zoomOut()}>
                     {i18n.t('Reset zoom')}
