@@ -1,9 +1,16 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { learnArticles } from './articles';
 import { getArticlesInOrder, getGlossary, getMetricArticleId, getNeighbours, searchArticles } from './registry';
 import { LEARN_TOPICS } from './topics';
 import { LEARN_ARTICLE_IDS, isLearnArticleId } from './types';
+
+// The real package entry imports locale files that only exist after a build.
+vi.mock('@dhis2-chap/ui', async () => ({
+    ...await import('../../../../../packages/ui/src/utils/outbreakAlerts'),
+    useChapStatus: vi.fn(),
+    useRoute: vi.fn(),
+}));
 
 describe('learn registry', () => {
     it('has exactly one article for every id', () => {

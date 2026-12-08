@@ -40,9 +40,9 @@ test.describe.serial('outbreak detection scores', () => {
         const scores = await readJson<OutbreakMetricsResponse>(response, 'Score outbreak detection');
         expect(scores.rows[0].nCells).toBeGreaterThan(0);
         await expect(widget.getByRole('heading', { name: 'All forecast horizons' })).toBeVisible();
-        await expect(widget.getByRole('columnheader', { name: 'Accuracy', exact: true })).toHaveCount(0);
+        await expect(widget.getByRole('columnheader', { name: /^Accuracy( |$)/ })).toHaveCount(0);
         await widget.getByRole('button', { name: 'Show all metrics', exact: true }).click();
-        await expect(widget.getByRole('columnheader', { name: 'MCC', exact: true })).toBeVisible();
+        await expect(widget.getByRole('columnheader', { name: /^MCC( |$)/ })).toBeVisible();
 
         // Check every displayed per-level score against the actual API response, including undefined ratios.
         for (const level of scores.rows[0].levels) {
@@ -68,7 +68,7 @@ test.describe.serial('outbreak detection scores', () => {
         }
 
         await widget.getByRole('button', { name: 'Show fewer metrics', exact: true }).click();
-        await expect(widget.getByRole('columnheader', { name: 'MCC', exact: true })).toHaveCount(0);
+        await expect(widget.getByRole('columnheader', { name: /^MCC( |$)/ })).toHaveCount(0);
     });
 
     test('shows a scoring error and retries without losing the selected policy', async ({ page }) => {

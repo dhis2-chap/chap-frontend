@@ -6,6 +6,9 @@ import { MetricComparison } from './MetricComparison';
 import { ReferenceModelSelector } from './ReferenceModelSelector';
 import { getReferenceModels, getSelectedReference } from './referenceModels';
 
+vi.mock('@/components/Learn', () => ({
+    LearnLink: () => null,
+}));
 vi.mock('@dhis2/ui', () => ({
     Tooltip: ({ content, children }: { content: string; children: ReactNode }) => createElement('span', { title: content }, children),
     SingleSelectField: ({ children, validationText }: { children: ReactNode; validationText?: string }) => createElement('select', { title: validationText }, children),
