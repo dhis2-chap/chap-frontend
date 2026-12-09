@@ -2,13 +2,16 @@ import { useMemo, useState } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { Button, InputField } from '@dhis2/ui';
 import i18n from '@dhis2/d2-i18n';
+import { LearnLink } from '@/components/Learn';
 import styles from './AdditionalCovariatesField.module.css';
 
 type AdditionalCovariatesFieldProps = {
     requiredCovariates: string[];
+    /** Off in a modal, where the learning panel would open behind it. */
+    showLearnLink?: boolean;
 };
 
-export const AdditionalCovariatesField = ({ requiredCovariates }: AdditionalCovariatesFieldProps) => {
+export const AdditionalCovariatesField = ({ requiredCovariates, showLearnLink = false }: AdditionalCovariatesFieldProps) => {
     const { setError, clearErrors } = useFormContext();
     const [inputValue, setInputValue] = useState('');
     const fieldName = 'additionalContinuousCovariates';
@@ -98,6 +101,10 @@ export const AdditionalCovariatesField = ({ requiredCovariates }: AdditionalCova
                                     {i18n.t('Add')}
                                 </Button>
                             </div>
+
+                            {showLearnLink && (
+                                <LearnLink className={styles.learnLink} article="covariates" label={i18n.t('What are covariates?')} />
+                            )}
 
                             {(normalizedRequired.length > 0 || values.length > 0) && (
                                 <ul className={styles.list}>

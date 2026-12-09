@@ -24,3 +24,9 @@
 .controls > * {
     flex: 1 1 220px;
 }
+
+.headerTitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}

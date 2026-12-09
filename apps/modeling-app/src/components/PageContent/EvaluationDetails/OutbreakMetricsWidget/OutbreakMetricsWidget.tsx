@@ -15,6 +15,7 @@ import { useAlertPolicies } from '@/hooks/useAlertPolicies';
 import { Features, useIsFeatureAvailable } from '@/hooks/useIsFeatureAvailable';
 import { useOutbreakMetrics } from '@/hooks/useOutbreakMetrics';
 import { ChapErrorNotice } from '@/components/ChapErrorNotice';
+import { LearnLink } from '@/components/Learn';
 import { MetricInfoIcon } from '@/components/MetricInfoIcon/MetricInfoIcon';
 import { describeAlertThreshold } from '@/components/BackendAlerts/describeAlertLevel';
 import { ReferenceModelSelector } from '@/components/ModelComparisons/ReferenceModelSelector';
@@ -50,7 +51,7 @@ const Comparison = ({ value, reference }: { value?: number | null; reference?: n
 const MetricLabel = ({ metric }: { metric: OutbreakMetricInfo }) => (
     <span className={tableStyles.metricHeader}>
         {metric.displayName}
-        <MetricInfoIcon metric={metric} />
+        <MetricInfoIcon metric={metric} learnArticle="outbreak-metrics" />
     </span>
 );
 
@@ -175,7 +176,13 @@ const OutbreakMetricsContent = ({ evaluationId, specificationId, policyId: fixed
 
     return (
         <Widget
-            header={i18n.t('Outbreak detection')}
+            header={(
+                <span>
+                    {i18n.t('Outbreak detection')}
+                    {' '}
+                    <LearnLink article="outbreak-metrics" variant="icon" />
+                </span>
+            )}
             open={open}
             onOpen={() => setOpen(true)}
             onClose={() => setOpen(false)}
@@ -234,6 +241,7 @@ const OutbreakMetricsContent = ({ evaluationId, specificationId, policyId: fixed
                                 {specification.data && !isReferenceRun && (
                                     <div className={styles.policySelect}>
                                         <ReferenceModelSelector
+                                            showLearnLink
                                             label={i18n.t('Compare with baseline model')}
                                             references={references}
                                             reference={reference}

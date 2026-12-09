@@ -1,0 +1,109 @@
+.picker {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    inline-size: 100%;
+}
+
+.label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--colors-grey700);
+    margin: 0;
+}
+
+.versions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.version {
+    font: inherit;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--colors-grey400);
+    background: var(--colors-white);
+    color: var(--colors-grey900);
+    cursor: pointer;
+}
+
+.version:hover {
+    background: var(--colors-grey100);
+}
+
+.version:focus-visible {
+    outline: 2px solid var(--colors-blue600);
+    outline-offset: 1px;
+}
+
+.selected,
+.selected:hover {
+    border-color: var(--colors-blue600);
+    background: var(--colors-blue600);
+    color: var(--colors-white);
+}
+
+.summary {
+    font-size: 13px;
+    color: var(--colors-grey800);
+    margin: 0;
+}
+
+.features {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-block-start: 1px solid var(--colors-grey300);
+}
+
+.feature {
+    display: grid;
+    grid-template-columns: 18px 1fr auto;
+    align-items: start;
+    gap: 8px;
+    padding-block: 6px;
+    border-block-end: 1px solid var(--colors-grey300);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--colors-grey900);
+}
+
+.icon {
+    display: inline-flex;
+    padding-block-start: 1px;
+    color: var(--colors-green600);
+}
+
+.missing {
+    color: var(--colors-grey600);
+}
+
+.missing .icon {
+    color: var(--colors-grey500);
+}
+
+.featureLabel {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.needs {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--colors-grey700);
+    white-space: nowrap;
+}
+
+.srOnly {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

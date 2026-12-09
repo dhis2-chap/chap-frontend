@@ -9,6 +9,12 @@
   background-color: var(--colors-grey100);
 }
 
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacers-dp4);
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

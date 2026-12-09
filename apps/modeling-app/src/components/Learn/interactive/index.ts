@@ -1,0 +1,27 @@
+/* Interactive illustrations: props only, made-up data, no data fetching. Usable on any page. */
+export { BacktestGrid, type BacktestGridControls } from './BacktestGrid/BacktestGrid';
+export { BandReader } from './BandReader/BandReader';
+export { BaselineExplorer } from './BaselineExplorer/BaselineExplorer';
+export { ChapVersionFeatures } from './ChapVersionFeatures/ChapVersionFeatures';
+export { ComparisonReadout } from './ComparisonReadout/ComparisonReadout';
+export { ConfusionMatrixDemo } from './ConfusionMatrixDemo/ConfusionMatrixDemo';
+export { EvaluationPatterns } from './EvaluationPatterns/EvaluationPatterns';
+export { ExceedanceDots } from './ExceedanceDots/ExceedanceDots';
+export { JobStatusExplorer } from './JobStatusExplorer/JobStatusExplorer';
+export { LagExplorer } from './LagExplorer/LagExplorer';
+export { MetricPlayground } from './MetricPlayground/MetricPlayground';
+export { MissesDemo } from './MissesDemo/MissesDemo';
+export { MLprojectBuilder } from './MLprojectBuilder/MLprojectBuilder';
+export { ModelServiceSetup } from './ModelServiceSetup/ModelServiceSetup';
+export { ModelStages } from './ModelStages/ModelStages';
+export { ModelSupportDemo } from './ModelSupportDemo/ModelSupportDemo';
+export { MonitoringDemo } from './MonitoringDemo/MonitoringDemo';
+export { OverfittingDemo } from './OverfittingDemo/OverfittingDemo';
+export { RankingDemo } from './RankingDemo/RankingDemo';
+export { SampleBiasDemo } from './SampleBiasDemo/SampleBiasDemo';
+export { SelectionBiasDemo } from './SelectionBiasDemo/SelectionBiasDemo';
+export { SignalReviewDemo } from './SignalReviewDemo/SignalReviewDemo';
+export { SignalTradeOffDemo } from './SignalTradeOffDemo/SignalTradeOffDemo';
+export { ThresholdDemo } from './ThresholdDemo/ThresholdDemo';
+export { TrainingWindow } from './TrainingWindow/TrainingWindow';
+export { WeatherProviderDemo } from './WeatherProviderDemo/WeatherProviderDemo';

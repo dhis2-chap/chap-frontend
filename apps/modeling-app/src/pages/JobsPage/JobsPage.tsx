@@ -9,6 +9,7 @@ export const JobsPage: React.FC = () => (
         <PageHeader
             pageTitle={i18n.t('Active jobs')}
             pageDescription={i18n.t('View and manage currently running jobs and their status.')}
+            learnArticle="jobs"
         />
         {/* The guided setup sends you here to follow its evaluations, and should be one click away. */}
         <BackToGuidedSetup className={styles.backButton} />

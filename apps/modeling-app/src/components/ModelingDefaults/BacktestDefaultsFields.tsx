@@ -2,6 +2,7 @@ import { BacktestParameterInfo, WeatherProviderInfo } from '@dhis2-chap/ui';
 import { InputField, NoticeBox, SingleSelectField, SingleSelectOption } from '@dhis2/ui';
 import i18n from '@dhis2/d2-i18n';
 import { Controller, useFormContext } from 'react-hook-form';
+import { LearnLink } from '@/components/Learn';
 import type { ModelingDefaultsValues } from './ModelingDefaults';
 import styles from './ModelingDefaults.module.css';
 
@@ -21,7 +22,11 @@ export const BacktestDefaultsFields = ({ name, label, parameters, providers, dis
 
     return (
         <section className={styles.section}>
-            <h3>{label}</h3>
+            <h3>
+                {label}
+                {' '}
+                <LearnLink article="backtest-parameters" variant="icon" />
+            </h3>
             <div className={styles.counts}>
                 {(['nPeriods', 'nSplits', 'stride', 'nRetrain'] as const).map((key) => {
                     const parameter = parameters.find(item => item.name === key);

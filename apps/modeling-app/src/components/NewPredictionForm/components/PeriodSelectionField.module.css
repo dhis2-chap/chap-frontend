@@ -4,6 +4,12 @@
   gap: 0.5rem;
 }
 
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .rangeRow {
   display: flex;
   align-items: center;

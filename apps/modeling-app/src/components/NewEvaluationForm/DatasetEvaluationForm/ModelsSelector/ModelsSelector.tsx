@@ -3,6 +3,7 @@ import i18n from '@dhis2/d2-i18n';
 import { Button, Chip, IconSettings16, Label, Tooltip } from '@dhis2/ui';
 import type { ModelSpecRead } from '@dhis2-chap/ui';
 import { toDataTestKey } from '@/utils/dataTestKey';
+import { LearnLink } from '@/components/Learn';
 import { ModelSelectionModal } from '../../../ModelExecutionForm/Sections/ModelSelector/ModelSelectionModal';
 import { ViewModelInfoModal } from '../../../PageContent/Models/ModelsTable/ModelActionsMenu/ViewModelInfoModal';
 import styles from './ModelsSelector.module.css';
@@ -44,7 +45,10 @@ export const ModelsSelector = ({ models, selectedModels, disabled, disabledReaso
 
     return (
         <div className={styles.container}>
-            <Label>{packages ? i18n.t('Modeling packages') : i18n.t('Models')}</Label>
+            <div className={styles.labelRow}>
+                <Label>{packages ? i18n.t('Modeling packages') : i18n.t('Models')}</Label>
+                <LearnLink article="models" variant="icon" />
+            </div>
             {children || (selectedModels.length ? (
                 <div className={styles.chips}>
                     {selectedModels.map(model => (

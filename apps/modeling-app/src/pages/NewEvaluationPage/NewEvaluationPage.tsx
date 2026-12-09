@@ -19,6 +19,8 @@ export const NewEvaluationPage = () => {
             <PageHeader
                 pageTitle={i18n.t('New evaluation')}
                 pageDescription={i18n.t('Create a new evaluation to assess the performance of a model')}
+                learnArticle="backtests"
+                learnLabel={i18n.t('How evaluation works')}
             />
 
             <Button

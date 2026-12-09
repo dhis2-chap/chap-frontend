@@ -72,6 +72,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # The UI package entry imports its generated locales, which only a build creates. Tests that load it
+      # under jsdom fail without them, even when they mock the package.
+      - run: pnpm --filter @dhis2-chap/ui exec d2-app-scripts i18n generate --path ./i18n --output ./src/locales
+
       - run: pnpm test
 
   build:

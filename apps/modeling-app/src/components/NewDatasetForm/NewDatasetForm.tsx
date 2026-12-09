@@ -36,6 +36,7 @@ import { getLegacyBacktestParameters, getMinimumEvaluationPeriods, toBacktestDef
 import { useBacktestParameters } from '@/hooks/useBacktestParameters';
 import { Features, useIsFeatureAvailable } from '@/hooks/useIsFeatureAvailable';
 import { countPeriods } from '@/utils/periods';
+import { LearnLink } from '@/components/Learn';
 import styles from './NewDatasetForm.module.css';
 
 type Props = {
@@ -222,6 +223,8 @@ export const NewDatasetForm = ({ onCreated, guidedSetup = false, nameLabel, name
                                             periodCount,
                                             minimumEvaluationPeriods,
                                         })}
+                                        {' '}
+                                        <LearnLink article="datasets" section="datasets/history" />
                                     </NoticeBox>
                                 )}
 

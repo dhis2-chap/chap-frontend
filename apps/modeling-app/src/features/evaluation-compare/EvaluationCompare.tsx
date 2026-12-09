@@ -189,6 +189,8 @@ export const EvaluationCompare = ({ runs, inline = false }: { runs?: BacktestRea
                             pageDescription={i18n.t(
                                 'Compare evaluations to assess model, co-variates and data performance.',
                             )}
+                            learnArticle="comparing-models"
+                            learnLabel={i18n.t('How to compare models')}
                         />
                         <div>
                             <Button

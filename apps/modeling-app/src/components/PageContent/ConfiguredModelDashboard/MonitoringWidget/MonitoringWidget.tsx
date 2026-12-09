@@ -18,6 +18,7 @@ import { PREDICTION_SETUPS_QUERY_KEY } from '@/hooks/usePredictionSetups';
 import { useBacktestSpecification } from '@/pages/BenchmarksPage/useBacktestSpecification';
 import { getChapErrorMessage } from '@/utils/chapErrors';
 import { monitoringSeries } from './monitoringSeries';
+import { LearnLink } from '@/components/Learn';
 import styles from './MonitoringWidget.module.css';
 
 type Props = {
@@ -168,7 +169,12 @@ export const MonitoringWidget = ({ predictionSetupId, evaluationId }: Props) => 
 
     return (
         <Widget
-            header={i18n.t('Model performance monitoring')}
+            header={(
+                <span className={styles.headerTitle}>
+                    {i18n.t('Model performance monitoring')}
+                    <LearnLink article="monitoring" variant="icon" />
+                </span>
+            )}
             open={open}
             onClose={() => setOpen(false)}
             onOpen={() => setOpen(true)}

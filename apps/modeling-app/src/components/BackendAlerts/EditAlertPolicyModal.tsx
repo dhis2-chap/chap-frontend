@@ -5,6 +5,8 @@ import { Button, ButtonStrip, InputField, Modal, ModalActions, ModalContent, Mod
 import type { AlertPolicyRead } from '@dhis2-chap/ui';
 import { useUpdateAlertPolicyCodes } from '@/hooks/useAlertPolicies';
 import { useSaveAlertPolicyDisplay } from '@/hooks/useAlertPolicyDisplay';
+import { FieldLabel } from '@/components/FieldLabel';
+import { LearnLink } from '@/components/Learn';
 import { getAlertLevelDisplay, type AlertPolicyDisplay } from './alertLevelDisplay';
 import { AlertColorSelect } from './AlertColorSelect';
 import { describeAlertThreshold } from './describeAlertLevel';
@@ -48,13 +50,21 @@ export const EditAlertPolicyModal = ({ policy, display, onClose }: {
             <ModalContent>
                 <fieldset className={styles.form} disabled={isSaving}>
                     <InputField name="policy-name" label={i18n.t('Policy name')} value={policy.name} disabled />
-                    <InputField
-                        name="no-alert-output-code"
-                        label={i18n.t('No signal import code')}
-                        helpText={i18n.t('Must match the value type or option set of the outbreak indicator.')}
-                        value={noAlertCode}
-                        onChange={({ value }) => setNoAlertCode(value ?? '')}
-                    />
+                    <div>
+                        <FieldLabel label={i18n.t('No signal import code')} htmlFor="no-alert-output-code">
+                            <LearnLink
+                                article="importing-predictions"
+                                section="importing-predictions/signal-outputs"
+                                variant="icon"
+                            />
+                        </FieldLabel>
+                        <InputField
+                            name="no-alert-output-code"
+                            helpText={i18n.t('Must match the value type or option set of the outbreak indicator.')}
+                            value={noAlertCode}
+                            onChange={({ value }) => setNoAlertCode(value ?? '')}
+                        />
+                    </div>
                     {levels.map((level, index) => (
                         <div key={level.name} className={styles.policyLevel}>
                             <div className={styles.policyLevelHeader}>{i18n.t('Level {{number}}', { number: index + 1 })}</div>

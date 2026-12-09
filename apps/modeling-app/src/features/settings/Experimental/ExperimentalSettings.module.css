@@ -78,6 +78,17 @@
     line-height: 1.4;
 }
 
+.choiceWithLearn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.choiceWithLearn > :first-child {
+    align-self: stretch;
+}
+
 .featureTogglesSection {
     margin-block-start: 24px;
     padding-block-start: 24px;

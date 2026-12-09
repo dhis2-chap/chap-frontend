@@ -11,6 +11,7 @@ export const PredictionSignalReviewPage: React.FC = () => (
                 <PageHeader
                     pageTitle={i18n.t('Review signals')}
                     pageDescription={i18n.t('Approve signals to clear them for dissemination. Expand an organisation unit to see the forecast behind its signals.')}
+                    learnArticle="signal-review"
                 />
                 <div className={styles.content}>
                     {/* Keyed so a selection never carries over to another run. */}

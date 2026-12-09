@@ -58,3 +58,7 @@
 .removeButton {
     margin: 0;
 }
+
+.learnLink {
+    align-self: flex-start;
+}

@@ -1,0 +1,24 @@
+.slider {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 8px;
+    font-size: 13px;
+}
+
+.slider label {
+    color: var(--colors-grey900);
+}
+
+.slider input {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    accent-color: var(--colors-blue600);
+}
+
+.slider output {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--colors-grey900);
+}

@@ -18,6 +18,7 @@ import type { ObservationBase, ObservationColumns } from '@dhis2-chap/ui';
 import Highcharts from 'highcharts';
 import HighchartsReact from 'highcharts-react-official';
 import { useOrgUnitsById } from '../../hooks/useOrgUnitsById';
+import { LearnLink } from '@/components/Learn';
 import { calculateInputCompleteness, indexObservations, observationKey } from './inputCompleteness';
 import styles from './InputCompletenessView.module.css';
 
@@ -110,7 +111,11 @@ export const InputCompletenessView = ({ observations, periods, orgUnits, variabl
     return (
         <>
             <div className={styles.header}>
-                <h3 className={styles.title}>{i18n.t('Data completeness')}</h3>
+                <h3 className={styles.title}>
+                    {i18n.t('Data completeness')}
+                    {' '}
+                    <LearnLink article="datasets" section="datasets/check-the-data" variant="icon" />
+                </h3>
                 <Button small secondary disabled={!isZoomed} onClick={() => chartRef.current?.chart.zoomOut()}>
                     {i18n.t('Reset zoom')}
                 </Button>

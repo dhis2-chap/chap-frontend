@@ -16,6 +16,7 @@ export const PredictionActivityPage: React.FC = () => {
             <PageHeader
                 pageTitle={i18n.t('Activity')}
                 pageDescription={i18n.t('View and manage jobs for this prediction setup.')}
+                learnArticle="jobs"
             />
             <div className={styles.backButton}>
                 <Button

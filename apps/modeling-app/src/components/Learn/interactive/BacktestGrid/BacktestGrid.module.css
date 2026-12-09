@@ -1,0 +1,180 @@
+.grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    font-size: 13px;
+    color: var(--colors-grey800);
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 8px 20px;
+}
+
+.length {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.length label {
+    color: var(--colors-grey900);
+}
+
+.length input {
+    inline-size: 7em;
+    font: inherit;
+    padding: 3px 6px;
+    border: 1px solid var(--colors-grey500);
+    border-radius: 3px;
+}
+
+.table {
+    display: grid;
+    gap: 2px 1px;
+    align-items: center;
+}
+
+.row {
+    display: contents;
+}
+
+.year {
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: visible;
+    color: var(--colors-grey900);
+}
+
+.period {
+    font-size: 9px;
+    text-align: center;
+    overflow: hidden;
+    color: var(--colors-grey700);
+}
+
+/* Week numbers are shown every fourth week, so they may run into the empty columns after them. */
+.period.week {
+    text-align: start;
+    overflow: visible;
+    white-space: nowrap;
+}
+
+.rowLabel {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-inline-end: 6px;
+    font-size: 11px;
+    white-space: nowrap;
+    color: var(--colors-grey900);
+}
+
+.cell {
+    height: 16px;
+    border-radius: 2px;
+    background: var(--colors-white);
+    border: 1px dashed var(--colors-grey400);
+}
+
+.trained {
+    background: var(--colors-blue200);
+    border: 1px solid var(--colors-blue600);
+}
+
+.read {
+    background: var(--colors-blue050);
+    border: 1px solid var(--colors-blue300);
+}
+
+.forecast {
+    background: var(--colors-yellow300);
+    border: 1px solid var(--colors-yellow700);
+}
+
+.trains {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--colors-blue800);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-size: 12px;
+    color: var(--colors-grey700);
+}
+
+.legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.key {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    background: var(--colors-white);
+    border: 1px dashed var(--colors-grey400);
+}
+
+.key.trained {
+    background: var(--colors-blue200);
+    border: 1px solid var(--colors-blue600);
+}
+
+.key.read {
+    background: var(--colors-blue050);
+    border: 1px solid var(--colors-blue300);
+}
+
+.key.forecast {
+    background: var(--colors-yellow300);
+    border: 1px solid var(--colors-yellow700);
+}
+
+.readout {
+    margin: 0;
+    padding-inline-start: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.5;
+}
+
+.problem {
+    margin: 0;
+    color: var(--colors-red700);
+}
+
+/* Many periods: no gaps and no borders, or the borders would hide the colours. */
+.dense .table {
+    column-gap: 0;
+}
+
+.dense .cell {
+    border: none;
+    border-radius: 0;
+    background: var(--colors-grey200);
+}
+
+.dense .cell.trained {
+    background: var(--colors-blue400);
+}
+
+.dense .cell.read {
+    background: var(--colors-blue100);
+}
+
+.dense .cell.forecast {
+    background: var(--colors-yellow500);
+}

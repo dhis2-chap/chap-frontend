@@ -1,0 +1,120 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.strip {
+    display: flex;
+    gap: 2px;
+    block-size: 28px;
+}
+
+.cell {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    border-radius: 2px;
+}
+
+.training {
+    background: var(--colors-grey600);
+}
+
+.prediction {
+    background: var(--colors-blue500);
+}
+
+.unused {
+    background: var(--colors-grey200);
+}
+
+.notCompleted {
+    background: repeating-linear-gradient(
+        45deg,
+        var(--colors-grey200),
+        var(--colors-grey200) 3px,
+        var(--colors-white) 3px,
+        var(--colors-white) 6px
+    );
+    border: 1px solid var(--colors-grey300);
+}
+
+.axis {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--colors-grey700);
+    margin-block-start: -6px;
+}
+
+.sliderLabel {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--colors-grey900);
+}
+
+.slider {
+    inline-size: 100%;
+    accent-color: var(--colors-blue600);
+}
+
+.summary {
+    margin: 0;
+    font-size: 13px;
+    border: 1px solid var(--colors-grey300);
+    border-radius: 4px;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 4px 10px;
+    border-block-end: 1px solid var(--colors-grey200);
+}
+
+.row:last-child {
+    border-block-end: none;
+}
+
+.row dt {
+    color: var(--colors-grey800);
+}
+
+.row dd {
+    margin: 0;
+    color: var(--colors-grey900);
+    font-weight: 500;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 12px;
+    color: var(--colors-grey800);
+}
+
+.legendItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.swatch {
+    display: inline-block;
+    inline-size: 12px;
+    block-size: 12px;
+    border-radius: 2px;
+}
+
+.note {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--colors-grey800);
+    margin: 0;
+}

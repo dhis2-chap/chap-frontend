@@ -3,6 +3,7 @@ import i18n from '@dhis2/d2-i18n';
 import { useAuthority } from '@/hooks/useAuthority';
 import { CHAP_MODELING_APP_AUTHORITY } from '@/utils/global-authorities';
 import { useExperimentalSettings, FEATURES } from './hooks/useExperimentalSettings';
+import { LearnLink } from '@/components/Learn';
 import { ChoiceCard } from './ChoiceCard';
 import styles from './ExperimentalSettings.module.css';
 
@@ -71,20 +72,34 @@ export const ExperimentalSettings = () => {
                                 <h3>{i18n.t('Available features')}</h3>
                             </div>
                             <div className={styles.toggleList}>
-                                <ChoiceCard
-                                    title={i18n.t('Scheduling')}
-                                    description={i18n.t('Show scheduling information in the prediction setup dashboard')}
-                                    checked={settings.features[FEATURES.SCHEDULING] ?? false}
-                                    onChange={() => toggleFeature(FEATURES.SCHEDULING)}
-                                    disabled={isSaving || !canEdit}
-                                />
-                                <ChoiceCard
-                                    title={i18n.t('Decision support setup')}
-                                    description={i18n.t('Show the decision support setup in the menu')}
-                                    checked={settings.features[FEATURES.GUIDED_SETUP] ?? false}
-                                    onChange={() => toggleFeature(FEATURES.GUIDED_SETUP)}
-                                    disabled={isSaving || !canEdit}
-                                />
+                                {/* The cards toggle on click and key press, so the learning links sit below them. */}
+                                <div className={styles.choiceWithLearn}>
+                                    <ChoiceCard
+                                        title={i18n.t('Scheduling')}
+                                        description={i18n.t('Show scheduling information in the prediction setup dashboard')}
+                                        checked={settings.features[FEATURES.SCHEDULING] ?? false}
+                                        onChange={() => toggleFeature(FEATURES.SCHEDULING)}
+                                        disabled={isSaving || !canEdit}
+                                    />
+                                    <LearnLink
+                                        article="prediction-setups"
+                                        section="prediction-setups/dashboard"
+                                        label={i18n.t('What scheduling does')}
+                                    />
+                                </div>
+                                <div className={styles.choiceWithLearn}>
+                                    <ChoiceCard
+                                        title={i18n.t('Decision support setup')}
+                                        description={i18n.t('Show the decision support setup in the menu')}
+                                        checked={settings.features[FEATURES.GUIDED_SETUP] ?? false}
+                                        onChange={() => toggleFeature(FEATURES.GUIDED_SETUP)}
+                                        disabled={isSaving || !canEdit}
+                                    />
+                                    <LearnLink
+                                        article="decision-support-setup"
+                                        label={i18n.t('What the decision support setup does')}
+                                    />
+                                </div>
                             </div>
                         </div>
                     )}

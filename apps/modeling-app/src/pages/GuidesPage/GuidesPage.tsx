@@ -7,6 +7,14 @@ import { GuideContent } from '@/components/Guides/GuideContent';
 import { ID_MAIN_LAYOUT } from '@/components/layout/Layout';
 import styles from './GuidesPage.module.css';
 
+/** The concept guides moved to the learning material; old links still work. */
+const MOVED_TO_LEARN: Record<string, string> = {
+    'what-is-a-model': 'models',
+    'what-is-an-evaluation': 'backtests',
+    'what-are-covariates': 'covariates',
+    'what-is-a-prediction-interval': 'forecasts-and-bands',
+};
+
 export const GuidesPage = () => {
     const { guideSlug } = useParams<{ guideSlug: string }>();
 
@@ -26,6 +34,10 @@ export const GuidesPage = () => {
                 <div className={styles.noGuides}>{i18n.t('No guides available')}</div>
             </GuidesLayout>
         );
+    }
+
+    if (MOVED_TO_LEARN[guideSlug]) {
+        return <Navigate to={`/learn/${MOVED_TO_LEARN[guideSlug]}`} replace />;
     }
 
     const guide = getGuideBySlug(guideSlug);

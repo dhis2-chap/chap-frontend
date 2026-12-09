@@ -13,6 +13,8 @@ export const NewConfiguredModelPage: React.FC = () => {
             <PageHeader
                 pageTitle={i18n.t('New model')}
                 pageDescription={i18n.t('Configure a new model with custom settings or parameters based on a model template.')}
+                learnArticle="configurations-and-tuning"
+                learnLabel={i18n.t('What is a configured model?')}
             />
             <div className={styles.backButton}>
                 <Button

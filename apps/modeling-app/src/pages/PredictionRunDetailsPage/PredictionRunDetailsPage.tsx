@@ -40,6 +40,7 @@ export const PredictionRunDetailsPage: React.FC = () => {
                     <PageHeader
                         pageTitle={i18n.t('Prediction details')}
                         pageDescription={prediction.name || i18n.t('Unnamed prediction')}
+                        learnArticle="forecasts-and-bands"
                     />
                     <Button
                         className={styles.backButton}

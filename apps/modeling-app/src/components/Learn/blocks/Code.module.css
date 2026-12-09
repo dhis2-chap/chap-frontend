@@ -1,0 +1,81 @@
+.code {
+    position: relative;
+    margin: 0 0 12px;
+}
+
+.code pre {
+    margin: 0;
+    padding: 10px 64px 10px 12px;
+    border-radius: 4px;
+    background: var(--colors-grey900);
+    color: var(--colors-grey050);
+    font-size: 12.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.withFile pre {
+    padding-inline-end: 12px;
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+}
+
+.file {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 6px 4px 12px;
+    border-radius: 4px 4px 0 0;
+    background: var(--colors-grey800);
+    color: var(--colors-grey200);
+    font-family: monospace;
+    font-size: 12px;
+    user-select: none;
+}
+
+.fileName {
+    overflow-wrap: anywhere;
+}
+
+.copy {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font: inherit;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid var(--colors-grey600);
+    background: var(--colors-grey800);
+    color: var(--colors-grey050);
+    cursor: pointer;
+}
+
+.file .copy {
+    position: static;
+    font-family: inherit;
+    background: var(--colors-grey900);
+}
+
+.copy:focus-visible {
+    outline: 2px solid var(--colors-blue600);
+    outline-offset: 1px;
+}
+
+.status {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--colors-grey800);
+}
+
+.visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

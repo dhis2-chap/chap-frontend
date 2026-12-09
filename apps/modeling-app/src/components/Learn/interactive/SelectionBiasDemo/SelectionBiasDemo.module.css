@@ -1,0 +1,143 @@
+.demo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.plot {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.grid {
+    stroke: var(--colors-grey300);
+    stroke-width: 1;
+}
+
+.tick {
+    font-size: 10px;
+    fill: var(--colors-grey700);
+}
+
+.axisTitle {
+    font-size: 11px;
+    fill: var(--colors-grey700);
+}
+
+.baseline {
+    stroke: var(--colors-grey700);
+    stroke-width: 1.5;
+}
+
+.truth {
+    stroke: var(--colors-green700);
+    stroke-width: 2;
+    stroke-dasharray: 5 3;
+}
+
+.lineLabel {
+    font-size: 11px;
+    fill: var(--colors-grey800);
+}
+
+.truthLabel {
+    font-size: 11px;
+    fill: var(--colors-green800);
+}
+
+.rowLabel {
+    font-size: 11px;
+    fill: var(--colors-grey800);
+}
+
+.winnerLabel {
+    font-weight: 600;
+    fill: var(--colors-grey900);
+}
+
+.score {
+    fill: var(--colors-grey500);
+}
+
+.winner {
+    fill: var(--colors-blue800);
+    stroke: var(--colors-white);
+    stroke-width: 1.5;
+}
+
+.luck {
+    stroke: var(--colors-red600);
+    stroke-width: 3;
+}
+
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.slider {
+    display: grid;
+    grid-template-columns: minmax(120px, 40%) 1fr 2.5em;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--colors-grey800);
+}
+
+.sliderLabel {
+    color: var(--colors-grey900);
+}
+
+.slider input {
+    width: 100%;
+    min-width: 0;
+}
+
+.sliderValue {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.again {
+    font: inherit;
+    font-size: 13px;
+    padding: 5px 12px;
+    border: 1px solid var(--colors-grey500);
+    border-radius: 4px;
+    background: var(--colors-grey050);
+    color: var(--colors-grey900);
+    cursor: pointer;
+}
+
+.again:hover {
+    background: var(--colors-grey200);
+}
+
+.again:focus-visible {
+    outline: 2px solid var(--colors-blue600);
+    outline-offset: 1px;
+}
+
+.readout {
+    border-inline-start: 3px solid var(--colors-blue600);
+    padding: 4px 0 4px 10px;
+}
+
+.main {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--colors-grey900);
+    margin: 0 0 6px;
+}
+
+.average {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--colors-grey700);
+    margin: 0;
+}

@@ -12,6 +12,8 @@ export const DatasetDetailsPage: React.FC = () => {
                 pageTitle={i18n.t('Dataset')}
                 pageDescription={i18n.t('Review the saved data and where values are missing.')}
                 guideSlug="creating-a-dataset"
+                learnArticle="datasets"
+                learnLabel={i18n.t('What is a dataset?')}
             />
             <DatasetDetails datasetId={Number(datasetId)} />
         </>

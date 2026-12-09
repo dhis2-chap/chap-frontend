@@ -6,7 +6,7 @@ order: 0
 
 # Getting Started
 
-The Modeling app connects your DHIS2 health data to Chap (Climate & Health Modeling Platform) - an open platform for climate-informed disease forecasting.
+The Modeling app connects your DHIS2 health data to Chap, an open platform for climate-informed disease forecasting.
 
 You probably already see patterns in your data. Cases rise after the rains. Certain districts get hit first. Some months are always worse. The Modeling app takes these patterns and turns them into forecasts - predictions of what's coming, not just descriptions of what happened.
 
@@ -24,9 +24,10 @@ The app supports five main workflows:
 
 ## New to predictive modeling?
 
-Start here:
+Start with the [learning material](/learn), which explains the ideas behind the app:
 
-1. [Models](/guides/what-is-a-model) – What these models are and how they learn from data
-2. [Evaluating a model](/guides/what-is-an-evaluation) – How to test whether a model's predictions can be trusted
+1. [How Chap works](/learn/how-chap-works) – The path from DHIS2 data to forecasts and signals
+2. [Models](/learn/models) – What these models are and how they learn from data
+3. [Backtests](/learn/backtests) – How to test whether a model's predictions can be trusted
 
 If you're already comfortable with the concepts, skip ahead to the user guides to understand how to use the app.
