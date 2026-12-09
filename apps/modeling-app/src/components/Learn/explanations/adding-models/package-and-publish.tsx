@@ -91,7 +91,7 @@ export const explanations = {
                                     {rich(i18n.t('The Dockerfile installs the packages before it copies the scripts, so editing a script does not reinstall them. It expects the files that recorded the packages, <code>renv.lock</code> with <code>.Rprofile</code> and the <code>renv</code> folder for R, or <code>pyproject.toml</code> for Python.'))}
                                 </P>
                                 <ByLanguage r={<Code file="Dockerfile">{DOCKERFILE_R}</Code>} python={<Code file="Dockerfile">{DOCKERFILE_PY}</Code>} />
-                                <P>{i18n.t('The last two lines record the commit the image is built from. Chap Core and the marketplace use it to check which code runs, and do not accept an image without it. The publish workflow fills it in.')}</P>
+                                <P>{i18n.t('The last two lines record the commit the image is built from. chap-core and the marketplace use it to check which code runs, and do not accept an image without it. The publish workflow fills it in.')}</P>
                             </>
                         ),
                     },

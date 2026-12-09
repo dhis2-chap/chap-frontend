@@ -23,7 +23,7 @@ import type { Definition, Explanation } from '../types';
 export const definitions = {
     job: {
         term: () => i18n.t('Job'),
-        definition: () => i18n.t('A piece of work, such as an evaluation or a prediction run, that Chap Core does in the background.'),
+        definition: () => i18n.t('A piece of work, such as an evaluation or a prediction run, that chap-core does in the background.'),
         article: 'jobs',
     },
 } satisfies Record<string, Definition>;
@@ -37,7 +37,7 @@ const getEvaluationSteps = (): FlowStep[] => [
         body: (
             <>
                 <P>
-                    {i18n.t('The app reads the data from DHIS2 analytics and sends it to Chap Core, which saves it as a dataset in a Create dataset job. This happens once, before any evaluation on that dataset.')}
+                    {i18n.t('The app reads the data from DHIS2 analytics and sends it to chap-core, which saves it as a dataset in a Create dataset job. This happens once, before any evaluation on that dataset.')}
                 </P>
                 <P>
                     {rich(
@@ -55,7 +55,7 @@ const getEvaluationSteps = (): FlowStep[] => [
         body: (
             <>
                 <P>
-                    {i18n.t('The app asks Chap Core to evaluate the chosen configured models on the dataset. Chap Core records the benchmark and queues one job per model. It also queues the baseline models, if they have not run on that benchmark yet.')}
+                    {i18n.t('The app asks chap-core to evaluate the chosen configured models on the dataset. chap-core records the benchmark and queues one job per model. It also queues the baseline models, if they have not run on that benchmark yet.')}
                 </P>
                 <P>
                     {rich(
@@ -69,7 +69,7 @@ const getEvaluationSteps = (): FlowStep[] => [
     {
         id: 'queue',
         title: i18n.t('Wait in the queue'),
-        place: i18n.t('Chap Core'),
+        place: i18n.t('chap-core'),
         body: (
             <>
                 <P>
@@ -87,12 +87,12 @@ const getEvaluationSteps = (): FlowStep[] => [
     {
         id: 'run',
         title: i18n.t('Train and forecast'),
-        place: i18n.t('Chap Core worker and the model'),
+        place: i18n.t('chap-core worker and the model'),
         body: (
             <>
                 <P>
                     {rich(
-                        i18n.t('The worker loads the dataset and the configured model. Most models run as a model service on the Chap server. The baseline models run inside Chap Core. The worker trains the model, once by default, and forecasts each split, with future weather from the <weather>future-weather provider</weather>.'),
+                        i18n.t('The worker loads the dataset and the configured model. Most models run as a model service on the Chap server. The baseline models run inside chap-core. The worker trains the model, once by default, and forecasts each split, with future weather from the <weather>future-weather provider</weather>.'),
                         { weather: children => <ArticleLink to="backtest-parameters" section="backtest-parameters/future-weather-provider">{children}</ArticleLink> },
                     )}
                 </P>
@@ -108,10 +108,10 @@ const getEvaluationSteps = (): FlowStep[] => [
     {
         id: 'store',
         title: i18n.t('Store and score'),
-        place: i18n.t('Chap Core'),
+        place: i18n.t('chap-core'),
         body: (
             <P>
-                {i18n.t('Chap Core stores the forecasts and works out the metrics, by comparing each forecast with the reported values. The job then shows Success.')}
+                {i18n.t('chap-core stores the forecasts and works out the metrics, by comparing each forecast with the reported values. The job then shows Success.')}
             </P>
         ),
     },
@@ -130,7 +130,7 @@ const getEvaluationSteps = (): FlowStep[] => [
                 </P>
                 <P>
                     {rich(
-                        i18n.t('A prediction run takes the same path, with one training and one forecast. Chap Core never writes to DHIS2. The Modeling App <import>imports the forecasts</import> into DHIS2 data elements when someone chooses to.'),
+                        i18n.t('A prediction run takes the same path, with one training and one forecast. chap-core never writes to DHIS2. The Modeling App <import>imports the forecasts</import> into DHIS2 data elements when someone chooses to.'),
                         { import: children => <ArticleLink to="importing-predictions">{children}</ArticleLink> },
                     )}
                 </P>
@@ -145,7 +145,7 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('When you start an evaluation, run a prediction or import a dataset, the Modeling App hands the work to Chap Core and gets a job back. The work happens on the Chap server, not in your browser, so you can close the page and come back later.')}
+                    {i18n.t('When you start an evaluation, run a prediction or import a dataset, the Modeling App hands the work to chap-core and gets a job back. The work happens on the Chap server, not in your browser, so you can close the page and come back later.')}
                 </P>
                 <Terms
                     items={[
@@ -159,7 +159,7 @@ export const explanations = {
                         },
                         {
                             term: i18n.t('Create dataset'),
-                            definition: i18n.t('An import of data from DHIS2 into a dataset in Chap Core.'),
+                            definition: i18n.t('An import of data from DHIS2 into a dataset in chap-core.'),
                         },
                     ]}
                 />
@@ -220,7 +220,7 @@ export const explanations = {
                         i18n.t('Many modeling packages run in a software environment of their own, such as a Docker container, which takes time to start.'),
                         i18n.t('All jobs share one queue on the Chap server. A job stays Pending until the server has room to start it, which can take a while when long evaluations are running.'),
                         rich(
-                            i18n.t('<tuning>Tuning a configuration</tuning> runs a whole backtest for each configuration it tries, so it trains and forecasts many times. It needs Chap Core {{version}} or newer.', {
+                            i18n.t('<tuning>Tuning a configuration</tuning> runs a whole backtest for each configuration it tries, so it trains and forecasts many times. It needs chap-core {{version}} or newer.', {
                                 version: FEATURE_MIN_VERSIONS.hyperparameterTuning,
                             }),
                             { tuning: children => <ArticleLink to="configurations-and-tuning">{children}</ArticleLink> },
@@ -229,7 +229,7 @@ export const explanations = {
                 />
                 <P>
                     {rich(
-                        i18n.t('If every job stays Pending, the worker on the Chap server may have stopped. <fails>Whoever runs Chap Core can open /health/ready, which checks the database, the queue and the worker one by one.</fails>'),
+                        i18n.t('If every job stays Pending, the worker on the Chap server may have stopped. <fails>Whoever runs chap-core can open /health/ready, which checks the database, the queue and the worker one by one.</fails>'),
                         { fails: children => <ArticleLink to="run-chap-core" section="run-chap-core/when-something-fails">{children}</ArticleLink> },
                     )}
                 </P>
@@ -249,11 +249,11 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Start with View Logs. The logs show what the model and Chap Core wrote while the job ran, and the last lines often say what went wrong.')}
+                    {i18n.t('Start with View Logs. The logs show what the model and chap-core wrote while the job ran, and the last lines often say what went wrong.')}
                 </P>
                 <SubSection title={i18n.t('Getting help')}>
                     <P>
-                        {i18n.t('If you need help from the people who run Chap, give them the job id (Copy Job ID) and, if they ask for it, the debug info. Download debug info saves one file with the error, the versions and the logs. It needs Chap Core {{failedVersion}} or newer for failed jobs, and {{completedVersion}} or newer for finished and cancelled ones. Report a bug in the menu gives you a template to copy and email to the Chap team.', {
+                        {i18n.t('If you need help from the people who run Chap, give them the job id (Copy Job ID) and, if they ask for it, the debug info. Download debug info saves one file with the error, the versions and the logs. It needs chap-core {{failedVersion}} or newer for failed jobs, and {{completedVersion}} or newer for finished and cancelled ones. Report a bug in the menu gives you a template to copy and email to the Chap team.', {
                             failedVersion: FEATURE_MIN_VERSIONS.jobDiagnostics,
                             completedVersion: FEATURE_MIN_VERSIONS.completedJobDiagnostics,
                         })}
@@ -261,7 +261,7 @@ export const explanations = {
                 </SubSection>
                 <Callout kind="warning" title={i18n.t('Check files before you share them')}>
                     <P>
-                        {i18n.t('Logs may contain data values, and the debug info includes the logs. Download request, offered for failed jobs, saves the request as it was sent to Chap Core, which can hold the data itself. Open the file and check it before you send it to anyone outside your organisation.')}
+                        {i18n.t('Logs may contain data values, and the debug info includes the logs. Download request, offered for failed jobs, saves the request as it was sent to chap-core, which can hold the data itself. Open the file and check it before you send it to anyone outside your organisation.')}
                     </P>
                 </Callout>
             </>

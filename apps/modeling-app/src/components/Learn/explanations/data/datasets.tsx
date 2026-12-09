@@ -38,7 +38,7 @@ export const explanations = {
             <>
                 <P>
                     {rich(
-                        i18n.t('When you create a dataset, the Modeling App reads the data from DHIS2 and sends it to Chap Core. Later changes in DHIS2 do not change the dataset. That is the point. Two <evaluations>evaluations</evaluations> on the same dataset can be compared, because nothing moved underneath them.'),
+                        i18n.t('When you create a dataset, the Modeling App reads the data from DHIS2 and sends it to chap-core. Later changes in DHIS2 do not change the dataset. That is the point. Two <evaluations>evaluations</evaluations> on the same dataset can be compared, because nothing moved underneath them.'),
                         { evaluations: children => <ArticleLink to="backtests">{children}</ArticleLink> },
                     )}
                 </P>
@@ -82,7 +82,7 @@ export const explanations = {
                     )}
                 </P>
                 <P>
-                    {i18n.t('The form helps you. Names under Suggested are the standard names in Chap Core and the names your models read. Under each column name, a line such as "Read by 3 models" tells you how many models use it. A name no model reads gets a warning.')}
+                    {i18n.t('The form helps you. Names under Suggested are the standard names in chap-core and the names your models read. Under each column name, a line such as "Read by 3 models" tells you how many models use it. A name no model reads gets a warning.')}
                 </P>
                 <Example>
                     <P>
@@ -142,7 +142,7 @@ export const explanations = {
                     {i18n.t('Some periods do not show normal transmission, for example during an outbreak response or a gap in reporting. A masked range leaves the disease cases of those periods empty, so models do not learn from them. DHIS2 data is not changed.')}
                 </P>
                 <P>
-                    {i18n.t('Masked ranges are only available when the target column is disease_cases. They need Chap Core 2.6 or newer, as does saving the target column with the dataset. On older versions you choose the target when you start each evaluation.')}
+                    {i18n.t('Masked ranges are only available when the target column is disease_cases. They need chap-core 2.6 or newer, as does saving the target column with the dataset. On older versions you choose the target when you start each evaluation.')}
                 </P>
             </>
         ),

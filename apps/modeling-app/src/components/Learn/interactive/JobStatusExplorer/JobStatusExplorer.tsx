@@ -15,8 +15,8 @@ const statusLabel = (status: JobStatusId) => ({
 
 const statusText = (status: JobStatusId) => ({
     pending: i18n.t('The job waits in the queue of the Chap server until it can start. Evaluations, predictions and baseline runs share that queue.'),
-    running: i18n.t('Chap Core is working on the job. The page checks again every few seconds, so you can leave it open or come back later.'),
-    success: i18n.t('The job finished. Its result is saved in Chap Core, also if you were not watching.'),
+    running: i18n.t('chap-core is working on the job. The page checks again every few seconds, so you can leave it open or come back later.'),
+    success: i18n.t('The job finished. Its result is saved in chap-core, also if you were not watching.'),
     failed: i18n.t('The job stopped with an error. Read the logs first. They often show what went wrong.'),
     cancelled: i18n.t('Someone cancelled the job before it finished. A cancelled job cannot be resumed. Start it again to get a result.'),
 }[status]);
@@ -39,8 +39,8 @@ const actionLabel = (action: JobActionId) => ({
 
 const actionText = (action: JobActionId) => ({
     goToResult: i18n.t('Opens the evaluation the job made.'),
-    viewLogs: i18n.t('Shows what the model and Chap Core wrote while the job ran.'),
-    downloadRequest: i18n.t('Saves the request as it was sent to Chap Core. It can hold the data itself.'),
+    viewLogs: i18n.t('Shows what the model and chap-core wrote while the job ran.'),
+    downloadRequest: i18n.t('Saves the request as it was sent to chap-core. It can hold the data itself.'),
     downloadDebugInfo: i18n.t('Saves a file for the people who run Chap, with the error, versions and logs.'),
     copyJobId: i18n.t('Copies the id, so you can point others to this exact job.'),
     cancel: i18n.t('Stops the job. This cannot be undone.'),
@@ -122,7 +122,7 @@ export const JobStatusExplorer = ({ debugInfoVersions, initialStatus = 'failed',
                             {action.minChapCore && (
                                 <span className={styles.version}>
                                     {' '}
-                                    {i18n.t('Needs Chap Core {{version}} or newer.', { version: action.minChapCore })}
+                                    {i18n.t('Needs chap-core {{version}} or newer.', { version: action.minChapCore })}
                                 </span>
                             )}
                         </li>

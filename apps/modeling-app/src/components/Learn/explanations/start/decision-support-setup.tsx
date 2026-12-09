@@ -122,7 +122,7 @@ export const explanations = {
                     ]}
                 />
                 <P>
-                    {i18n.t('Changing these settings needs the F_CHAP_MODELING_APP authority, and they apply to everyone using the app on this DHIS2. The setup is built on benchmarks, so the menu item only shows with Chap Core {{version}} or newer.', { version: FEATURE_MIN_VERSIONS.benchmarks })}
+                    {i18n.t('Changing these settings needs the F_CHAP_MODELING_APP authority, and they apply to everyone using the app on this DHIS2. The setup is built on benchmarks, so the menu item only shows with chap-core {{version}} or newer.', { version: FEATURE_MIN_VERSIONS.benchmarks })}
                 </P>
             </>
         ),
@@ -171,7 +171,7 @@ export const explanations = {
                 </P>
                 <P>
                     {rich(
-                        i18n.t('With Chap Core {{version}} or newer, the evaluation table also estimates how much of the best model\'s lead may be luck. See <bias>Selection bias</bias>.', { version: FEATURE_MIN_VERSIONS.selectionBias }),
+                        i18n.t('With chap-core {{version}} or newer, the evaluation table also estimates how much of the best model\'s lead may be luck. See <bias>Selection bias</bias>.', { version: FEATURE_MIN_VERSIONS.selectionBias }),
                         { bias: children => <ArticleLink to="selection-bias">{children}</ArticleLink> },
                     )}
                 </P>

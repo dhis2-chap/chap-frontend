@@ -46,7 +46,7 @@ export const LEARN_TOPICS: LearnTopic[] = [
     {
         id: 'running',
         title: () => i18n.t('Running Chap'),
-        description: () => i18n.t('Jobs, the connection to Chap Core and the settings that apply to everyone.'),
+        description: () => i18n.t('Jobs, the connection to chap-core and the settings that apply to everyone.'),
     },
     {
         id: 'adding-models',
@@ -55,8 +55,8 @@ export const LEARN_TOPICS: LearnTopic[] = [
     },
     {
         id: 'contributing',
-        title: () => i18n.t('Contributing to Chap Core'),
-        description: () => i18n.t('How Chap Core is built, and how to add a metric, an evaluation plot or a threshold strategy.'),
+        title: () => i18n.t('Contributing to chap-core'),
+        description: () => i18n.t('How chap-core is built, and how to add a metric, an evaluation plot or a threshold strategy.'),
     },
 ];
 

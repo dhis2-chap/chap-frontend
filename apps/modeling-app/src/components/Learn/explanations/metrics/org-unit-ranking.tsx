@@ -121,7 +121,7 @@ export const explanations = {
                 </P>
                 <P>
                     {rich(
-                        i18n.t('It needs Chap Core 2.8 or newer and a <datasets>dataset</datasets> with population for at least two organisation units. Without that, Org Unit Ranking is not listed at all, even under Show all metrics. Add population to the dataset and run a new evaluation. Compared with a baseline model, the number shows how much higher the ranking is than the baseline\'s.'),
+                        i18n.t('It needs chap-core 2.8 or newer and a <datasets>dataset</datasets> with population for at least two organisation units. Without that, Org Unit Ranking is not listed at all, even under Show all metrics. Add population to the dataset and run a new evaluation. Compared with a baseline model, the number shows how much higher the ranking is than the baseline\'s.'),
                         { datasets: children => <ArticleLink to="datasets">{children}</ArticleLink> },
                     )}
                 </P>

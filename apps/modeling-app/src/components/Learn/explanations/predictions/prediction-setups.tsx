@@ -95,7 +95,7 @@ export const explanations = {
                         },
                         {
                             term: i18n.t('Signal policy'),
-                            definition: i18n.t('Optional. Every run raises pending signals with this policy, for a person to review before release. Needs Chap Core 2.5 or newer.'),
+                            definition: i18n.t('Optional. Every run raises pending signals with this policy, for a person to review before release. Needs chap-core 2.5 or newer.'),
                         },
                         {
                             term: i18n.t('Default import mapping'),

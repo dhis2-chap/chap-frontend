@@ -58,7 +58,7 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Chap Core offers two threshold strategies. Both look at the same month in earlier years; they differ in how they summarise those years.')}
+                    {i18n.t('chap-core offers two threshold strategies. Both look at the same month in earlier years; they differ in how they summarise those years.')}
                 </P>
                 <SubSection title={i18n.t('Seasonal percentile (WHO)')}>
                     <P>

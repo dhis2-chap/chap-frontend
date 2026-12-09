@@ -29,7 +29,7 @@ const ChapAdminSteps = ({ input }: { input: ModelServiceInput }) => (
                 title: i18n.t('Install the model'),
                 body: (
                     <>
-                        <P>{i18n.t('chap-admin writes the service, starts it, waits for it to register with Chap Core and adds one default configuration. If any of that fails, it removes the service again, so the command is safe to repeat.')}</P>
+                        <P>{i18n.t('chap-admin writes the service, starts it, waits for it to register with chap-core and adds one default configuration. If any of that fails, it removes the service again, so the command is safe to repeat.')}</P>
                         <Code>{getChapAdminInstall(input)}</Code>
                         <P>{i18n.t('--accept-risk confirms that you accept responsibility for running code the marketplace has not reviewed, and for using its forecasts.')}</P>
                         <P>
@@ -60,7 +60,7 @@ const ChapAdminSteps = ({ input }: { input: ModelServiceInput }) => (
                 title: i18n.t('Update it to a new version'),
                 body: (
                     <>
-                        <P>{i18n.t('Publish the new version as a new image, then give chap-admin the new image. Chap Core keeps the old version next to the new one, with its evaluations. If the new version does not start, chap-admin goes back to the old one.')}</P>
+                        <P>{i18n.t('Publish the new version as a new image, then give chap-admin the new image. chap-core keeps the old version next to the new one, with its evaluations. If the new version does not start, chap-admin goes back to the old one.')}</P>
                         <Code>{getChapAdminUpdate(input, withImageTag(input.image || DEFAULT_MODEL_SERVICE.image, getNextVersionTag(input.image || DEFAULT_MODEL_SERVICE.image)))}</Code>
                     </>
                 ),
@@ -89,7 +89,7 @@ const ManualSteps = ({ input, update }: { input: ModelServiceInput; update: (cha
                         body: (
                             <>
                                 <P>
-                                    {i18n.t('Save this in the Chap Core folder, next to {{file}}. The service finds Chap Core by its Compose name, chap, and registers itself there when it starts.', {
+                                    {i18n.t('Save this in the chap-core folder, next to {{file}}. The service finds chap-core by its Compose name, chap, and registers itself there when it starts.', {
                                         file: COMPOSE_BASE_FILES[input.base],
                                         interpolation: { escapeValue: false },
                                     })}
@@ -114,9 +114,9 @@ const ManualSteps = ({ input, update }: { input: ModelServiceInput; update: (cha
                         title: i18n.t('Check that it registered'),
                         body: (
                             <>
-                                <P>{i18n.t('The first request lists the services that registered. The second gets the model template Chap Core stored for yours, with its id. Put in the id your service is listed under. That is the id the model reports, not the service name.')}</P>
+                                <P>{i18n.t('The first request lists the services that registered. The second gets the model template chap-core stored for yours, with its id. Put in the id your service is listed under. That is the id the model reports, not the service name.')}</P>
                                 <Code>{getRegistrationChecks(input)}</Code>
-                                <P>{i18n.t('An answer with code 409 says why Chap Core refused the template, for example because the image reports no commit.')}</P>
+                                <P>{i18n.t('An answer with code 409 says why chap-core refused the template, for example because the image reports no commit.')}</P>
                             </>
                         ),
                     },
@@ -220,7 +220,7 @@ export const ModelServiceSetup = ({ initial }: { initial?: Partial<ModelServiceI
                         checked={input.tokenRequired}
                         onChange={event => update({ tokenRequired: event.target.checked })}
                     />
-                    {i18n.t('Chap Core requires an API token')}
+                    {i18n.t('chap-core requires an API token')}
                 </label>
             </fieldset>
 

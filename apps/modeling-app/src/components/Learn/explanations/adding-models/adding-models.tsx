@@ -17,7 +17,7 @@ import type { Definition, Explanation } from '../types';
 export const definitions = {
     'model-service': {
         term: () => i18n.t('Model service'),
-        definition: () => i18n.t('A modeling package that runs in its own container next to Chap Core and registers itself there. Most are built with chapkit.'),
+        definition: () => i18n.t('A modeling package that runs in its own container next to chap-core and registers itself there. Most are built with chapkit.'),
         article: 'adding-models',
     },
     'chap-model-marketplace': {
@@ -43,7 +43,7 @@ export const explanations = {
                         ],
                         [
                             i18n.t('A new modeling package'),
-                            i18n.t('Chap Core, on the server, by a Chap administrator'),
+                            i18n.t('chap-core, on the server, by a Chap administrator'),
                             i18n.t('New code comes into Chap. This cannot be done from the app.'),
                         ],
                     ]}
@@ -58,11 +58,11 @@ export const explanations = {
         ),
     },
     'adding-models/model-services': {
-        title: () => i18n.t('How a modeling package gets into Chap Core'),
+        title: () => i18n.t('How a modeling package gets into chap-core'),
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Most modeling packages run as a model service, a small program of its own that runs on the same server as Chap Core. When it starts, it tells Chap Core that it is there, and Chap Core lists it with its version and the exact code it runs. If the service stops, the model stays in the list, but its evaluations and predictions fail until the service runs again.')}
+                    {i18n.t('Most modeling packages run as a model service, a small program of its own that runs on the same server as chap-core. When it starts, it tells chap-core that it is there, and chap-core lists it with its version and the exact code it runs. If the service stops, the model stays in the list, but its evaluations and predictions fail until the service runs again.')}
                 </P>
                 <Flow
                     label={i18n.t('How a new model reaches the Modeling App')}
@@ -99,11 +99,11 @@ export const explanations = {
                         {
                             id: 'install',
                             title: i18n.t('A Chap administrator installs it'),
-                            place: i18n.t('The Chap Core server'),
+                            place: i18n.t('The chap-core server'),
                             body: (
                                 <P>
                                     {rich(
-                                        i18n.t('The administrator <install>installs the model with chap-admin</install>. The model service starts next to Chap Core, registers there and gets a configuration.'),
+                                        i18n.t('The administrator <install>installs the model with chap-admin</install>. The model service starts next to chap-core, registers there and gets a configuration.'),
                                         { install: children => <ArticleLink to="install-a-model">{children}</ArticleLink> },
                                     )}
                                 </P>
@@ -126,7 +126,7 @@ export const explanations = {
                 />
                 <P>
                     {rich(
-                        i18n.t('Some older modeling packages are listed in Chap Core\'s settings files instead, and the <baselines>baseline models</baselines> are built in. Neither needs installing.'),
+                        i18n.t('Some older modeling packages are listed in chap-core\'s settings files instead, and the <baselines>baseline models</baselines> are built in. Neither needs installing.'),
                         { baselines: children => <ArticleLink to="baseline-models">{children}</ArticleLink> },
                     )}
                 </P>
@@ -139,7 +139,7 @@ export const explanations = {
             <>
                 <P>
                     {rich(
-                        i18n.t('The <market>Chap Model Marketplace</market> lists model services that are ready to install. A Chap administrator <install>installs one with chap-admin</install>, a tool that comes with Chap Core. It starts the model service, waits for it to register and adds the configurations listed for the model, so the model is ready to choose in the app.'),
+                        i18n.t('The <market>Chap Model Marketplace</market> lists modeling packages that are ready to install. A Chap administrator <install>installs one with chap-admin</install>, a tool that comes with chap-core. It starts the package as a model service, waits for it to register and adds the configurations listed for the model, so the model is ready to choose in the app.'),
                         {
                             market: children => <ArticleLink to="marketplace-listing">{children}</ArticleLink>,
                             install: children => <ArticleLink to="install-a-model" section="install-a-model/install">{children}</ArticleLink>,
@@ -154,7 +154,7 @@ export const explanations = {
                         },
                         {
                             term: i18n.t('Verified'),
-                            definition: i18n.t('Three marketplace maintainers have reviewed the code and checked that the version registers with Chap Core, trains and predicts.'),
+                            definition: i18n.t('Three marketplace maintainers have reviewed the code and checked that the version registers with chap-core, trains and predicts.'),
                         },
                     ]}
                 />
@@ -268,7 +268,7 @@ export const explanations = {
                         i18n.t('A model any Chap installation can install'),
                     ],
                     [
-                        <ArticleLink key="install" to="install-a-model">{i18n.t('Install a model in Chap Core')}</ArticleLink>,
+                        <ArticleLink key="install" to="install-a-model">{i18n.t('Install a model in chap-core')}</ArticleLink>,
                         i18n.t('Chap administrators'),
                         i18n.t('A model to choose in the Modeling App'),
                     ],
@@ -288,7 +288,7 @@ export const explanations = {
                         explanation: i18n.t('New model only lists packages that are already installed. It configures them, it does not install them.'),
                     },
                     {
-                        label: i18n.t('A Chap administrator installs it in Chap Core, and then you evaluate it against the baselines'),
+                        label: i18n.t('A Chap administrator installs it in chap-core, and then you evaluate it against the baselines'),
                         correct: true,
                         explanation: i18n.t('Installing happens on the server. After that, the model needs an evaluation on your data before you rely on it.'),
                     },
@@ -307,7 +307,7 @@ export const explanations = {
             <KeyPoints
                 items={[
                     i18n.t('New model in the app configures a modeling package that is already installed.'),
-                    i18n.t('A new modeling package is installed in Chap Core by a Chap administrator, often from the Chap Model Marketplace.'),
+                    i18n.t('A new modeling package is installed in chap-core by a Chap administrator, often from the Chap Model Marketplace.'),
                     i18n.t('Most packages run as model services. If the service stops, the model cannot run.'),
                     i18n.t('Installed, Verified or Production is not a result on your data. Evaluate against the baselines first.'),
                 ]}

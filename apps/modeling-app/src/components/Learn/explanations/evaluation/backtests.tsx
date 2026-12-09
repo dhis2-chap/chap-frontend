@@ -157,7 +157,7 @@ export const explanations = {
                 </P>
                 <P>
                     {rich(
-                        i18n.t('The <benchmarks>Benchmarks</benchmarks> page groups the evaluations that share a dataset, target column and backtest parameters, so their scores can be compared. Chap runs the baseline models on each benchmark by itself. Benchmarks need Chap Core 2.4 or newer, and the automatic baseline runs Chap Core 2.5 or newer.'),
+                        i18n.t('The <benchmarks>Benchmarks</benchmarks> page groups the evaluations that share a dataset, target column and backtest parameters, so their scores can be compared. Chap runs the baseline models on each benchmark by itself. Benchmarks need chap-core 2.4 or newer, and the automatic baseline runs chap-core 2.5 or newer.'),
                         { benchmarks: children => <AppLink to="/evaluate/benchmarks">{children}</AppLink> },
                     )}
                 </P>

@@ -39,7 +39,7 @@ export const explanations = {
                 </P>
                 <P>
                     {rich(
-                        i18n.t('Models run on the same dataset, target column and backtest parameters are grouped in one <b>benchmark</b> on the <benchmarks>Benchmarks</benchmarks> page, whatever you name the runs. Benchmarks need Chap Core 2.4 or newer.'),
+                        i18n.t('Models run on the same dataset, target column and backtest parameters are grouped in one <b>benchmark</b> on the <benchmarks>Benchmarks</benchmarks> page, whatever you name the runs. Benchmarks need chap-core 2.4 or newer.'),
                         { benchmarks: children => <AppLink to="/evaluate/benchmarks">{children}</AppLink> },
                     )}
                 </P>
@@ -71,7 +71,7 @@ export const explanations = {
                 <SubSection title={i18n.t('Compare with baseline')}>
                     <P>
                         {rich(
-                            i18n.t('Chap Core runs its simple baseline models on every benchmark by itself. Tick Compare with baseline and choose the one to compare with. It starts at the Default baseline model from the modeling defaults, see <baselines>Baseline models</baselines>.'),
+                            i18n.t('chap-core runs its simple baseline models on every benchmark by itself. Tick Compare with baseline and choose the one to compare with. It starts at the Default baseline model from the modeling defaults, see <baselines>Baseline models</baselines>.'),
                             { baselines: children => <ArticleLink to="baseline-models" section="baseline-models/how-chap-runs-them">{children}</ArticleLink> },
                         )}
                     </P>

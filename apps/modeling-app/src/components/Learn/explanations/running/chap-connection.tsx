@@ -24,13 +24,13 @@ import type { Definition, Explanation } from '../types';
 
 export const definitions = {
     'chap-core': {
-        term: () => i18n.t('Chap Core'),
+        term: () => i18n.t('chap-core'),
         definition: () => i18n.t('The server behind the Modeling App. It stores the data, runs the models and scores the evaluations.'),
         article: 'chap-connection',
     },
     'route': {
         term: () => i18n.t('Route'),
-        definition: () => i18n.t('A DHIS2 setting that forwards requests from an app to another server, here from the Modeling App to Chap Core.'),
+        definition: () => i18n.t('A DHIS2 setting that forwards requests from an app to another server, here from the Modeling App to chap-core.'),
         article: 'chap-connection',
     },
 } satisfies Record<string, Definition>;
@@ -62,8 +62,8 @@ const VersionFeatures = () => {
     return (
         <Figure
             caption={currentVersion
-                ? i18n.t('Your Chap Core version, {{version}}, is chosen. Choose another to see what it adds.', { version: currentVersion })
-                : i18n.t('Choose a Chap Core version to see which of these features it has. Chap settings under Settings, General shows your version.')}
+                ? i18n.t('Your chap-core version, {{version}}, is chosen. Choose another to see what it adds.', { version: currentVersion })
+                : i18n.t('Choose a chap-core version to see which of these features it has. Chap settings under Settings, General shows your version.')}
         >
             <ChapVersionFeatures
                 features={getVersionedFeatures()}
@@ -76,11 +76,11 @@ const VersionFeatures = () => {
 
 export const explanations = {
     'chap-connection/what-chap-core-does': {
-        title: () => i18n.t('What Chap Core does'),
+        title: () => i18n.t('What chap-core does'),
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Chap Core runs on a server of its own, outside DHIS2. It keeps the datasets, evaluations, prediction setups and predictions in its database. It runs the models as jobs, scores the evaluations and raises the signals. The Modeling App asks it for all of this and shows the results.')}
+                    {i18n.t('chap-core runs on a server of its own, outside DHIS2. It keeps the datasets, evaluations, prediction setups and predictions in its database. It runs the models as jobs, scores the evaluations and raises the signals. The Modeling App asks it for all of this and shows the results.')}
                 </P>
                 <P>
                     {rich(
@@ -96,13 +96,13 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('If the app shows Could not connect to Chap, a route exists but Chap Core did not answer through it. Check these in order. With no route at all, the app opens Get started instead.')}
+                    {i18n.t('If the app shows Could not connect to Chap, a route exists but chap-core did not answer through it. Check these in order. With no route at all, the app opens Get started instead.')}
                 </P>
                 <List
                     ordered
                     items={[
                         i18n.t('Is the Chap Core URL right, and does it end with /**?'),
-                        i18n.t('Is the Chap server running? Whoever runs it can open {{url}} on the server, or the same path on the CHAP_BIND_ADDRESS address if one is set. It answers healthy when Chap Core is up.', {
+                        i18n.t('Is the Chap server running? Whoever runs it can open {{url}} on the server, or the same path on the CHAP_BIND_ADDRESS address if one is set. It answers healthy when chap-core is up.', {
                             url: 'http://127.0.0.1:8000/health',
                             interpolation: { escapeValue: false },
                         }),
@@ -118,7 +118,7 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('A DHIS2 route forwards requests from an app to another server, so the browser never talks to Chap Core directly. The Modeling App uses the route with the code chap. When you add it from the app, it is named Chap Modeling App and only users with the F_CHAP_MODELING_APP authority can use it.')}
+                    {i18n.t('A DHIS2 route forwards requests from an app to another server, so the browser never talks to chap-core directly. The Modeling App uses the route with the code chap. When you add it from the app, it is named Chap Modeling App and only users with the F_CHAP_MODELING_APP authority can use it.')}
                 </P>
                 <P>
                     {i18n.t('So to use the Modeling App, a user role needs both the Modeling app and the F_CHAP_MODELING_APP authority. A DHIS2 administrator gives them in the Users app.')}
@@ -129,7 +129,7 @@ export const explanations = {
                 <SubSection title={i18n.t('The URL')}>
                     <P>
                         {rich(
-                            i18n.t('Enter the address of Chap Core in <b>Chap Core URL</b>, ending with a double wildcard, /**, for example {{url}}. The wildcard lets the route forward every path under that address.', {
+                            i18n.t('Enter the address of chap-core in <b>Chap Core URL</b>, ending with a double wildcard, /**, for example {{url}}. The wildcard lets the route forward every path under that address.', {
                                 url: 'https://chap.example.org/**',
                                 interpolation: { escapeValue: false },
                             }),
@@ -146,7 +146,7 @@ export const explanations = {
                 </SubSection>
                 <SubSection title={i18n.t('The API token')}>
                     <P>
-                        {i18n.t('Chap API token (optional) is for a Chap server that requires a token. Enter the token that whoever runs Chap Core made for the Modeling App, or leave it blank if the server needs none. Every user of the app works through this one token. The app stores it encrypted in DHIS2, which needs DHIS2 2.40.7, 2.41.4, 2.42 or newer. On older versions it cannot set a token.')}
+                        {i18n.t('Chap API token (optional) is for a Chap server that requires a token. Enter the token that whoever runs chap-core made for the Modeling App, or leave it blank if the server needs none. Every user of the app works through this one token. The app stores it encrypted in DHIS2, which needs DHIS2 2.40.7, 2.41.4, 2.42 or newer. On older versions it cannot set a token.')}
                     </P>
                     <P>
                         {i18n.t('DHIS2 cannot keep an encrypted token when the route is changed. So when you edit a route that has a token, the app asks you to enter the token again, or to remove it.')}
@@ -155,7 +155,7 @@ export const explanations = {
                         {i18n.t('Under Chap settings, Authentication shows whether the server accepted the token. If the server does not report token protection, the page asks you to keep it on a private network or behind a firewall.')}
                     </P>
                     <P>
-                        {i18n.t('A token is one shared password. It does not replace keeping Chap Core off the public internet. Keep the server on a private network, and use HTTPS when it must be reached from outside.')}
+                        {i18n.t('A token is one shared password. It does not replace keeping chap-core off the public internet. Keep the server on a private network, and use HTTPS when it must be reached from outside.')}
                     </P>
                 </SubSection>
                 <Callout kind="warning" title={i18n.t('Public access')}>
@@ -171,7 +171,7 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('DHIS2 calls Chap Core from the DHIS2 server, not from your browser. So the address must work from where DHIS2 runs. When DHIS2 runs in Docker, localhost means the DHIS2 container itself, not the computer, so it does not reach Chap Core.')}
+                    {i18n.t('DHIS2 calls chap-core from the DHIS2 server, not from your browser. So the address must work from where DHIS2 runs. When DHIS2 runs in Docker, localhost means the DHIS2 container itself, not the computer, so it does not reach chap-core.')}
                 </P>
                 <Choice
                     label={i18n.t('Where DHIS2 runs')}
@@ -183,7 +183,7 @@ export const explanations = {
                             body: (
                                 <>
                                     <P>
-                                        {i18n.t('Docker Desktop lets a container reach the computer it runs on by the name host.docker.internal. Enter this URL. Chap Core needs no change.')}
+                                        {i18n.t('Docker Desktop lets a container reach the computer it runs on by the name host.docker.internal. Enter this URL. chap-core needs no change.')}
                                     </P>
                                     <Code>{'http://host.docker.internal:8000/**'}</Code>
                                 </>
@@ -202,7 +202,7 @@ export const explanations = {
                                     <Code>{'ip -4 addr show docker0'}</Code>
                                     <Code>{'http://172.17.0.1:8000/**'}</Code>
                                     <P>
-                                        {rich(i18n.t('Chap Core only answers on 127.0.0.1 unless told otherwise. Set <code>CHAP_BIND_ADDRESS</code> to the same address in the .env file of Chap Core, then start Chap Core again with docker compose up -d, with the same -f files as before.'))}
+                                        {rich(i18n.t('chap-core only answers on 127.0.0.1 unless told otherwise. Set <code>CHAP_BIND_ADDRESS</code> to the same address in the .env file of chap-core, then start chap-core again with docker compose up -d, with the same -f files as before.'))}
                                     </P>
                                     <Code file=".env">{'CHAP_BIND_ADDRESS=172.17.0.1'}</Code>
                                 </>
@@ -220,7 +220,7 @@ export const explanations = {
                                     </P>
                                     <Code>{'http://10.0.0.5:8000/**'}</Code>
                                     <P>
-                                        {i18n.t('If DHIS2 can only reach Chap Core over the internet, put a reverse proxy with HTTPS in front of Chap Core, set an API token and enter the HTTPS address.')}
+                                        {i18n.t('If DHIS2 can only reach chap-core over the internet, put a reverse proxy with HTTPS in front of chap-core, set an API token and enter the HTTPS address.')}
                                     </P>
                                     <Code>{'https://chap.example.org/**'}</Code>
                                 </>
@@ -231,7 +231,7 @@ export const explanations = {
                 <Callout kind="warning">
                     <P>
                         {rich(
-                            i18n.t('Never set CHAP_BIND_ADDRESS to 0.0.0.0 on a server. <private>Who can reach Chap Core</private> explains why.'),
+                            i18n.t('Never set CHAP_BIND_ADDRESS to 0.0.0.0 on a server. <private>Who can reach chap-core</private> explains why.'),
                             { private: children => <ArticleLink to="run-chap-core" section="run-chap-core/keep-it-private">{children}</ArticleLink> },
                         )}
                     </P>
@@ -244,7 +244,7 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('From Chap Core 2.9.0, each token has a tier. With viewer, users can read results but cannot run anything or open Jobs. With analyst, they can also import data, run evaluations and predictions, and change prediction setups. They cannot add models, change Modeling defaults or signal policies, approve signals or delete anything. Give the Modeling App an admin token, or the single CHAP_API_TOKEN, unless you mean to limit every user.')}
+                    {i18n.t('From chap-core 2.9.0, each token has a tier. With viewer, users can read results but cannot run anything or open Jobs. With analyst, they can also import data, run evaluations and predictions, and change prediction setups. They cannot add models, change Modeling defaults or signal policies, approve signals or delete anything. Give the Modeling App an admin token, or the single CHAP_API_TOKEN, unless you mean to limit every user.')}
                 </P>
                 <Choice
                     label={i18n.t('Tier of the route token')}
@@ -304,21 +304,21 @@ export const explanations = {
         ),
     },
     'chap-connection/versions': {
-        title: () => i18n.t('Chap Core versions'),
+        title: () => i18n.t('chap-core versions'),
         Body: () => (
             <>
                 <P>
-                    {i18n.t('This Modeling App works with Chap Core {{version}} or newer. With an older Chap Core, the working pages show Incompatible versions at the top. The app also needs DHIS2 2.40 or newer, and warns that 2.40 is no longer supported.', {
+                    {i18n.t('This Modeling App works with chap-core {{version}} or newer. With an older chap-core, the working pages show Incompatible versions at the top. The app also needs DHIS2 2.40 or newer, and warns that 2.40 is no longer supported.', {
                         version: chapConfig.minChapVersion,
                     })}
                 </P>
                 <P>
-                    {i18n.t('Newer parts of the app need a newer Chap Core. On an older one they are hidden or turned off, so a missing page or button can mean the server needs an update.')}
+                    {i18n.t('Newer parts of the app need a newer chap-core. On an older one they are hidden or turned off, so a missing page or button can mean the server needs an update.')}
                 </P>
                 <VersionFeatures />
                 <SubSection title={i18n.t('Update notices')}>
                     <P>
-                        {i18n.t('When a newer Modeling App or Chap Core is released, Update available shows at the bottom of the menu and Settings, General says which version is out. Superusers get a link to update. Everyone else is asked to tell an administrator.')}
+                        {i18n.t('When a newer Modeling App or chap-core is released, Update available shows at the bottom of the menu and Settings, General says which version is out. Superusers get a link to update. Everyone else is asked to tell an administrator.')}
                     </P>
                 </SubSection>
             </>
@@ -374,7 +374,7 @@ export const explanations = {
         ),
     },
     'chap-connection/in-the-app': {
-        title: () => i18n.t('Chap Core settings in the Modeling App'),
+        title: () => i18n.t('chap-core settings in the Modeling App'),
         framed: true,
         Body: () => (
             <InTheApp>
@@ -393,7 +393,7 @@ export const explanations = {
         ),
     },
     'chap-connection/check': {
-        title: () => i18n.t('Check your understanding of the route to Chap Core'),
+        title: () => i18n.t('Check your understanding of the route to chap-core'),
         framed: true,
         Body: () => (
             <Check
@@ -409,22 +409,22 @@ export const explanations = {
                         explanation: i18n.t('DHIS2 only forwards to servers on its allowlist, route.remote_servers_allowed. Changing it needs a restart of DHIS2.'),
                     },
                     {
-                        label: i18n.t('Whoever runs Chap Core, by setting an API token'),
-                        explanation: i18n.t('The token is checked by Chap Core after DHIS2 has forwarded the request. Here DHIS2 refuses before that.'),
+                        label: i18n.t('Whoever runs chap-core, by setting an API token'),
+                        explanation: i18n.t('The token is checked by chap-core after DHIS2 has forwarded the request. Here DHIS2 refuses before that.'),
                     },
                 ]}
             />
         ),
     },
     'chap-connection/key-points': {
-        title: () => i18n.t('Chap Core and the Modeling App in short'),
+        title: () => i18n.t('chap-core and the Modeling App in short'),
         framed: true,
         Body: () => (
             <KeyPoints
                 items={[
-                    i18n.t('Chap Core stores the data and runs the models; the Modeling App reaches it through a DHIS2 route.'),
+                    i18n.t('chap-core stores the data and runs the models; the Modeling App reaches it through a DHIS2 route.'),
                     i18n.t('The route URL ends with /** and must be allowed in dhis.conf. Do not share the route with all users.'),
-                    i18n.t('Newer features need a newer Chap Core. A missing button can mean the server needs an update.'),
+                    i18n.t('Newer features need a newer chap-core. A missing button can mean the server needs an update.'),
                     i18n.t('Settings apply to everyone. Agree on modeling defaults as a team.'),
                 ]}
             />

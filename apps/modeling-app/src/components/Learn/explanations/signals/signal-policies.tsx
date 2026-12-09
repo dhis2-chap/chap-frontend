@@ -20,7 +20,7 @@ import type { Definition, Explanation } from '../types';
 export const definitions = {
     'signal-policy': {
         term: () => i18n.t('Signal policy'),
-        definition: () => i18n.t('A named set of signal levels that decides when a forecast raises a signal. Chap Core calls it an alert policy.'),
+        definition: () => i18n.t('A named set of signal levels that decides when a forecast raises a signal. chap-core calls it an alert policy.'),
         article: 'signal-policies',
     },
     'signal-level': {
@@ -153,7 +153,7 @@ export const explanations = {
             <InTheApp>
                 <P>
                     {rich(
-                        i18n.t('Create and edit policies on the <signals>Signal policies</signals> page with New policy. To use one, choose it in the Signal policy field when you create a prediction setup. Every prediction run of that setup then raises pending signals for <review>review</review>. Raising signals needs Chap Core 2.5 or newer, and the Outbreak detection scores need 2.6 or newer.'),
+                        i18n.t('Create and edit policies on the <signals>Signal policies</signals> page with New policy. To use one, choose it in the Signal policy field when you create a prediction setup. Every prediction run of that setup then raises pending signals for <review>review</review>. Raising signals needs chap-core 2.5 or newer, and the Outbreak detection scores need 2.6 or newer.'),
                         {
                             signals: children => <AppLink to="/signals">{children}</AppLink>,
                             review: children => <ArticleLink to="signal-review">{children}</ArticleLink>,

@@ -6,7 +6,7 @@ import type { LearnArticle } from '../../types';
 const Content = () => (
     <>
         <Lead>
-            {i18n.t('The Modeling App is what you see in DHIS2. Chap Core is the server behind it that stores the data and runs the models. They talk through a DHIS2 route, which an administrator sets up once.')}
+            {i18n.t('The Modeling App is what you see in DHIS2. chap-core is the server behind it that stores the data and runs the models. They talk through a DHIS2 route, which an administrator sets up once.')}
         </Lead>
 
         <Callout kind="note">
@@ -35,8 +35,8 @@ export const article: LearnArticle = {
     id: 'chap-connection',
     topic: 'running',
     order: 2,
-    title: () => i18n.t('Chap Core and the Modeling App'),
-    summary: () => i18n.t('How the Modeling App reaches Chap Core through a DHIS2 route, which features need which Chap Core version, and who changes the settings.'),
+    title: () => i18n.t('chap-core and the Modeling App'),
+    summary: () => i18n.t('How the Modeling App reaches chap-core through a DHIS2 route, which features need which chap-core version, and who changes the settings.'),
     keywords: () => [
         i18n.t('route'),
         i18n.t('settings'),

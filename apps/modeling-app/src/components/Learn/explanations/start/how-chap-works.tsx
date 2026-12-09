@@ -23,7 +23,7 @@ import type { Definition, Explanation } from '../types';
 export const definitions = {
     'chap': {
         term: () => i18n.t('Chap'),
-        definition: () => i18n.t('A platform that forecasts disease cases from DHIS2 data, made up of Chap Core, the Modeling App and the models.'),
+        definition: () => i18n.t('A platform that forecasts disease cases from DHIS2 data, made up of chap-core, the Modeling App and the models.'),
         article: 'how-chap-works',
     },
     'modeling-app': {
@@ -60,7 +60,7 @@ const getSteps = (): FlowStep[] => {
         )),
         step('dataset', data, i18n.t('Dataset'), i18n.t('Datasets, in the menu'), (
             <StepBody
-                text={i18n.t('A dataset is a copy of that data, saved in Chap Core. It fixes the locations, the periods, what to predict and the covariates. Every evaluation runs on a dataset, so models are compared on exactly the same numbers.')}
+                text={i18n.t('A dataset is a copy of that data, saved in chap-core. It fixes the locations, the periods, what to predict and the covariates. Every evaluation runs on a dataset, so models are compared on exactly the same numbers.')}
                 to="datasets"
                 linkText={i18n.t('Read about datasets')}
             />
@@ -95,7 +95,7 @@ const getSteps = (): FlowStep[] => {
         )),
         step('signals', act, i18n.t('Signals'), i18n.t('Signal policies, in the menu'), (
             <StepBody
-                text={i18n.t('When the prediction setup has a signal policy, every run raises pending signals where the forecast is high enough to act on. The policy says what high enough means. Needs Chap Core {{version}} or newer.', { version: FEATURE_MIN_VERSIONS.predictionAlerts })}
+                text={i18n.t('When the prediction setup has a signal policy, every run raises pending signals where the forecast is high enough to act on. The policy says what high enough means. Needs chap-core {{version}} or newer.', { version: FEATURE_MIN_VERSIONS.predictionAlerts })}
                 to="signal-policies"
                 linkText={i18n.t('Read about signal policies')}
             />
@@ -116,7 +116,7 @@ const getSteps = (): FlowStep[] => {
         )),
         step('monitor', check, i18n.t('Monitoring'), i18n.t('Model performance monitoring, on a prediction setup'), (
             <StepBody
-                text={i18n.t('Once the real numbers are reported, Chap scores each prediction run against the baseline. An evaluation only describes the past; monitoring tells you whether the model still works. Needs Chap Core {{version}} or newer.', { version: FEATURE_MIN_VERSIONS.predictionMonitoring })}
+                text={i18n.t('Once the real numbers are reported, Chap scores each prediction run against the baseline. An evaluation only describes the past; monitoring tells you whether the model still works. Needs chap-core {{version}} or newer.', { version: FEATURE_MIN_VERSIONS.predictionMonitoring })}
                 to="monitoring"
                 linkText={i18n.t('Read about monitoring')}
             />

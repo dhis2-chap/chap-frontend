@@ -6,7 +6,7 @@ import type { LearnArticle } from '../../types';
 const Content = () => (
     <>
         <Lead>
-            {i18n.t('Chap Core is the server behind the Modeling App. It runs with Docker Compose on a server of its own, next to DHIS2 or on another machine.')}
+            {i18n.t('chap-core is the server behind the Modeling App. It runs with Docker Compose on a server of its own, next to DHIS2 or on another machine.')}
         </Lead>
 
         <Callout kind="note">
@@ -32,8 +32,8 @@ export const article: LearnArticle = {
     id: 'run-chap-core',
     topic: 'running',
     order: 3,
-    title: () => i18n.t('Run Chap Core on a server'),
-    summary: () => i18n.t('How a Chap administrator starts Chap Core with Docker Compose, checks that it runs, keeps it private and updates it.'),
+    title: () => i18n.t('Run chap-core on a server'),
+    summary: () => i18n.t('How a Chap administrator starts chap-core with Docker Compose, checks that it runs, keeps it private and updates it.'),
     keywords: () => [
         i18n.t('install'),
         i18n.t('docker'),

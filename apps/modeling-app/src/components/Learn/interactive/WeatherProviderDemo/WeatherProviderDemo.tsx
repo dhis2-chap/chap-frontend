@@ -39,7 +39,7 @@ const providerName = (id: WeatherProviderId) => ({
 
 const providerRule = (id: WeatherProviderId) => ({
     climatology: i18n.t('The average of the same month in the earlier years. A wet spell at the now-point makes no difference.'),
-    damped: i18n.t('The average of the same month, plus how far the last month was from its average. Here that difference halves each month ahead. Chap Core works out how fast it fades from each place\'s own data.'),
+    damped: i18n.t('The average of the same month, plus how far the last month was from its average. Here that difference halves each month ahead. chap-core works out how fast it fades from each place\'s own data.'),
     observed: i18n.t('The rainfall that really fell. The model could never have it when forecasting for real.'),
 })[id];
 

@@ -59,12 +59,12 @@ export const explanations = {
                         },
                         {
                             term: i18n.t('Evaluation plots'),
-                            definition: i18n.t('More plots of the same forecasts, from Chap Core.'),
+                            definition: i18n.t('More plots of the same forecasts, from chap-core.'),
                         },
                         {
                             term: i18n.t('Outbreak detection'),
                             definition: rich(
-                                i18n.t('How well the signals of a signal policy would have matched observed outbreaks in the backtest. See <outbreak>Outbreak metrics</outbreak>. Needs Chap Core 2.6 or newer.'),
+                                i18n.t('How well the signals of a signal policy would have matched observed outbreaks in the backtest. See <outbreak>Outbreak metrics</outbreak>. Needs chap-core 2.6 or newer.'),
                                 { outbreak: children => <ArticleLink to="outbreak-metrics">{children}</ArticleLink> },
                             ),
                         },
@@ -134,7 +134,7 @@ export const explanations = {
                     {i18n.t('Choose a plot under Select visualization. Most plots can then be narrowed down with Select organisation unit, Select split period and Select forecast horizon. A forecast horizon of 1 period ahead means forecasts made one period before the period they forecast. Check the horizon you will use for decisions, since forecasts further ahead are often less accurate.')}
                 </P>
                 <P>
-                    {i18n.t('The plots are defined system-wide in Chap Core, so the list depends on your Chap Core version. These are the built-in ones.')}
+                    {i18n.t('The plots are defined system-wide in chap-core, so the list depends on your chap-core version. These are the built-in ones.')}
                 </P>
                 <Terms
                     items={[

@@ -79,7 +79,7 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('A model that uses rainfall or temperature needs them for the periods it forecasts. When you forecast for real, that weather has not happened yet. The provider decides what the model gets instead. Chap Core currently offers four.')}
+                    {i18n.t('A model that uses rainfall or temperature needs them for the periods it forecasts. When you forecast for real, that weather has not happened yet. The provider decides what the model gets instead. chap-core currently offers four.')}
                 </P>
                 <Table
                     head={[i18n.t('Provider'), i18n.t('What the model gets')]}
@@ -108,7 +108,7 @@ export const explanations = {
                 <Callout kind="warning">
                     <P>
                         {rich(
-                            i18n.t('<b>Observed weather</b> gives the model information it could never have when forecasting for real, so its scores look better than the model can do in use. This is a form of <leakage>data leakage</leakage>. At most it shows how much a model would gain from perfect weather forecasts. A prediction setup uses the provider its evaluation was run with, and Chap Core will not make predictions with Observed weather.'),
+                            i18n.t('<b>Observed weather</b> gives the model information it could never have when forecasting for real, so its scores look better than the model can do in use. This is a form of <leakage>data leakage</leakage>. At most it shows how much a model would gain from perfect weather forecasts. A prediction setup uses the provider its evaluation was run with, and chap-core will not make predictions with Observed weather.'),
                             { leakage: children => <ArticleLink to="overfitting-and-data-leakage">{children}</ArticleLink> },
                         )}
                     </P>
@@ -121,7 +121,7 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Chap Core has separate defaults for weekly and monthly data. These are the defaults it ships with. An administrator can change them for everyone on the server.')}
+                    {i18n.t('chap-core has separate defaults for weekly and monthly data. These are the defaults it ships with. An administrator can change them for everyone on the server.')}
                 </P>
                 <Table
                     head={[i18n.t('Parameter'), i18n.t('Weekly data'), i18n.t('Monthly data')]}
@@ -148,7 +148,7 @@ export const explanations = {
                 </Formula>
                 <Example>
                     <P>
-                        {i18n.t('An example with the defaults Chap Core ships with. For monthly data (3 forecast periods, 7 splits, a step of 1) an evaluation needs 3 + 6 × 1 + 1 = 10 months. For weekly data (12 forecast periods, 7 splits, a step of 4) it needs 12 + 6 × 4 + 1 = 37 weeks. Your server may use other defaults. New evaluation shows the ones in use.')}
+                        {i18n.t('An example with the defaults chap-core ships with. For monthly data (3 forecast periods, 7 splits, a step of 1) an evaluation needs 3 + 6 × 1 + 1 = 10 months. For weekly data (12 forecast periods, 7 splits, a step of 4) it needs 12 + 6 × 4 + 1 = 37 weeks. Your server may use other defaults. New evaluation shows the ones in use.')}
                     </P>
                 </Example>
                 <Figure caption={i18n.t('Change the numbers and the length of the data. Each row is one split. The legend shows what the model trains on, what it only reads, and the forecast that is scored.')}>
@@ -189,7 +189,7 @@ export const explanations = {
         Body: () => (
             <P>
                 {rich(
-                    i18n.t('When several models are compared, Chap can estimate how much of the best model\'s lead may be luck. This <selection>selection bias</selection> estimate needs more splits the further ahead each split forecasts. With 1 forecast period {{oneSplits}} splits are enough. The monthly defaults forecast {{periods}} periods, which takes {{required}} splits, but they have only {{splits}}. The form warns you when there are too few. It needs Chap Core 2.9 or newer.', {
+                    i18n.t('When several models are compared, Chap can estimate how much of the best model\'s lead may be luck. This <selection>selection bias</selection> estimate needs more splits the further ahead each split forecasts. With 1 forecast period {{oneSplits}} splits are enough. The monthly defaults forecast {{periods}} periods, which takes {{required}} splits, but they have only {{splits}}. The form warns you when there are too few. It needs chap-core 2.9 or newer.', {
                         oneSplits: getMinimumSelectionBiasSplits(1),
                         periods: MONTH.nPeriods,
                         required: getMinimumSelectionBiasSplits(MONTH.nPeriods),
@@ -232,7 +232,7 @@ export const explanations = {
                     )}
                 </P>
                 <P>
-                    {i18n.t('Backtest parameters need Chap Core 2.4 or newer, and the stored modeling defaults Chap Core 2.6 or newer. Older versions use their own defaults.')}
+                    {i18n.t('Backtest parameters need chap-core 2.4 or newer, and the stored modeling defaults chap-core 2.6 or newer. Older versions use their own defaults.')}
                 </P>
             </InTheApp>
         ),
@@ -270,7 +270,7 @@ export const explanations = {
                 options={[
                     {
                         label: i18n.t('Make a prediction setup from it'),
-                        explanation: i18n.t('Chap Core will not make predictions with Observed weather, because the weather of future periods is not known yet.'),
+                        explanation: i18n.t('chap-core will not make predictions with Observed weather, because the weather of future periods is not known yet.'),
                     },
                     {
                         label: i18n.t('Evaluate the model again with a provider that forecasts the weather, and compare that'),

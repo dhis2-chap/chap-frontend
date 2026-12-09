@@ -39,7 +39,7 @@ export const explanations = {
             <>
                 <P>
                     {rich(
-                        i18n.t('Every <datasets>dataset</datasets> has a target column, the cases the model predicts, and usually other columns. Those other columns are the covariates. Chap Core\'s standard names for them are <b>rainfall</b>, <b>mean_temperature</b> and <b>population</b>, and models find them by these exact names.'),
+                        i18n.t('Every <datasets>dataset</datasets> has a target column, the cases the model predicts, and usually other columns. Those other columns are the covariates. chap-core\'s standard names for them are <b>rainfall</b>, <b>mean_temperature</b> and <b>population</b>, and models find them by these exact names.'),
                         { datasets: children => <ArticleLink to="datasets">{children}</ArticleLink> },
                     )}
                 </P>
@@ -101,7 +101,7 @@ export const explanations = {
                     {i18n.t('This is one reason lag matters. A model that uses rain from two months earlier can forecast the next two months from rain that has already been reported.')}
                 </P>
                 <P>
-                    {i18n.t('Evaluations made with Chap Core older than 2.2 ran with the observed weather, so do not compare their scores with newer ones.')}
+                    {i18n.t('Evaluations made with chap-core older than 2.2 ran with the observed weather, so do not compare their scores with newer ones.')}
                 </P>
                 <P>
                     {rich(

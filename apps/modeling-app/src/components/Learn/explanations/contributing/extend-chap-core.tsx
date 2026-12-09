@@ -163,7 +163,7 @@ const checkStep = () => ({
     body: (
         <>
             <P>
-                {rich(i18n.t('Run the checks from the Chap Core folder. <code>make lint</code> fixes the code style, runs the type checks and updates the translation source. <code>make test</code> runs the tests. <code>make check</code> runs the style, type and translation checks a pull request must pass, without changing files.'))}
+                {rich(i18n.t('Run the checks from the chap-core folder. <code>make lint</code> fixes the code style, runs the type checks and updates the translation source. <code>make test</code> runs the tests. <code>make check</code> runs the style, type and translation checks a pull request must pass, without changing files.'))}
             </P>
             <Code>{CHECKS}</Code>
         </>
@@ -175,7 +175,7 @@ const seeItStep = () => ({
     body: (
         <P>
             {rich(
-                i18n.t('Start Chap Core from your copy with <code>make docker-up</code>. It builds your changes and serves Chap Core at localhost port 8000. A Modeling App <connection>connected to it</connection> shows the change. Then open a pull request on Chap Core.'),
+                i18n.t('Start chap-core from your copy with <code>make docker-up</code>. It builds your changes and serves chap-core at localhost port 8000. A Modeling App <connection>connected to it</connection> shows the change. Then open a pull request on chap-core.'),
                 { connection: children => <ArticleLink to="chap-connection">{children}</ArticleLink> },
             )}
         </P>
@@ -186,11 +186,11 @@ export const definitions = {} satisfies Record<string, Definition>;
 
 export const explanations = {
     'extend-chap-core/what-you-can-add': {
-        title: () => i18n.t('What you can add to Chap Core'),
+        title: () => i18n.t('What you can add to chap-core'),
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Metrics, evaluation plots and threshold strategies are plug-ins in Chap Core. Each is a small Python class that registers itself. You do not need to change the endpoints or the database.')}
+                    {i18n.t('Metrics, evaluation plots and threshold strategies are plug-ins in chap-core. Each is a small Python class that registers itself. You do not need to change the endpoints or the database.')}
                 </P>
                 <Table
                     head={[i18n.t('What'), i18n.t('In plain words'), i18n.t('What the Modeling App does with it')]}
@@ -208,12 +208,12 @@ export const explanations = {
                         [
                             rich(i18n.t('<b>Threshold strategy</b>')),
                             i18n.t('A way to compute threshold lines from past cases, such as the seasonal mean plus two standard deviations.'),
-                            i18n.t('Chap Core lists it, but the app offers only the strategies it has a form for. A new strategy also needs a change in the Modeling App.'),
+                            i18n.t('chap-core lists it, but the app offers only the strategies it has a form for. A new strategy also needs a change in the Modeling App.'),
                         ],
                         [
                             rich(i18n.t('<b>Metric plot</b>')),
                             i18n.t('A chart of one metric across locations, periods or periods ahead.'),
-                            i18n.t('Nothing. Metric plots are only available from the Chap Core API.'),
+                            i18n.t('Nothing. Metric plots are only available from the chap-core API.'),
                         ],
                     ]}
                 />
@@ -224,11 +224,11 @@ export const explanations = {
                     )}
                 </P>
                 <P>
-                    {i18n.t('Chap Core computes the scores when an evaluation runs and stores them. Evaluations that ran before the metric was added have no score for it. An evaluation plot is drawn when it is opened, so it works for older evaluations too.')}
+                    {i18n.t('chap-core computes the scores when an evaluation runs and stores them. Evaluations that ran before the metric was added have no score for it. An evaluation plot is drawn when it is opened, so it works for older evaluations too.')}
                 </P>
                 <P>
                     {rich(
-                        i18n.t('The info icon next to a metric shows the description from Chap Core and whether lower or higher is better. It opens a Learn article only for metrics the Modeling App knows, such as <crps>CRPS</crps>.'),
+                        i18n.t('The info icon next to a metric shows the description from chap-core and whether lower or higher is better. It opens a Learn article only for metrics the Modeling App knows, such as <crps>CRPS</crps>.'),
                         { crps: children => <ArticleLink to="crps">{children}</ArticleLink> },
                     )}
                 </P>
@@ -240,7 +240,7 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Get a copy of Chap Core and install its development tools with uv, a tool for Python programs. On Windows, run these in WSL2, a Linux environment that is part of Windows. The tests should pass before you change anything.')}
+                    {i18n.t('Get a copy of chap-core and install its development tools with uv, a tool for Python programs. On Windows, run these in WSL2, a Linux environment that is part of Windows. The tests should pass before you change anything.')}
                 </P>
                 <Code>{'git clone https://github.com/dhis2-chap/chap-core.git\ncd chap-core\nuv sync --dev\nsource .venv/bin/activate\npytest'}</Code>
                 <P>
@@ -265,7 +265,7 @@ export const explanations = {
                                                     </P>
                                                     <Code file="chap_core/assessment/metrics/my_absolute_error.py">{METRIC_FILE}</Code>
                                                     <P>
-                                                        {rich(i18n.t('Chap Core scores one forecast at a time, for one location, one period and one distance ahead. <code>aggregation_op</code> combines those scores into one number. <code>MEAN</code> takes the average, and <code>ROOT_MEAN_SQUARE</code> makes big misses count extra, as RMSE does.'))}
+                                                        {rich(i18n.t('chap-core scores one forecast at a time, for one location, one period and one distance ahead. <code>aggregation_op</code> combines those scores into one number. <code>MEAN</code> takes the average, and <code>ROOT_MEAN_SQUARE</code> makes big misses count extra, as RMSE does.'))}
                                                     </P>
                                                 </>
                                             ),
@@ -312,7 +312,7 @@ export const explanations = {
                                             body: (
                                                 <>
                                                     <P>
-                                                        {rich(i18n.t('Import the new file in <code>_discover_metrics()</code>, so Chap Core finds the metric when it starts.'))}
+                                                        {rich(i18n.t('Import the new file in <code>_discover_metrics()</code>, so chap-core finds the metric when it starts.'))}
                                                     </P>
                                                     <Code file="chap_core/assessment/metrics/__init__.py">{METRIC_DISCOVER}</Code>
                                                     <P>
@@ -360,7 +360,7 @@ export const explanations = {
                                             body: (
                                                 <>
                                                     <P>
-                                                        {rich(i18n.t('Import the new file in <code>_discover_plots()</code>, so Chap Core finds the plot when it starts.'))}
+                                                        {rich(i18n.t('Import the new file in <code>_discover_plots()</code>, so chap-core finds the plot when it starts.'))}
                                                     </P>
                                                     <Code file="chap_core/assessment/backtest_plots/__init__.py">{PLOT_DISCOVER}</Code>
                                                     <P>
@@ -412,7 +412,7 @@ export const explanations = {
                                             body: (
                                                 <>
                                                     <P>
-                                                        {rich(i18n.t('Import the new file in <code>_discover_strategies()</code>, so Chap Core finds the strategy when it starts.'))}
+                                                        {rich(i18n.t('Import the new file in <code>_discover_strategies()</code>, so chap-core finds the strategy when it starts.'))}
                                                     </P>
                                                     <Code file="chap_core/assessment/thresholds/__init__.py">{THRESHOLD_DISCOVER}</Code>
                                                     <P>
@@ -427,7 +427,7 @@ export const explanations = {
                                             body: (
                                                 <>
                                                     <P>
-                                                        {rich(i18n.t('The Modeling App hides strategies it has no form for. Regenerate the API client in <code>packages/ui</code> from your Chap Core. Then add the strategy to <code>utils/thresholdStrategyParams.ts</code>, with its type, its checks and its default parameters. Add its fields to the forms that let users pick a strategy.'))}
+                                                        {rich(i18n.t('The Modeling App hides strategies it has no form for. Regenerate the API client in <code>packages/ui</code> from your chap-core. Then add the strategy to <code>utils/thresholdStrategyParams.ts</code>, with its type, its checks and its default parameters. Add its fields to the forms that let users pick a strategy.'))}
                                                     </P>
                                                     <P>
                                                         {rich(
@@ -449,7 +449,7 @@ export const explanations = {
         ),
     },
     'extend-chap-core/where-things-are': {
-        title: () => i18n.t('Where things are in the Chap Core code'),
+        title: () => i18n.t('Where things are in the chap-core code'),
         Body: () => (
             <>
                 <Table

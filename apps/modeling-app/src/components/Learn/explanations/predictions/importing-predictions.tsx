@@ -94,7 +94,7 @@ export const explanations = {
                 <List
                     items={[
                         rich(
-                            i18n.t('If the run was made with a <policies>signal policy</policies>, each organisation unit and period gets the import code of the most severe level its forecast reaches. A table shows which code each level imports, and what is imported when no level is reached. With Chap Core older than 2.6, the app uses the setup\'s current signal policy instead of the one the run was made with.'),
+                            i18n.t('If the run was made with a <policies>signal policy</policies>, each organisation unit and period gets the import code of the most severe level its forecast reaches. A table shows which code each level imports, and what is imported when no level is reached. With chap-core older than 2.6, the app uses the setup\'s current signal policy instead of the one the run was made with.'),
                             { policies: children => <ArticleLink to="signal-policies">{children}</ArticleLink> },
                         ),
                         rich(

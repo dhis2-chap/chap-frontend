@@ -94,7 +94,7 @@ export const explanations = {
                     />
                     <P>
                         {rich(
-                            i18n.t('The one exception is the <b>Observed weather</b> provider, which looks ahead on purpose. The app warns when you choose it, and Chap Core will not make predictions from an evaluation that used it. See <parameters>backtest parameters</parameters>.'),
+                            i18n.t('The one exception is the <b>Observed weather</b> provider, which looks ahead on purpose. The app warns when you choose it, and chap-core will not make predictions from an evaluation that used it. See <parameters>backtest parameters</parameters>.'),
                             { parameters: children => <ArticleLink to="backtest-parameters">{children}</ArticleLink> },
                         )}
                     </P>
@@ -139,7 +139,7 @@ export const explanations = {
                 </P>
                 <P>
                     {rich(
-                        i18n.t('On a prediction setup, under <predictions>Predict</predictions>, the <b>Model performance monitoring</b> chart shows the Evaluation splits and Evaluation average next to the Prediction runs, so you can see whether the model does as well in use as in its evaluation. It needs Chap Core 2.6 or newer.'),
+                        i18n.t('On a prediction setup, under <predictions>Predict</predictions>, the <b>Model performance monitoring</b> chart shows the Evaluation splits and Evaluation average next to the Prediction runs, so you can see whether the model does as well in use as in its evaluation. It needs chap-core 2.6 or newer.'),
                         { predictions: children => <AppLink to="/predictions">{children}</AppLink> },
                     )}
                 </P>

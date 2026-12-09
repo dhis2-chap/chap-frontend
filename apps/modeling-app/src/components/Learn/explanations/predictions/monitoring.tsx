@@ -171,7 +171,7 @@ export const explanations = {
             <InTheApp>
                 <P>
                     {rich(
-                        i18n.t('Open a setup under <predict>Predict</predict>. The <b>Model performance monitoring</b> widget is on its dashboard. It needs Chap Core 2.6 or newer.'),
+                        i18n.t('Open a setup under <predict>Predict</predict>. The <b>Model performance monitoring</b> widget is on its dashboard. It needs chap-core 2.6 or newer.'),
                         { predict: children => <AppLink to="/predictions">{children}</AppLink> },
                     )}
                 </P>

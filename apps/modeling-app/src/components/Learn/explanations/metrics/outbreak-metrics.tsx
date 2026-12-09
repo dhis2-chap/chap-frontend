@@ -204,7 +204,7 @@ export const explanations = {
             <InTheApp>
                 <P>
                     {rich(
-                        i18n.t('Needs Chap Core 2.6 or newer. Open an evaluation from <evaluations>Evaluations</evaluations> and find the Outbreak detection widget. Choose a Signal policy to score. Tick Split by horizon to see the scores one forecast horizon at a time. Use Compare with baseline model to show each score next to the baseline\'s.'),
+                        i18n.t('Needs chap-core 2.6 or newer. Open an evaluation from <evaluations>Evaluations</evaluations> and find the Outbreak detection widget. Choose a Signal policy to score. Tick Split by horizon to see the scores one forecast horizon at a time. Use Compare with baseline model to show each score next to the baseline\'s.'),
                         { evaluations: children => <AppLink to="/evaluate">{children}</AppLink> },
                     )}
                 </P>

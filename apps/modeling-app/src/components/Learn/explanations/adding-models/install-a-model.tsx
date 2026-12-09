@@ -19,7 +19,7 @@ import type { Definition, Explanation } from '../types';
 export const definitions = {
     'chap-admin': {
         term: () => i18n.t('chap-admin'),
-        definition: () => i18n.t('The command a Chap administrator uses to install, update and uninstall models in Chap Core. It comes with Chap Core 2.4 or newer.'),
+        definition: () => i18n.t('The command a Chap administrator uses to install, update and uninstall models in chap-core. It comes with chap-core 2.4 or newer.'),
         article: 'install-a-model',
     },
 } satisfies Record<string, Definition>;
@@ -40,22 +40,22 @@ export const explanations = {
             <>
                 <P>
                     {rich(
-                        i18n.t('This is for Chap administrators. You need a terminal on the server where Chap Core runs with Docker Compose, in the folder with its compose file. Nothing here is done in the Modeling App, until the last step. If Chap Core does not run yet, start with <run>Run Chap Core on a server</run>.'),
+                        i18n.t('This is for Chap administrators. You need a terminal on the server where chap-core runs with Docker Compose, in the folder with its compose file. Nothing here is done in the Modeling App, until the last step. If chap-core does not run yet, start with <run>Run chap-core on a server</run>.'),
                         { run: children => <ArticleLink to="run-chap-core">{children}</ArticleLink> },
                     )}
                 </P>
                 <P>
-                    {rich(i18n.t('Models run as model services next to Chap Core. Install <code>chap-admin</code> with uv, in the same version as your Chap Core, since it talks to Chap Core\'s API. Replace 2.9.0 with your version.'))}
+                    {rich(i18n.t('Models run as model services next to chap-core. Install <code>chap-admin</code> with uv, in the same version as your chap-core, since it talks to chap-core\'s API. Replace 2.9.0 with your version.'))}
                 </P>
                 <Code>{'uv tool install chap-core==2.9.0 --python 3.13'}</Code>
                 <P>
-                    {rich(i18n.t('If Chap Core requires an API token, export <code>CHAP_API_TOKEN</code> in the shell first, and <code>SERVICEKIT_REGISTRATION_KEY</code> if it is set. chap-admin reads them from the shell, not from the .env file.'))}
+                    {rich(i18n.t('If chap-core requires an API token, export <code>CHAP_API_TOKEN</code> in the shell first, and <code>SERVICEKIT_REGISTRATION_KEY</code> if it is set. chap-admin reads them from the shell, not from the .env file.'))}
                 </P>
                 <P>
-                    {rich(i18n.t('chap-admin calls Chap Core on localhost. If <code>CHAP_BIND_ADDRESS</code> is set to another address, also export <code>CHAP_URL</code> with it, such as <code>{{url}}</code> for the made-up address 10.0.0.5.', { url: 'http://10.0.0.5:8000', interpolation: { escapeValue: false } }))}
+                    {rich(i18n.t('chap-admin calls chap-core on localhost. If <code>CHAP_BIND_ADDRESS</code> is set to another address, also export <code>CHAP_URL</code> with it, such as <code>{{url}}</code> for the made-up address 10.0.0.5.', { url: 'http://10.0.0.5:8000', interpolation: { escapeValue: false } }))}
                 </P>
                 <P>
-                    {rich(i18n.t('chap-admin expects Chap Core to run from <code>compose.yml</code>. If it runs from <code>compose.ghcr.yml</code>, add <code>--compose-file compose.ghcr.yml</code> to every chap-admin command, as the commands below do when you choose it.'))}
+                    {rich(i18n.t('chap-admin expects chap-core to run from <code>compose.yml</code>. If it runs from <code>compose.ghcr.yml</code>, add <code>--compose-file compose.ghcr.yml</code> to every chap-admin command, as the commands below do when you choose it.'))}
                 </P>
             </>
         ),
@@ -82,7 +82,7 @@ export const explanations = {
                                                     {base => <Code>{[chapAdmin(base, 'install-all'), chapAdmin(base, `install ${MARKETPLACE_MODEL}`)].join('\n')}</Code>}
                                                 </ComposeBaseChoice>
                                                 <P>
-                                                    {rich(i18n.t('chap-admin starts each model service, waits for it to register with Chap Core and adds the model\'s verified configurations. A model that does not start or register within a minute is removed again, so the command is safe to repeat. On machines that are not AMD64, such as Apple Silicon, add <code>--platform linux/amd64</code>.'))}
+                                                    {rich(i18n.t('chap-admin starts each model service, waits for it to register with chap-core and adds the model\'s verified configurations. A model that does not start or register within a minute is removed again, so the command is safe to repeat. On machines that are not AMD64, such as Apple Silicon, add <code>--platform linux/amd64</code>.'))}
                                                 </P>
                                             </>
                                         ),
@@ -173,7 +173,7 @@ export const explanations = {
                     },
                     {
                         term: i18n.t('The service registered, but no model appears'),
-                        definition: rich(i18n.t('The model template has no configuration yet. Add one with New model. If the template itself is missing, the image may report no commit, because it was built without the GIT_REVISION build argument. Rebuild it with the template\'s Dockerfile. Otherwise Chap Core could not read the service\'s options. Open New model again, which makes Chap Core try again.')),
+                        definition: rich(i18n.t('The model template has no configuration yet. Add one with New model. If the template itself is missing, the image may report no commit, because it was built without the GIT_REVISION build argument. Rebuild it with the template\'s Dockerfile. Otherwise chap-core could not read the service\'s options. Open New model again, which makes chap-core try again.')),
                     },
                     {
                         term: i18n.t('The model shows "Needs update"'),
@@ -181,11 +181,11 @@ export const explanations = {
                     },
                     {
                         term: i18n.t('Registration is refused'),
-                        definition: rich(i18n.t('Chap Core expects a key the service does not send. Set <code>SERVICEKIT_REGISTRATION_KEY</code> in the .env file of Chap Core, also when <code>CHAP_API_TOKEN</code> is set, restart Chap Core and start the service again. The services read the key from the same .env file.')),
+                        definition: rich(i18n.t('chap-core expects a key the service does not send. Set <code>SERVICEKIT_REGISTRATION_KEY</code> in the .env file of chap-core, also when <code>CHAP_API_TOKEN</code> is set, restart chap-core and start the service again. The services read the key from the same .env file.')),
                     },
                     {
                         term: i18n.t('Something else'),
-                        definition: rich(i18n.t('Read the logs of both sides with <code>docker compose logs chap</code> and the same command with the model\'s service name, with the same <code>-f</code> files you start Chap Core with. chap-admin names a service marketplace- and the model name with dashes, such as marketplace-my-model.')),
+                        definition: rich(i18n.t('Read the logs of both sides with <code>docker compose logs chap</code> and the same command with the model\'s service name, with the same <code>-f</code> files you start chap-core with. chap-admin names a service marketplace- and the model name with dashes, such as marketplace-my-model.')),
                     },
                 ]}
             />

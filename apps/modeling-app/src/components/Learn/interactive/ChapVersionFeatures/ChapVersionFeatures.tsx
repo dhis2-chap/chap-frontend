@@ -34,8 +34,8 @@ export const ChapVersionFeatures = ({ features, oldestSupported, currentVersion,
 
     return (
         <div className={styles.picker}>
-            <p className={styles.label} aria-hidden="true">{i18n.t('Chap Core version')}</p>
-            <div className={styles.versions} role="group" aria-label={i18n.t('Chap Core version')}>
+            <p className={styles.label} aria-hidden="true">{i18n.t('chap-core version')}</p>
+            <div className={styles.versions} role="group" aria-label={i18n.t('chap-core version')}>
                 {versions.map(step => (
                     <button
                         key={step}
@@ -49,7 +49,7 @@ export const ChapVersionFeatures = ({ features, oldestSupported, currentVersion,
                 ))}
             </div>
             <p className={styles.summary} aria-live="polite">
-                {i18n.t('Chap Core {{version}} has {{available}} of these {{total}} features.', {
+                {i18n.t('chap-core {{version}} has {{available}} of these {{total}} features.', {
                     version,
                     available: availableCount,
                     total: sorted.length,

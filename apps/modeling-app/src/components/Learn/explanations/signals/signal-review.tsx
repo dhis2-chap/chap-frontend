@@ -17,7 +17,7 @@ import type { Definition, Explanation } from '../types';
 export const definitions = {
     'signal': {
         term: () => i18n.t('Signal'),
-        definition: () => i18n.t('A notice that a forecast for one organisation unit and period reached a level of a signal policy. Chap Core calls it an alert.'),
+        definition: () => i18n.t('A notice that a forecast for one organisation unit and period reached a level of a signal policy. chap-core calls it an alert.'),
         article: 'signal-review',
     },
     'signal-review': {
@@ -125,7 +125,7 @@ export const explanations = {
             <InTheApp>
                 <P>
                     {rich(
-                        i18n.t('Under <predict>Predict</predict>, open a prediction setup that has a signal policy, then a prediction run. The Signal review box on Prediction details leads to the Review signals page. Signals need Chap Core 2.5 or newer.'),
+                        i18n.t('Under <predict>Predict</predict>, open a prediction setup that has a signal policy, then a prediction run. The Signal review box on Prediction details leads to the Review signals page. Signals need chap-core 2.5 or newer.'),
                         { predict: children => <AppLink to="/predictions">{children}</AppLink> },
                     )}
                 </P>

@@ -9,7 +9,7 @@ import type { ComposeBase } from './modelService';
  */
 export const ComposeBaseChoice = ({ children }: { children: (base: ComposeBase) => ReactNode }) => (
     <Choice
-        label={i18n.t('How you run Chap Core')}
+        label={i18n.t('How you run chap-core')}
         group="compose-base"
         options={[
             { id: 'ghcr', label: i18n.t('Released images, compose.ghcr.yml'), body: children('ghcr') },

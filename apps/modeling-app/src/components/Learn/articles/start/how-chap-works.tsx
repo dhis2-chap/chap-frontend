@@ -6,7 +6,7 @@ import type { LearnArticle } from '../../types';
 const Content = () => (
     <>
         <Lead>
-            {i18n.t('Chap turns the case numbers and climate data in DHIS2 into forecasts of disease cases. The Modeling App takes you through every step, from choosing the data to sending reviewed forecasts back into DHIS2.')}
+            {i18n.t('Chap uses the case numbers and other data in DHIS2, such as climate data, to forecast disease cases. The Modeling App takes you through every step, from choosing the data to sending reviewed forecasts back into DHIS2.')}
         </Lead>
         <Explain id="how-chap-works/data-to-action" />
         <Explain id="chap-connection/what-chap-core-does" />

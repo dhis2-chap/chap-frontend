@@ -57,7 +57,7 @@ export const explanations = {
                 />
                 <SubSection title={i18n.t('The default configuration')}>
                     <P>
-                        {i18n.t('The app calls a configured model without a configuration name "Default configuration". It is the configuration the package was added to Chap Core with. Often that is just the package\'s own default values, but it can also set some user options or add covariates. "View info" shows what it holds.')}
+                        {i18n.t('The app calls a configured model without a configuration name "Default configuration". It is the configuration the package was added to chap-core with. Often that is just the package\'s own default values, but it can also set some user options or add covariates. "View info" shows what it holds.')}
                     </P>
                     <P>
                         {i18n.t('Not every package has a default configuration. Some come only with named ones. Where there is a default, it is the natural first thing to evaluate.')}
@@ -87,7 +87,7 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Needs Chap Core 2.9 or newer. Choose "Tune automatically (experimental)" under "Model configuration", and set how many "Configurations to try" (20 unless you change it, at most 100). It only works for packages that say which user options can be tuned. For other packages the choice reads "not supported by this modeling package".')}
+                    {i18n.t('Needs chap-core 2.9 or newer. Choose "Tune automatically (experimental)" under "Model configuration", and set how many "Configurations to try" (20 unless you change it, at most 100). It only works for packages that say which user options can be tuned. For other packages the choice reads "not supported by this modeling package".')}
                 </P>
                 <List
                     ordered
@@ -187,7 +187,7 @@ export const explanations = {
                 items={[
                     i18n.t('A configuration is the user options and additional covariates of a modeling package.'),
                     i18n.t('Every configuration is its own configured model, with its own scores.'),
-                    i18n.t('Tuning (Chap Core 2.9 or newer) searches only in the training periods, then evaluates the best configuration next to the default.'),
+                    i18n.t('Tuning (chap-core 2.9 or newer) searches only in the training periods, then evaluates the best configuration next to the default.'),
                     i18n.t('Try few configurations, decided in advance, and always compare with the baselines.'),
                 ]}
             />

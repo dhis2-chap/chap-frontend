@@ -72,7 +72,7 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Some models run as a separate program next to Chap Core, called a model service. Chap checks that the program still runs the same code as when its version was added. If someone changed the code without giving it a new version number, the model gets a red "Needs update" badge, and its details say "This model can\'t run right now".')}
+                    {i18n.t('Some models run as a separate program next to chap-core, called a model service. Chap checks that the program still runs the same code as when its version was added. If someone changed the code without giving it a new version number, the model gets a red "Needs update" badge, and its details say "This model can\'t run right now".')}
                 </P>
                 <P>
                     {i18n.t('Chap will not run such a model, because its results would be stored under a version whose code is different. You cannot select it for an evaluation or a prediction. Choose another model, or ask your Chap administrator to redeploy that version or release the change as a new version.')}

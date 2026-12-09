@@ -297,7 +297,7 @@ export const explanations = {
                                 <List
                                     items={[
                                         rich(i18n.t('<code>name</code> is a short name for the model, without spaces.')),
-                                        rich(i18n.t('<code>version</code> is the version Chap Core stores the model under. Raise it, for example to 1.1.0, every time you publish changed code. Chap Core refuses new code under a version it already has.')),
+                                        rich(i18n.t('<code>version</code> is the version chap-core stores the model under. Raise it, for example to 1.1.0, every time you publish changed code. chap-core refuses new code under a version it already has.')),
                                         rich(i18n.t('<code>required_covariates</code> lists the dataset columns the model reads besides period, location and cases. Chap checks that a dataset has them before it runs the model.')),
                                         rich(i18n.t('<code>command</code> is what Chap runs. Keep the placeholder names, since Chap fills them in, and put them in the order your scripts expect.')),
                                     ]}
@@ -376,13 +376,13 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Besides the commands, the MLproject file says what the Modeling App shows about the model and which settings users can change. Chap Core reads all of it from the model when the model registers. Each line is optional.')}
+                    {i18n.t('Besides the commands, the MLproject file says what the Modeling App shows about the model and which settings users can change. chap-core reads all of it from the model when the model registers. Each line is optional.')}
                 </P>
                 <Terms
                     items={[
                         {
                             term: 'version',
-                            definition: i18n.t('The version Chap Core stores the model under. "View info" on the Models page shows it. Raise it whenever you publish changed code.'),
+                            definition: i18n.t('The version chap-core stores the model under. "View info" on the Models page shows it. Raise it whenever you publish changed code.'),
                         },
                         {
                             term: 'meta_data',

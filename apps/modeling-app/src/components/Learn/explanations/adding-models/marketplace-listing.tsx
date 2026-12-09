@@ -25,7 +25,7 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('The Chap Model Marketplace lists model services that any Chap installation can install with chap-admin. Each listed version is either unverified or verified. Verification applies to one version, the exact code and the published image, not to every version of a model.')}
+                    {i18n.t('The Chap Model Marketplace lists modeling packages that any Chap installation can install with chap-admin. Each listed version is either unverified or verified. Verification applies to one version, the exact code and the published image, not to every version of a model.')}
                 </P>
                 <Table
                     head={['', i18n.t('Unverified'), i18n.t('Verified')]}
@@ -40,7 +40,7 @@ export const explanations = {
                     items={[
                         i18n.t('the code at the pinned commit is reviewed,'),
                         i18n.t('the model is a chapkit service with a published image built from that commit,'),
-                        i18n.t('the service registers with Chap Core and can train and predict,'),
+                        i18n.t('the service registers with chap-core and can train and predict,'),
                         i18n.t('the marketplace entry is valid.'),
                     ]}
                 />
@@ -77,7 +77,7 @@ export const explanations = {
                             <>
                                 <P>
                                     {rich(
-                                        i18n.t('Describe the model in its MLproject file, since the marketplace and Chap Core both read the details from the running service. The <code>meta_data</code> block holds the name shown in the app, a description, the author, organization, contact, citation and your own <status>maturity status</status>. <code>supported_period_type</code> says week, month or any, and <code>user_options</code> lists the settings users may change.'),
+                                        i18n.t('Describe the model in its MLproject file, since the marketplace and chap-core both read the details from the running service. The <code>meta_data</code> block holds the name shown in the app, a description, the author, organization, contact, citation and your own <status>maturity status</status>. <code>supported_period_type</code> says week, month or any, and <code>user_options</code> lists the settings users may change.'),
                                         { status: children => <ArticleLink to="model-status-and-health" section="model-status-and-health/maturity-status">{children}</ArticleLink> },
                                     )}
                                 </P>

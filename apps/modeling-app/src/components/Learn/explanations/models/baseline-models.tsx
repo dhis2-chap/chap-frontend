@@ -94,7 +94,7 @@ export const explanations = {
                 </Figure>
                 <Callout>
                     <P>
-                        {i18n.t('The figure shows one place with monthly data and leaves out details, such as what Chap does when a month has no data. The rules are the same as in Chap Core.')}
+                        {i18n.t('The figure shows one place with monthly data and leaves out details, such as what Chap does when a month has no data. The rules are the same as in chap-core.')}
                     </P>
                 </Callout>
             </>
@@ -126,7 +126,7 @@ export const explanations = {
                     )}
                 </P>
                 <P>
-                    {i18n.t('The automatic baseline runs in evaluations need Chap Core 2.5 or newer. The baseline forecasts stored at prediction runs need Chap Core 2.6 or newer, and Seasonal shift persistence is there from Chap Core 2.7.')}
+                    {i18n.t('The automatic baseline runs in evaluations need chap-core 2.5 or newer. The baseline forecasts stored at prediction runs need chap-core 2.6 or newer, and Seasonal shift persistence is there from chap-core 2.7.')}
                 </P>
                 <SubSection title={i18n.t('The default baseline')}>
                     <P>
@@ -200,7 +200,7 @@ export const explanations = {
             <KeyPoints
                 items={[
                     i18n.t('A baseline is a simple rule using only past cases, with no covariates and nothing to configure.'),
-                    i18n.t('Chap runs the baselines in every evaluation, without being asked (Chap Core 2.5 or newer).'),
+                    i18n.t('Chap runs the baselines in every evaluation, without being asked (chap-core 2.5 or newer).'),
                     i18n.t('A model that does not beat the baselines should not go into a prediction setup.'),
                     i18n.t('Choose the reference before you look at the scores.'),
                 ]}

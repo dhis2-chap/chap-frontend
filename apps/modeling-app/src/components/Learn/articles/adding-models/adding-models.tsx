@@ -6,7 +6,7 @@ import type { LearnArticle } from '../../types';
 const Content = () => (
     <>
         <Lead>
-            {i18n.t('For anyone who needs a model that is not in the list yet, and for the Chap administrator who installs it. New model on the Models page configures a modeling package that Chap already has. A modeling package that Chap does not have yet is installed in Chap Core by a Chap administrator. This is how that works, and what to check before you rely on the new model.')}
+            {i18n.t('For anyone who needs a model that is not in the list yet, and for the Chap administrator who installs it. New model on the Models page configures a modeling package that Chap already has. A modeling package that Chap does not have yet is installed in chap-core by a Chap administrator. This is how that works, and what to check before you rely on the new model.')}
         </Lead>
         <Explain id="adding-models/two-kinds" />
         <Explain id="adding-models/model-services" />
@@ -26,7 +26,7 @@ export const article: LearnArticle = {
     topic: 'adding-models',
     order: 1,
     title: () => i18n.t('Adding a new model'),
-    summary: () => i18n.t('How a new modeling package gets into Chap Core, who installs it, and what to check before you rely on it.'),
+    summary: () => i18n.t('How a new modeling package gets into chap-core, who installs it, and what to check before you rely on it.'),
     keywords: () => [
         i18n.t('install'),
         i18n.t('new model'),

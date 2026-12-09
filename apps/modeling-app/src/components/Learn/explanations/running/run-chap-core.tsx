@@ -20,7 +20,7 @@ import type { Definition, Explanation } from '../types';
 export const definitions = {
     'api-token': {
         term: () => i18n.t('API token'),
-        definition: () => i18n.t('A secret that clients send to Chap Core to prove they may use it. Off unless whoever runs Chap Core sets one.'),
+        definition: () => i18n.t('A secret that clients send to chap-core to prove they may use it. Off unless whoever runs chap-core sets one.'),
         article: 'run-chap-core',
     },
 } satisfies Record<string, Definition>;
@@ -52,7 +52,7 @@ const GetTheFiles = ({ base }: { base: ComposeBase }) => {
         return (
             <>
                 <P>
-                    {i18n.t('Make a folder for Chap Core and download the compose file into it. It pulls ready-made images, so nothing is built on the server.')}
+                    {i18n.t('Make a folder for chap-core and download the compose file into it. It pulls ready-made images, so nothing is built on the server.')}
                 </P>
                 <Code>{'mkdir chap && cd chap\ncurl -O https://raw.githubusercontent.com/dhis2-chap/chap-core/master/compose.ghcr.yml'}</Code>
             </>
@@ -61,7 +61,7 @@ const GetTheFiles = ({ base }: { base: ComposeBase }) => {
     return (
         <>
             <P>
-                {i18n.t('Download the code of Chap Core and choose the release to run. Docker builds the images from it on the server. {{release}} is an example. Use the newest release.', { release: RELEASE })}
+                {i18n.t('Download the code of chap-core and choose the release to run. Docker builds the images from it on the server. {{release}} is an example. Use the newest release.', { release: RELEASE })}
             </P>
             <Code>{`git clone https://github.com/dhis2-chap/chap-core.git\ncd chap-core\ngit checkout ${RELEASE}\ncp .env.example .env`}</Code>
         </>
@@ -77,7 +77,7 @@ const WriteTheEnvFile = ({ base }: { base: ComposeBase }) => (
         </P>
         <Code file=".env">{base === 'ghcr' ? ENV_GHCR : ENV_CHECKOUT}</Code>
         <P>
-            {i18n.t('Choose the database password before the first start, since the database keeps the password it was created with. Chap Core puts it into a web address, so use only letters and digits. This command makes one.')}
+            {i18n.t('Choose the database password before the first start, since the database keeps the password it was created with. chap-core puts it into a web address, so use only letters and digits. This command makes one.')}
         </P>
         <Code>{'openssl rand -hex 24'}</Code>
         <P>
@@ -91,8 +91,8 @@ const StartChapCore = ({ base }: { base: ComposeBase }) => (
     <>
         <P>
             {base === 'ghcr'
-                ? i18n.t('Start Chap Core in the background. The first start downloads the images, which takes a few minutes.')
-                : i18n.t('Start Chap Core in the background. The first start builds the images, which takes several minutes.')}
+                ? i18n.t('Start chap-core in the background. The first start downloads the images, which takes a few minutes.')
+                : i18n.t('Start chap-core in the background. The first start builds the images, which takes several minutes.')}
         </P>
         <Code>{`docker compose -f ${COMPOSE_FILE[base]} up -d`}</Code>
     </>
@@ -160,7 +160,7 @@ const RollBackSteps = ({ base }: { base: ComposeBase }) => (
                 body: (
                     <>
                         <P>
-                            {i18n.t('This stops Chap Core and deletes its data, so do it only when you have the backup. Then only the database starts again, empty.')}
+                            {i18n.t('This stops chap-core and deletes its data, so do it only when you have the backup. Then only the database starts again, empty.')}
                         </P>
                         <Code>{RESTORE_DATABASE(base)}</Code>
                     </>
@@ -194,7 +194,7 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Chap Core runs as a few containers that Docker Compose starts together. Their names show up in docker compose commands and logs.')}
+                    {i18n.t('chap-core runs as a few containers that Docker Compose starts together. Their names show up in docker compose commands and logs.')}
                 </P>
                 <Terms
                     items={[
@@ -217,7 +217,7 @@ export const explanations = {
                         {
                             term: i18n.t('Model services'),
                             definition: rich(
-                                i18n.t('One container for each model installed with chap-admin. Each registers with Chap Core when it starts. See <install>Install a model</install>.'),
+                                i18n.t('One container for each model installed with chap-admin. Each registers with chap-core when it starts. See <install>Install a model</install>.'),
                                 { install: children => <ArticleLink to="install-a-model">{children}</ArticleLink> },
                             ),
                         },
@@ -235,7 +235,7 @@ export const explanations = {
         ),
     },
     'run-chap-core/install': {
-        title: () => i18n.t('Start Chap Core, step by step'),
+        title: () => i18n.t('Start chap-core, step by step'),
         Body: () => (
             <>
                 <P>
@@ -265,7 +265,7 @@ export const explanations = {
                                     body: <WriteTheEnvFile base={base} />,
                                 },
                                 {
-                                    title: i18n.t('Start Chap Core'),
+                                    title: i18n.t('Start chap-core'),
                                     body: <StartChapCore base={base} />,
                                 },
                                 {
@@ -306,24 +306,24 @@ export const explanations = {
         ),
     },
     'run-chap-core/keep-it-private': {
-        title: () => i18n.t('Who can reach Chap Core'),
+        title: () => i18n.t('Who can reach chap-core'),
         Body: () => (
             <>
                 <P>
-                    {i18n.t('By default Chap Core only answers on the server itself, at 127.0.0.1. That is the safest setup, and it is enough when DHIS2 runs on the same server outside Docker.')}
+                    {i18n.t('By default chap-core only answers on the server itself, at 127.0.0.1. That is the safest setup, and it is enough when DHIS2 runs on the same server outside Docker.')}
                 </P>
                 <P>
                     {rich(
-                        i18n.t('When DHIS2 runs somewhere else, set <code>CHAP_BIND_ADDRESS</code> in .env to the private address DHIS2 uses to reach the server. Chap Core then stops answering on 127.0.0.1, so use the new address for your own checks too. See <address>Which address to enter</address>.'),
+                        i18n.t('When DHIS2 runs somewhere else, set <code>CHAP_BIND_ADDRESS</code> in .env to the private address DHIS2 uses to reach the server. chap-core then stops answering on 127.0.0.1, so use the new address for your own checks too. See <address>Which address to enter</address>.'),
                         { address: children => <ArticleLink to="chap-connection" section="chap-connection/which-address">{children}</ArticleLink> },
                     )}
                 </P>
                 <Callout kind="warning">
                     <P>
-                        {i18n.t('Never set CHAP_BIND_ADDRESS to 0.0.0.0 on a server. On Linux, ports that Docker opens skip firewall rules such as ufw, so Chap Core would answer every network the server is on.')}
+                        {i18n.t('Never set CHAP_BIND_ADDRESS to 0.0.0.0 on a server. On Linux, ports that Docker opens skip firewall rules such as ufw, so chap-core would answer every network the server is on.')}
                     </P>
                     <P>
-                        {i18n.t('If Chap Core must be reached over the internet, put a reverse proxy with HTTPS in front of it and set an API token.')}
+                        {i18n.t('If chap-core must be reached over the internet, put a reverse proxy with HTTPS in front of it and set an API token.')}
                     </P>
                 </Callout>
             </>
@@ -334,10 +334,10 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Chap Core needs no token by default. That is fine when only DHIS2 can reach it. To require one, add CHAP_API_TOKEN to .env and start Chap Core again with docker compose up -d, with the same -f files as before. It is an admin token, so it allows everything.')}
+                    {i18n.t('chap-core needs no token by default. That is fine when only DHIS2 can reach it. To require one, add CHAP_API_TOKEN to .env and start chap-core again with docker compose up -d, with the same -f files as before. It is an admin token, so it allows everything.')}
                 </P>
                 <P>
-                    {i18n.t('Use at least 32 characters. Chap Core only logs a warning for a shorter token and still starts, so check the length yourself. This command makes a good token.')}
+                    {i18n.t('Use at least 32 characters. chap-core only logs a warning for a shorter token and still starts, so check the length yourself. This command makes a good token.')}
                 </P>
                 <Code>{'echo "CHAP_API_TOKEN=$(openssl rand -hex 32)" >> .env'}</Code>
                 <P>
@@ -348,17 +348,17 @@ export const explanations = {
                 </P>
                 <Code>{'grep CHAP_API_TOKEN .env'}</Code>
                 <P>
-                    {i18n.t('From Chap Core 2.9.0 you can also give each client a named token of its own, with a tier, in a settings file. Most servers need only the single token.')}
+                    {i18n.t('From chap-core 2.9.0 you can also give each client a named token of its own, with a tier, in a settings file. Most servers need only the single token.')}
                 </P>
                 <P>
-                    {i18n.t('To see what a token allows, ask Chap Core 2.9.0 or newer. The answer names the token, its tier and its permissions. If it says anonymous, the token did not match. Replace YOUR_TOKEN with the token.')}
+                    {i18n.t('To see what a token allows, ask chap-core 2.9.0 or newer. The answer names the token, its tier and its permissions. If it says anonymous, the token did not match. Replace YOUR_TOKEN with the token.')}
                 </P>
                 <Code>{'curl -H "Authorization: Bearer YOUR_TOKEN" http://127.0.0.1:8000/v1/auth/me'}</Code>
             </>
         ),
     },
     'run-chap-core/update': {
-        title: () => i18n.t('Update Chap Core'),
+        title: () => i18n.t('Update chap-core'),
         Body: () => (
             <>
                 <P>
@@ -388,12 +388,12 @@ export const explanations = {
                                     body: (
                                         <>
                                             <P>
-                                                {i18n.t('Chap Core updates its database by itself when it starts, so there is nothing else to run. Check that it answers.')}
+                                                {i18n.t('chap-core updates its database by itself when it starts, so there is nothing else to run. Check that it answers.')}
                                             </P>
                                             <Code>{HEALTH_CHECKS}</Code>
                                             <P>
                                                 {rich(
-                                                    i18n.t('Then open <settings>Settings</settings> in the Modeling App. General shows the version of Chap Core.'),
+                                                    i18n.t('Then open <settings>Settings</settings> in the Modeling App. General shows the version of chap-core.'),
                                                     { settings: children => <AppLink to="/settings">{children}</AppLink> },
                                                 )}
                                             </P>
@@ -405,7 +405,7 @@ export const explanations = {
                                     body: (
                                         <>
                                             <P>
-                                                {i18n.t('If you install models with chap-admin, update it to the same version, since it talks to the API of Chap Core. Replace 2.9.0 with your version.')}
+                                                {i18n.t('If you install models with chap-admin, update it to the same version, since it talks to the API of chap-core. Replace 2.9.0 with your version.')}
                                             </P>
                                             <Code>{'uv tool install chap-core==2.9.0 --python 3.13'}</Code>
                                         </>
@@ -424,7 +424,7 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Each part of Chap Core writes a log. These commands list the parts with their state, and show the last lines the worker wrote. Replace worker with the name of another part to read its log.')}
+                    {i18n.t('Each part of chap-core writes a log. These commands list the parts with their state, and show the last lines the worker wrote. Replace worker with the name of another part to read its log.')}
                 </P>
                 <ComposeBaseChoice>
                     {base => <Code>{SERVICE_LOGS(base)}</Code>}
@@ -433,7 +433,7 @@ export const explanations = {
                     items={[
                         {
                             term: i18n.t('/health/ready names a part that is down'),
-                            definition: i18n.t('Read the last lines of that part\'s log, then start Chap Core again with docker compose up -d, with the same -f files as before.'),
+                            definition: i18n.t('Read the last lines of that part\'s log, then start chap-core again with docker compose up -d, with the same -f files as before.'),
                         },
                         {
                             term: i18n.t('Every job stays Pending'),
@@ -449,7 +449,7 @@ export const explanations = {
                         {
                             term: i18n.t('Problems right after an update'),
                             definition: rich(
-                                i18n.t('Go back to the version you had and load the backup, as in <update>Update Chap Core</update>.'),
+                                i18n.t('Go back to the version you had and load the backup, as in <update>Update chap-core</update>.'),
                                 { update: children => <ArticleLink to="run-chap-core" section="run-chap-core/update">{children}</ArticleLink> },
                             ),
                         },
@@ -463,7 +463,7 @@ export const explanations = {
         Body: () => (
             <>
                 <P>
-                    {i18n.t('Put the settings in the .env file next to the compose file, not on the command line, so every later command uses them. After a change, start Chap Core again with docker compose up -d, with the same -f files as before.')}
+                    {i18n.t('Put the settings in the .env file next to the compose file, not on the command line, so every later command uses them. After a change, start chap-core again with docker compose up -d, with the same -f files as before.')}
                 </P>
                 <Table
                     head={[i18n.t('Setting'), i18n.t('What it does'), i18n.t('If you leave it out')]}
@@ -480,13 +480,13 @@ export const explanations = {
                         ],
                         [
                             'CHAP_BIND_ADDRESS',
-                            i18n.t('The address Chap Core answers on. Set the private address when DHIS2 runs on another machine. Never 0.0.0.0.'),
+                            i18n.t('The address chap-core answers on. Set the private address when DHIS2 runs on another machine. Never 0.0.0.0.'),
                             i18n.t('127.0.0.1, so only the server itself can reach it.'),
                         ],
                         [
                             'CHAP_ROOT_PATH',
-                            i18n.t('The path a reverse proxy serves Chap Core under, such as /chap. The route address then ends with that path and /**.'),
-                            i18n.t('Chap Core is served at the root of its address.'),
+                            i18n.t('The path a reverse proxy serves chap-core under, such as /chap. The route address then ends with that path and /**.'),
+                            i18n.t('chap-core is served at the root of its address.'),
                         ],
                         [
                             'CHAP_API_TOKEN',
@@ -509,39 +509,39 @@ export const explanations = {
         ),
     },
     'run-chap-core/check': {
-        title: () => i18n.t('Check your understanding of running Chap Core'),
+        title: () => i18n.t('Check your understanding of running chap-core'),
         framed: true,
         Body: () => (
             <Check
-                question={i18n.t('Chap Core runs, but DHIS2 on another machine cannot reach it. What do you change?')}
+                question={i18n.t('chap-core runs, but DHIS2 on another machine cannot reach it. What do you change?')}
                 options={[
                     {
                         label: i18n.t('Set CHAP_BIND_ADDRESS to the private address of the Chap server'),
                         correct: true,
-                        explanation: i18n.t('By default Chap Core only answers on 127.0.0.1, the server itself. The private address lets DHIS2 reach it over the internal network.'),
+                        explanation: i18n.t('By default chap-core only answers on 127.0.0.1, the server itself. The private address lets DHIS2 reach it over the internal network.'),
                     },
                     {
                         label: i18n.t('Set CHAP_BIND_ADDRESS to 0.0.0.0'),
-                        explanation: i18n.t('That works, but it opens Chap Core to every network the server is on, past the firewall. Never do it on a server.'),
+                        explanation: i18n.t('That works, but it opens chap-core to every network the server is on, past the firewall. Never do it on a server.'),
                     },
                     {
                         label: i18n.t('Increase the response timeout of the route'),
-                        explanation: i18n.t('The timeout helps with slow answers. Here the request never reaches Chap Core.'),
+                        explanation: i18n.t('The timeout helps with slow answers. Here the request never reaches chap-core.'),
                     },
                 ]}
             />
         ),
     },
     'run-chap-core/key-points': {
-        title: () => i18n.t('Running Chap Core in short'),
+        title: () => i18n.t('Running chap-core in short'),
         framed: true,
         Body: () => (
             <KeyPoints
                 items={[
-                    i18n.t('Chap Core is a few containers started with Docker Compose. The data lives in Docker volumes.'),
+                    i18n.t('chap-core is a few containers started with Docker Compose. The data lives in Docker volumes.'),
                     i18n.t('Pin the release, set a database password and a registration key before the first start.'),
                     i18n.t('Check /health and /health/ready after every start and update.'),
-                    i18n.t('Keep Chap Core private. Never bind it to 0.0.0.0, and use a token and HTTPS if it must be reached from outside.'),
+                    i18n.t('Keep chap-core private. Never bind it to 0.0.0.0, and use a token and HTTPS if it must be reached from outside.'),
                     i18n.t('Back up the database before an update, and keep the backup until you know you will not need to go back.'),
                     i18n.t('Use the same -f files in every docker compose command.'),
                 ]}

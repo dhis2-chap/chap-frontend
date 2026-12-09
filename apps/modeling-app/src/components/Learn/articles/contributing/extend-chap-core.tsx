@@ -6,7 +6,7 @@ import type { LearnArticle } from '../../types';
 const Content = () => (
     <>
         <Lead>
-            {i18n.t('For developers who change Chap Core itself. A new metric, evaluation plot or threshold strategy is a small Python class. You write it, register it and test it.')}
+            {i18n.t('For developers who change chap-core itself. A new metric, evaluation plot or threshold strategy is a small Python class. You write it, register it and test it.')}
         </Lead>
         <Explain id="extend-chap-core/what-you-can-add" />
         <Explain id="extend-chap-core/steps" />
@@ -18,8 +18,8 @@ export const article: LearnArticle = {
     id: 'extend-chap-core',
     topic: 'contributing',
     order: 1,
-    title: () => i18n.t('Add a metric, plot or threshold strategy to Chap Core'),
-    summary: () => i18n.t('Where a new metric, evaluation plot or threshold strategy goes in Chap Core, and what the Modeling App does with it.'),
+    title: () => i18n.t('Add a metric, plot or threshold strategy to chap-core'),
+    summary: () => i18n.t('Where a new metric, evaluation plot or threshold strategy goes in chap-core, and what the Modeling App does with it.'),
     keywords: () => [
         i18n.t('contributor'),
         i18n.t('developer'),

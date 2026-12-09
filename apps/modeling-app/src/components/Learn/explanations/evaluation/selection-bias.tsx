@@ -108,7 +108,7 @@ export const explanations = {
 
                 <SubSection title={i18n.t('When it says Not estimated')}>
                     <P>
-                        {i18n.t('Chap Core gives the reason. These are the common ones.')}
+                        {i18n.t('chap-core gives the reason. These are the common ones.')}
                     </P>
                     <List
                         items={[
@@ -183,7 +183,7 @@ export const explanations = {
             <InTheApp>
                 <P>
                     {rich(
-                        i18n.t('Open a benchmark on the <benchmarks>Benchmarks</benchmarks> page and look under the table. The same summary is under the evaluation table of a decision support setup. When you set backtest parameters for a <new>new evaluation</new>, the app warns if there are too few splits to estimate the selection bias. Both need Chap Core 2.9 or newer.'),
+                        i18n.t('Open a benchmark on the <benchmarks>Benchmarks</benchmarks> page and look under the table. The same summary is under the evaluation table of a decision support setup. When you set backtest parameters for a <new>new evaluation</new>, the app warns if there are too few splits to estimate the selection bias. Both need chap-core 2.9 or newer.'),
                         {
                             benchmarks: children => <AppLink to="/evaluate/benchmarks">{children}</AppLink>,
                             new: children => <AppLink to="/evaluate/from-dataset">{children}</AppLink>,
