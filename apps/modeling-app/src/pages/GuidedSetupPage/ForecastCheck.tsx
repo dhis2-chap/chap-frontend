@@ -1,21 +1,30 @@
 import { useMemo, useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import { CircularLoader, MenuItem, NoticeBox, SingleSelect } from '@dhis2/ui';
-import { LeaderboardBacktestRead, ResultPlot } from '@dhis2-chap/ui';
+import { sortPeriods, PERIOD_TYPES } from '@dhis2-chap/core';
+import { getStableMaxYByOrgUnitId, LeaderboardBacktestRead, ResultPlot } from '@dhis2-chap/ui';
+import { SplitPeriodSlider } from '../../features/evaluation-compare/SplitPeriodSlider';
 import { useOrgUnitsById } from '../../hooks/useOrgUnitsById';
 import { usePlotDataForEvaluationsByOrgUnit } from '../../hooks/usePlotDataForEvaluationsByOrgUnit';
-import { stitchForecasts } from './stitchForecasts';
 import { getRunModelName } from './useGuidedProgress';
 import styles from './GuidedSetupPage.module.css';
 
-/** The model's forecasts over the whole evaluation next to what happened, for one location. */
+/** What the model predicted from one split period of the evaluation, next to what happened, for one location. */
 export const ForecastCheck = ({ run }: { run: LeaderboardBacktestRead }) => {
     const [chosenOrgUnitId, setOrgUnitId] = useState<string>();
     const { data: orgUnits } = useOrgUnitsById(run.orgUnits ?? []);
     const locations = [...orgUnits?.organisationUnits ?? []].sort((a, b) => a.displayName.localeCompare(b.displayName));
     const orgUnitId = chosenOrgUnitId ?? locations[0]?.id;
+    const splitPeriods = useMemo(
+        () => sortPeriods(run.splitPeriods ?? [], run.dataset.periodType as keyof typeof PERIOD_TYPES),
+        [run.splitPeriods, run.dataset.periodType],
+    );
+    const [chosenSplitPeriod, setSplitPeriod] = useState<string>();
+    const splitPeriod = chosenSplitPeriod ?? splitPeriods[0];
     const { viewData, isLoading, error } = usePlotDataForEvaluationsByOrgUnit(run, orgUnitId);
-    const forecasts = useMemo(() => stitchForecasts(viewData.flatMap(window => window.evaluation[0]?.models[0]?.data ?? [])), [viewData]);
+    // The same y axis for every split period, so moving the slider does not rescale the chart.
+    const maxY = useMemo(() => orgUnitId ? getStableMaxYByOrgUnitId(viewData)[orgUnitId] : undefined, [viewData, orgUnitId]);
+    const forecast = viewData.find(window => window.splitPoint === splitPeriod)?.evaluation[0]?.models[0]?.data;
 
     return (
         <div className={styles.forecast} data-test="guided-forecast-check">
@@ -23,7 +32,7 @@ export const ForecastCheck = ({ run }: { run: LeaderboardBacktestRead }) => {
                 <div>
                     <p className={styles.checkQuestion}>{i18n.t('What it predicted, and what happened')}</p>
                     <p className={styles.muted}>
-                        {i18n.t('The outer band shows the central 80% prediction interval, up to {{count}} periods ahead. The orange line shows what happened in this location.', { count: run.nPeriods })}
+                        {i18n.t('Move the slider to pick a point in the past. The chart shows what the model predicted from there, up to {{count}} periods ahead, and the orange line shows what happened.', { count: run.nPeriods })}
                     </p>
                 </div>
                 <SingleSelect dense selected={orgUnitId} onChange={({ selected }) => setOrgUnitId(selected)} dataTest="guided-forecast-location">
@@ -32,10 +41,18 @@ export const ForecastCheck = ({ run }: { run: LeaderboardBacktestRead }) => {
             </div>
             {isLoading ? <CircularLoader small /> : error ? (
                 <NoticeBox warning title={i18n.t('Could not load the forecasts')} />
-            ) : !forecasts.periods.length ? (
+            ) : !forecast?.periods.length ? (
                 <p className={styles.muted}>{i18n.t('No forecasts for this location.')}</p>
             ) : (
-                <ResultPlot data={forecasts} modelName={getRunModelName(run)} nameLabel={i18n.t('Model')} />
+                <ResultPlot data={forecast} modelName={getRunModelName(run)} nameLabel={i18n.t('Model')} maxY={maxY} />
+            )}
+            {splitPeriod && (
+                <SplitPeriodSlider
+                    splitPeriods={splitPeriods}
+                    selectedSplitPeriod={splitPeriod}
+                    onChange={setSplitPeriod}
+                    periods={forecast?.periods}
+                />
             )}
         </div>
     );
