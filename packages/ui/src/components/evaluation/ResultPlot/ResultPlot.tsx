@@ -23,6 +23,8 @@ interface ResultPlotProps {
 }
 
 const getSeries = (data: HighChartsData): Highcharts.SeriesOptionsType[] => {
+    // A forecast of one period is a single point, which a line without markers does not draw.
+    const isSingleForecast = data.averages.filter(value => value != null).length === 1;
     return [
         {
             name: i18n.t('Actual values'),
@@ -48,7 +50,7 @@ const getSeries = (data: HighChartsData): Highcharts.SeriesOptionsType[] => {
             lineWidth: 2.5,
             connectNulls: false,
             marker: {
-                enabled: false,
+                enabled: isSingleForecast,
             },
         },
         {
