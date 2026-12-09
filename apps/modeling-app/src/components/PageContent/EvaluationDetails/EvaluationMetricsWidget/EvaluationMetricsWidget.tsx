@@ -6,6 +6,7 @@ import { LeaderboardBacktestRead, MetricInfo, ReferenceModelResult, TargetBehavi
 import { Button } from '@dhis2/ui';
 import { useBacktestSpecification } from '@/pages/BenchmarksPage/useBacktestSpecification';
 import { ChapErrorNotice } from '@/components/ChapErrorNotice';
+import { LearnLink } from '@/components/Learn';
 import { MetricInfoIcon } from '@/components/MetricInfoIcon/MetricInfoIcon';
 import { ReferenceModelSelector } from '@/components/ModelComparisons/ReferenceModelSelector';
 import { MetricComparison } from '@/components/ModelComparisons/MetricComparison';
@@ -100,7 +101,16 @@ export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics
     const hiddenCount = visibleIds.length - shownIds.length;
 
     return (
-        <Widget header={i18n.t('Evaluation metrics')} noncollapsible>
+        <Widget
+            header={(
+                <span>
+                    {i18n.t('Evaluation metrics')}
+                    {' '}
+                    <LearnLink article="metrics" variant="icon" />
+                </span>
+            )}
+            noncollapsible
+        >
             <div className={styles.content}>
                 {visibleIds.length === 0 ? (
                     <p className={styles.intro}>
@@ -116,6 +126,7 @@ export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics
                         )}
                         {specification.data?.baselines !== undefined && !isReferenceRun && (
                             <ReferenceModelSelector
+                                showLearnLink
                                 references={references}
                                 reference={reference}
                                 onSelect={select}

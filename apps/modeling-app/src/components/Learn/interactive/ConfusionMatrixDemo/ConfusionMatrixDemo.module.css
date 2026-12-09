@@ -1,0 +1,132 @@
+.chart {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.bar {
+    stroke-width: 1;
+}
+
+.tp {
+    fill: var(--colors-green600);
+    background: var(--colors-green600);
+}
+
+.fp {
+    fill: var(--colors-yellow500);
+    background: var(--colors-yellow500);
+}
+
+.fn {
+    fill: var(--colors-red600);
+    background: var(--colors-red600);
+}
+
+.tn {
+    fill: var(--colors-grey400);
+    background: var(--colors-grey400);
+}
+
+.outbreakMark {
+    fill: var(--colors-grey900);
+}
+
+.minimumLine {
+    stroke: var(--colors-grey900);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+}
+
+.axisText {
+    font-size: 11px;
+    fill: var(--colors-grey700);
+}
+
+.axisNote {
+    margin: -6px 0 0;
+    font-size: 12px;
+    color: var(--colors-grey700);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+}
+
+.legend li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+}
+
+.matrix {
+    width: calc(100% + 8px);
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 4px;
+    margin: -4px;
+}
+
+.matrix td:first-child,
+.matrix th:first-child {
+    width: 26%;
+}
+
+.head {
+    padding: 0;
+    vertical-align: middle;
+    text-align: start;
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--colors-grey800);
+}
+
+.cell {
+    vertical-align: top;
+    padding: 8px;
+    border-radius: 4px;
+    border-inline-start: 4px solid transparent;
+    background: var(--colors-grey100);
+}
+
+.tpCell {
+    border-color: var(--colors-green600);
+}
+
+.fpCell {
+    border-color: var(--colors-yellow500);
+}
+
+.fnCell {
+    border-color: var(--colors-red600);
+}
+
+.tnCell {
+    border-color: var(--colors-grey400);
+}
+
+.count {
+    display: block;
+    font-size: 18px;
+}
+
+.cellCaption {
+    display: block;
+    margin-block-start: 2px;
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--colors-grey700);
+}

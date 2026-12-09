@@ -1,0 +1,41 @@
+.nav {
+    font-size: 13px;
+}
+
+.list {
+    list-style: none;
+    margin: 0 0 6px;
+    padding: 0;
+}
+
+.topic {
+    margin-block-start: 14px;
+}
+
+.topicTitle {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--colors-grey700);
+    margin: 0 0 4px;
+    padding-inline: 8px;
+}
+
+.link {
+    display: block;
+    padding: 5px 8px;
+    border-radius: 3px;
+    color: var(--colors-grey800) !important;
+    line-height: 1.35;
+}
+
+.link:hover {
+    background: var(--colors-grey300);
+}
+
+.active {
+    background: var(--colors-blue050);
+    color: var(--colors-blue800) !important;
+    font-weight: 500;
+}

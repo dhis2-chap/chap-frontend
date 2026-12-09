@@ -40,6 +40,8 @@ export const BenchmarksPage = () => {
             <PageHeader
                 pageTitle={i18n.t('Benchmarks')}
                 pageDescription={i18n.t('Compare model runs evaluated on the same dataset and backtest parameters.')}
+                learnArticle="comparing-models"
+                learnLabel={i18n.t('How to compare models')}
             />
             <Card className={styles.card}>
                 <div className={styles.toolbar}>

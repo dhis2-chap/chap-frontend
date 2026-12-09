@@ -6,6 +6,7 @@ import { toDhis2FixedPeriodType } from '@dhis2-chap/core';
 import { NewPredictionFormValues } from '../hooks/useNewPredictionFormState';
 import { SupportedPeriodType } from '../utils/predictionPeriods';
 import { type Dhis2PeriodSettings } from '@/hooks/useDhis2PeriodSettings';
+import { LearnLink } from '@/components/Learn';
 import styles from './PeriodSelectionField.module.css';
 
 type Props = {
@@ -31,7 +32,10 @@ export const PeriodSelectionField = ({
 
     return (
         <div className={styles.container}>
-            <Label>{i18n.t('Training period')}</Label>
+            <div className={styles.labelRow}>
+                <Label>{i18n.t('Training period')}</Label>
+                <LearnLink article="prediction-setups" section="prediction-setups/running-a-prediction" variant="icon" />
+            </div>
 
             <div className={styles.rangeRow}>
                 <PeriodPicker

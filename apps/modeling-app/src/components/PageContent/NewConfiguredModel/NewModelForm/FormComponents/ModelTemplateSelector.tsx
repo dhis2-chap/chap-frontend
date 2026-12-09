@@ -1,6 +1,8 @@
 import { NoticeBox, SingleSelectField, SingleSelectOption } from '@dhis2/ui';
 import i18n from '@dhis2/d2-i18n';
 import { ModelTemplateRead } from '@dhis2-chap/ui';
+import { LearnLink } from '@/components/Learn';
+import styles from './ModelTemplateSelector.module.css';
 
 type Props = {
     modelTemplates: ModelTemplateRead[];
@@ -45,6 +47,9 @@ export const ModelTemplateSelector = ({
                         />
                     ))}
                 </SingleSelectField>
+            )}
+            {!isFixed && (
+                <LearnLink className={styles.learnLink} article="models" label={i18n.t('What is a model template?')} />
             )}
 
             {isDeprecated && (

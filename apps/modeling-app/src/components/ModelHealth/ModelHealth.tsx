@@ -1,6 +1,7 @@
 import { NoticeBox, Tooltip } from '@dhis2/ui';
 import i18n from '@dhis2/d2-i18n';
 import { Pill, type ModelSpecRead } from '@dhis2-chap/ui';
+import { LearnLink } from '@/components/Learn';
 import {
     hasRevisionMismatch,
     revisionMismatchMessage,
@@ -35,13 +36,24 @@ export const ModelHealthBadge = ({ model }: Props) => {
     );
 };
 
-export const ModelHealthNotice = ({ model }: Props) => {
+type NoticeProps = Props & {
+    /** Off in a modal, where the learning panel would open behind it. */
+    showLearnLink?: boolean;
+};
+
+export const ModelHealthNotice = ({ model, showLearnLink = false }: NoticeProps) => {
     if (!model || !hasRevisionMismatch(model)) return null;
 
     return (
         <div role="alert" className={styles.notice}>
             <NoticeBox error title={i18n.t('This model can\'t run right now')} dataTest="model-health-notice">
                 {revisionMismatchMessage(model)}
+                {showLearnLink && (
+                    <>
+                        {' '}
+                        <LearnLink article="model-status-and-health" section="model-status-and-health/needs-update" />
+                    </>
+                )}
             </NoticeBox>
         </div>
     );

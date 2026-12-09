@@ -4,6 +4,7 @@ import { useModelTemplates } from '@/hooks/useModelTemplates';
 import { CircularLoader, NoticeBox } from '@dhis2/ui';
 import styles from './NewConfiguredModelContent.module.css';
 import { ChapErrorNotice } from '../../ChapErrorNotice';
+import { LearnLink } from '@/components/Learn';
 
 export const NewConfiguredModelContent: React.FC = () => {
     const {
@@ -32,7 +33,10 @@ export const NewConfiguredModelContent: React.FC = () => {
         return (
             <div className={styles.errorContainer}>
                 <NoticeBox warning title={i18n.t('No model templates found')}>
-                    {i18n.t('We could not find any available model templates. Please create templates or try again later.')}
+                    <p>
+                        {i18n.t('We could not find any available model templates. A Chap administrator installs them in Chap Core.')}
+                    </p>
+                    <LearnLink article="adding-models" label={i18n.t('How is a new model added?')} />
                 </NoticeBox>
             </div>
         );

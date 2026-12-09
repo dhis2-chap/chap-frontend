@@ -28,10 +28,11 @@
     margin-block-end: 20px;
 }
 
-.link {
-    color: #404b5a;
-    font-size: 14px;
-    text-decoration: underline;
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
 }
 
 .actions {

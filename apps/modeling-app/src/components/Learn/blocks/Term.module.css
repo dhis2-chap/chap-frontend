@@ -1,0 +1,14 @@
+/* Element and class, to win over the link style ArticleLink brings. */
+a.term,
+button.term {
+    color: inherit;
+    text-decoration: underline dotted;
+    text-decoration-color: var(--colors-grey600);
+    text-underline-offset: 3px;
+}
+
+a.term:hover,
+button.term:hover {
+    color: inherit;
+    text-decoration-color: var(--colors-blue700);
+}

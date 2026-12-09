@@ -1,0 +1,64 @@
+.checkbox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.chart {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.sample {
+    fill: var(--colors-white);
+    stroke: var(--colors-grey600);
+    stroke-width: 1;
+}
+
+.above {
+    fill: var(--colors-blue600);
+    stroke: var(--colors-blue700);
+}
+
+.reported {
+    stroke: var(--colors-grey900);
+    stroke-width: 2.5;
+}
+
+.ratio {
+    font-size: 11px;
+    fill: var(--colors-grey800);
+}
+
+.note {
+    margin: -6px 0 0;
+    font-size: 12px;
+    color: var(--colors-grey700);
+}
+
+.readout {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border: 1px solid var(--colors-grey300);
+    border-radius: 4px;
+}
+
+.readout strong {
+    font-size: 18px;
+}
+
+.readoutLabel {
+    font-weight: 500;
+}
+
+.offTarget strong {
+    color: var(--colors-yellow800);
+}
+
+.warning {
+    color: var(--colors-yellow900);
+    font-weight: 500;
+}

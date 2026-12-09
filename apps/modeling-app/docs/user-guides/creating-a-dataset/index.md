@@ -15,7 +15,7 @@ Models find their data by **column name**, so a dataset can only be used by mode
 
 ### Step 1: Navigate to the Datasets Page
 
-Open **All tools** in the sidebar and click **Datasets**. The table lists your saved datasets with their period range, number of locations and data columns (covariates). Click a dataset's name to open it.
+Click **Datasets** in the menu. The table lists your saved datasets with their period range, number of locations and data columns (covariates). Click a dataset's name to open it.
 
 The table shows the datasets you have imported. Chap also saves the data of each prediction run as a dataset; those are not listed here.
 

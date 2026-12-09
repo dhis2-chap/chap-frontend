@@ -1,0 +1,126 @@
+.demo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 640px;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.controlLabel {
+    font-size: 12px;
+    color: var(--colors-grey700);
+    margin-inline-end: 6px;
+}
+
+.option {
+    font-size: 13px;
+    padding: 3px 9px;
+    border: 1px solid var(--colors-grey500);
+    border-radius: 3px;
+    background: var(--colors-white);
+    color: var(--colors-grey900);
+    cursor: pointer;
+}
+
+.optionOn {
+    background: var(--colors-blue700);
+    border-color: var(--colors-blue700);
+    color: var(--colors-white);
+}
+
+.years {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.year {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    align-items: center;
+    gap: 6px;
+}
+
+.yearLabel {
+    font-size: 12px;
+    color: var(--colors-grey700);
+}
+
+.cells {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 3px;
+}
+
+.cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    border-radius: 3px;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.caught {
+    background: var(--colors-red600);
+    color: var(--colors-white);
+}
+
+.missed {
+    background: var(--colors-white);
+    color: var(--colors-red700);
+    box-shadow: inset 0 0 0 2px var(--colors-red600);
+}
+
+.falseAlarm {
+    background: var(--colors-yellow500);
+    color: var(--colors-grey900);
+}
+
+.quiet {
+    background: var(--colors-grey200);
+    color: var(--colors-grey600);
+}
+
+.note {
+    margin: 0;
+    font-size: 12px;
+    color: var(--colors-grey700);
+}
+
+.counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 0;
+}
+
+.count dt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--colors-grey700);
+}
+
+.count dd {
+    margin: 2px 0 0;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--colors-grey900);
+}
+
+.swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+}

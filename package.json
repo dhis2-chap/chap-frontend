@@ -17,6 +17,7 @@
         "docker:e2e": "./docker/scripts/e2e-stack.sh",
         "build": "turbo build",
         "test": "vitest run",
+        "learn:export": "LEARN_EXPORT_DIR=learn-export vitest run apps/modeling-app/src/components/Learn/markdown.test.ts",
         "e2e": "playwright test --ui",
         "e2e:ci": "playwright test",
         "changeset": "changeset",

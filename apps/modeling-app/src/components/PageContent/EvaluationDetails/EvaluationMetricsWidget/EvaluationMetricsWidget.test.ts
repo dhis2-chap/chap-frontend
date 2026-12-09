@@ -15,12 +15,23 @@ vi.mock('@dhis2-chap/ui', () => ({
 vi.mock('@dhis2/ui', () => ({
     Button: ({ children }: { children: ReactNode }) => createElement('button', null, children),
     IconInfo16: () => null,
+    Label: ({ children }: { children: ReactNode }) => createElement('label', null, children),
     Checkbox: () => null,
     SingleSelectField: ({ children }: { children: ReactNode }) => createElement('select', null, children),
     SingleSelectOption: ({ value, label }: { value: string; label: string }) => createElement('option', { value }, label),
     NoticeBox: ({ title, children }: { title: string; children: ReactNode }) => createElement('aside', null, title, children),
     Tooltip: ({ content, children }: { content: ReactNode; children: ReactNode }) =>
         createElement('span', null, createElement('span', { role: 'tooltip' }, content), children),
+}));
+
+// Learning links open a side panel through the router, which these static renders do not have.
+vi.mock('@/components/Learn', () => ({
+    LearnLink: () => null,
+    useLearnPanel: () => ({ open: () => undefined }),
+    getLearnArticle: () => undefined,
+    getMetricArticleId: () => undefined,
+    getMetricDefinitionId: () => undefined,
+    learnDefinitions: {},
 }));
 
 const renderMetrics = (metrics: Record<string, number>, catalog?: Omit<MetricInfo, 'sortOrder' | 'isSelected'>[], specification?: BacktestSpecificationRead) => {

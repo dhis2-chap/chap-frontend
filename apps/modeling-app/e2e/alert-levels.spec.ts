@@ -35,7 +35,7 @@ test.describe.serial('signal level presentation', () => {
         await names.nth(0).fill('Watch');
         await modal.getByLabel('Response action (optional)', { exact: true }).nth(0).fill('Review case reports.');
         await modal.getByLabel('Custom colour', { exact: true }).nth(0).fill('#11aabb');
-        await modal.locator('[data-test="dhis2-uiwidgets-singleselectfield"]').filter({ hasText: 'Strategy' }).nth(0)
+        await modal.locator('[data-test="alert-level-strategy"]').nth(0)
             .locator('[data-test="dhis2-uicore-select-input"]').click();
         await page.locator('[data-test="dhis2-uicore-singleselectoption"]').filter({ hasText: /percentile/i }).click();
         // A zero percentile ensures this fixture raises alerts, regardless of its forecast values.

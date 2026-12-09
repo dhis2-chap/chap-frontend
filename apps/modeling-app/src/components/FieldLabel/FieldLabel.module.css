@@ -1,0 +1,6 @@
+.fieldLabel {
+    display: flex;
+    align-items: center;
+    gap: var(--spacers-dp4);
+    margin-block-end: 2px;
+}

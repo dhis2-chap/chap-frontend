@@ -13,7 +13,7 @@ Evaluations use saved datasets. If you have not imported your data yet, follow [
 
 ### Step 1: Open New Evaluation
 
-Open **All tools** in the sidebar, click **Evaluations**, then **New evaluation**.
+Click **Evaluate**, then **Overview** in the menu, and click **New evaluation**.
 
 You can also open the **⋯** menu in a row on the **Datasets** page and choose **New evaluation**, which pre-selects that dataset. The same action is available after creating a dataset.
 

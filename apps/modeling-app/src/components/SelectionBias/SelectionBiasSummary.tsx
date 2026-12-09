@@ -2,6 +2,7 @@ import cx from 'classnames';
 import i18n from '@dhis2/d2-i18n';
 import { CircularLoader, Tag } from '@dhis2/ui';
 import type { BacktestSpecificationRead, MetricInfo } from '@dhis2-chap/ui';
+import { LearnLink } from '@/components/Learn';
 import { getChapErrorMessage } from '../../utils/chapErrors';
 import { getConfiguredModelName } from '../../utils/configuredModelName';
 import comparisonStyles from '../ModelComparisons/ModelComparisons.module.css';
@@ -29,7 +30,11 @@ export const SelectionBiasSummary = ({ specification, metric, getModelName }: Pr
     const bias = useSelectionBias(specification.id, metric?.comparisonOp ? metric.id : undefined);
     const title = (
         <div className={styles.heading}>
-            <h3 className={styles.title}>{i18n.t('Selection bias')}</h3>
+            <h3 className={styles.title}>
+                {i18n.t('Selection bias')}
+                {' '}
+                <LearnLink article="selection-bias" variant="icon" />
+            </h3>
             <Tag neutral>{i18n.t('Experimental')}</Tag>
         </div>
     );

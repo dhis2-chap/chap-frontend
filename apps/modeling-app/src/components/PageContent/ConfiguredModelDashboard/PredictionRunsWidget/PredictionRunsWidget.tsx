@@ -218,7 +218,7 @@ export const PredictionRunsWidget = ({
         }),
         columnHelper.accessor(row => (row.prediction && getTrainingDataToDate(row.prediction)) || '', {
             id: 'trainingDataToDate',
-            header: () => i18n.t('Training data cutoff'),
+            header: () => i18n.t('Last training period'),
             cell: info => formatPeriodId(info.getValue()) || EMPTY_VALUE,
         }),
         columnHelper.display({

@@ -15,6 +15,8 @@ type NewModelFormViewProps = {
     defaultValues: NewModelFormValues;
     onValidationError?: (message?: string) => void;
     onCreated?: (model: ConfiguredModelDB) => void;
+    /** Off in a modal, where the learning panel would open behind it. */
+    showLearnLinks?: boolean;
 };
 
 export const NewModelFormView = ({
@@ -23,6 +25,7 @@ export const NewModelFormView = ({
     defaultValues,
     onValidationError,
     onCreated,
+    showLearnLinks = false,
 }: NewModelFormViewProps) => {
     const navigate = useNavigate();
     const { createModel, isCreating } = useCreateModel({
@@ -70,6 +73,7 @@ export const NewModelFormView = ({
                     {selectedModel?.allowFreeAdditionalContinuousCovariates && (
                         <AdditionalCovariatesField
                             requiredCovariates={selectedModel?.requiredCovariates ?? []}
+                            showLearnLink={showLearnLinks}
                         />
                     )}
                 </div>

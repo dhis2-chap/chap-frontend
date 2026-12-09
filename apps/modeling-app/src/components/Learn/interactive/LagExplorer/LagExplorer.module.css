@@ -1,0 +1,119 @@
+.explorer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--colors-grey800);
+}
+
+.chart {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.rain {
+    fill: var(--colors-blue300);
+}
+
+.cases {
+    fill: none;
+    stroke: var(--colors-yellow700);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+}
+
+.axis {
+    stroke: var(--colors-grey500);
+    stroke-width: 1;
+}
+
+.tick {
+    font-size: 10px;
+    fill: var(--colors-grey700);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+}
+
+.legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+}
+
+.rainSwatch {
+    background: var(--colors-blue300);
+}
+
+.casesSwatch {
+    background: var(--colors-yellow700);
+}
+
+.lags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 12px;
+}
+
+.lagsLabel {
+    font-weight: 500;
+}
+
+.lagButtons {
+    display: flex;
+    gap: 6px;
+}
+
+.lagButton {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    min-width: 36px;
+    height: 52px;
+    padding: 4px;
+    font: inherit;
+    background: var(--colors-white);
+    color: var(--colors-grey800);
+    border: 1px solid var(--colors-grey400);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.lagButton.selected {
+    border-color: var(--colors-blue700);
+    box-shadow: inset 0 0 0 1px var(--colors-blue700);
+}
+
+.bar {
+    display: block;
+    width: 14px;
+    background: var(--colors-grey500);
+    border-radius: 2px 2px 0 0;
+}
+
+.selected .bar {
+    background: var(--colors-blue700);
+}
+
+.result {
+    margin: 0;
+    line-height: 1.5;
+}

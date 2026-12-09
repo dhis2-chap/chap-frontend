@@ -8,6 +8,8 @@ export const ModelsPage: React.FC = () => {
             <PageHeader
                 pageTitle={i18n.t('Models')}
                 pageDescription={i18n.t('Manage configured models available in your system.')}
+                learnArticle="models"
+                learnLabel={i18n.t('How models work in Chap')}
             />
             <ModelContent />
         </>

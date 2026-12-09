@@ -15,7 +15,7 @@ You can create several configured models from the same template (for example, on
 
 ### Step 1: Navigate to the Models Page
 
-Open **All tools** in the sidebar and click **Models** to access the models page. Here you can see all existing configured models.
+Click **Models** in the menu to open the models page. Here you can see all existing configured models.
 
 Click the **New model** button in the top right to start configuring a new model.
 

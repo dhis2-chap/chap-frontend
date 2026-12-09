@@ -6,6 +6,13 @@ import { SelectionBiasSummary } from './SelectionBiasSummary';
 import { useSelectionBias } from './useSelectionBias';
 
 vi.mock('./useSelectionBias', () => ({ useSelectionBias: vi.fn() }));
+// Learning links open a side panel through the router, which these static renders do not have.
+vi.mock('@/components/Learn', () => ({
+    LearnLink: () => null,
+    useLearnPanel: () => ({ open: () => undefined }),
+    getLearnArticle: () => undefined,
+    getMetricArticleId: () => undefined,
+}));
 vi.mock('@dhis2/ui', () => ({
     Tag: ({ children }: { children: ReactNode }) => createElement('span', null, children),
 }));

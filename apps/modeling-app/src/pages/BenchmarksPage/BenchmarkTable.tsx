@@ -7,6 +7,7 @@ import { createColumnHelper, flexRender, getCoreRowModel, getSortedRowModel, Sor
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { saveAs } from 'file-saver';
+import { LearnLink } from '@/components/Learn';
 import { TableActionButton } from '../../components/TableActionButton';
 import { useModels } from '../../hooks/useModels';
 import { getConfiguredModelName, isTunedConfiguration } from '../../utils/configuredModelName';
@@ -230,6 +231,7 @@ export const BenchmarkTable = ({ specification, options, actions, title, rowActi
                                     {referenceSelect}
                                 </Tooltip>
                             )}
+                            <LearnLink article="baseline-models" variant="icon" />
                         </>
                     )}
                     {options}

@@ -66,7 +66,7 @@ export const SignalReview = ({ prediction, model }: Props) => {
                 isPaused={thresholds.isPaused}
                 error={thresholds.error}
                 onRetry={thresholds.refetch}
-                hint={i18n.t('Edit the signal policy to change its thresholds.')}
+                hint={i18n.t('Thresholds are fixed once a policy is saved. Create a new policy to use other thresholds.')}
             />
             {/* Runs made before Chap recorded their policy can hold signals from more than one. */}
             {[...new Set(alerts.displayedAlerts.map(alert => alert.alertPolicyId))].map(policyId => (

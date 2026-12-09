@@ -11,6 +11,7 @@ import { usePredictionSetups } from '../../hooks/usePredictionSetups';
 import { sortByCreatedDesc } from '../../utils/sortByCreated';
 import styles from './DashboardPage.module.css';
 import { getChapErrorLabel } from '../../utils/chapErrors';
+import { LearnLink } from '@/components/Learn';
 
 const MAX_WIDGET_ITEMS = 5;
 const EMPTY_VALUE = '-';
@@ -211,6 +212,15 @@ export const DashboardPage: React.FC = () => {
                     )}
                 />
             </div>
+            <p className={styles.learnLine}>
+                {i18n.t('New to Chap?')}
+                {' '}
+                <LearnLink article="how-chap-works" />
+                {' '}
+                <Link className={styles.learnIndexLink} to="/learn">
+                    {i18n.t('Browse all learning material')}
+                </Link>
+            </p>
         </div>
     );
 };

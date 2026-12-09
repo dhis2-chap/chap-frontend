@@ -54,6 +54,8 @@ const BenchmarkDetails = ({ id }: { id: number }) => {
             <PageHeader
                 pageTitle={dataset.name}
                 pageDescription={i18n.t('Benchmark {{id}}. Compare model runs that share this dataset and backtest setup.', { id: `#${id}` })}
+                learnArticle="comparing-models"
+                learnLabel={i18n.t('How to compare models')}
             />
             <div className={styles.stack}>
                 <BackToGuidedSetup className={styles.backToGuided} />

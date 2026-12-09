@@ -4,6 +4,7 @@ import { Button, CircularLoader, IconError24 } from '@dhis2/ui';
 import { useNavigate } from 'react-router-dom';
 import styles from './ChapValidator.module.css';
 import { useChapStatus, useRoute } from '@dhis2-chap/ui';
+import { LearnLink } from '@/components/Learn';
 
 type Props = {
     children: React.ReactNode;
@@ -41,14 +42,11 @@ export const ChapValidator = ({ children }: Props) => {
                     <div className={styles.noChapText}>
                         <p>{i18n.t('The app is not able to connect to the Chap server.')}</p>
                         <p>{i18n.t('Please check your route configuration and make sure the Chap server is running.')}</p>
-                        <a
-                            href="https://github.com/dhis2-chap/chap-core/wiki"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.noChapLink}
-                        >
-                            {i18n.t('Learn more about Modeling and Chap')}
-                        </a>
+                        <LearnLink
+                            article="chap-connection"
+                            section="chap-connection/cannot-connect"
+                            label={i18n.t('Why the app cannot connect')}
+                        />
                     </div>
 
                     <Button onClick={() => navigate('/settings')}>

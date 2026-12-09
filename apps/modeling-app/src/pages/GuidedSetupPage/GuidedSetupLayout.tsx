@@ -36,6 +36,7 @@ export const GuidedSetupLayout = () => {
             <PageHeader
                 pageTitle={i18n.t('Decision support setup')}
                 pageDescription={i18n.t('Three steps from your DHIS2 data to a prediction setup.')}
+                learnArticle="decision-support-setup"
             />
             <div className={styles.experimental} data-test="guided-experimental">
                 <Tag neutral>{i18n.t('Experimental')}</Tag>

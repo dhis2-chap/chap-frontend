@@ -59,3 +59,9 @@
     align-items: center;
     justify-content: center;
 }
+
+.headerTitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}

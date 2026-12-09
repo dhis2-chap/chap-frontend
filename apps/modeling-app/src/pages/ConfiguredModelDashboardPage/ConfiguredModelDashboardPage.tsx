@@ -13,6 +13,7 @@ export const ConfiguredModelDashboardPage: React.FC = () => {
             <PageHeader
                 pageTitle={i18n.t('Prediction setup')}
                 pageDescription={i18n.t('Run predictions, review activity, and manage this setup.')}
+                learnArticle="prediction-setups"
             />
             <Button
                 className={styles.backButton}

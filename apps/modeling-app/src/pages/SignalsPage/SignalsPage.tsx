@@ -28,6 +28,7 @@ export const SignalsPage = () => {
             <PageHeader
                 pageTitle={i18n.t('Signal policies')}
                 pageDescription={i18n.t('Manage the policies used to raise signals from forecasts.')}
+                learnArticle="signal-policies"
                 setDrawerOpen={setCreating}
                 setDrawerOpenText={i18n.t('New policy')}
             />

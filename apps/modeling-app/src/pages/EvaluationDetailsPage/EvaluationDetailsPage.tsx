@@ -15,6 +15,8 @@ export const EvaluationDetailsPage: React.FC = () => {
             <PageHeader
                 pageTitle={i18n.t('Evaluation details')}
                 pageDescription={i18n.t('Deep dive into a specific evaluation run to assess its performance and reliability.')}
+                learnArticle="reading-evaluation-results"
+                learnLabel={i18n.t('How to read these results')}
             />
             <div>
                 <Button

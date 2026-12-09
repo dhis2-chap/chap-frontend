@@ -1,0 +1,166 @@
+.demo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    font-size: 13px;
+    color: var(--colors-grey800);
+}
+
+.chart {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.gridLine {
+    stroke: var(--colors-grey300);
+    stroke-width: 1;
+}
+
+.tick {
+    font-size: 10px;
+    fill: var(--colors-grey700);
+}
+
+.axisLabel {
+    font-size: 11px;
+    fill: var(--colors-grey800);
+}
+
+.curve {
+    fill: none;
+    stroke: var(--colors-blue800);
+    stroke-width: 2.5;
+}
+
+.training {
+    fill: var(--colors-blue600);
+    stroke: var(--colors-white);
+    stroke-width: 1;
+}
+
+.unseen {
+    fill: var(--colors-white);
+    stroke: var(--colors-yellow700);
+    stroke-width: 2;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-size: 12px;
+    color: var(--colors-grey700);
+}
+
+.legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.trainingKey,
+.unseenKey {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.trainingKey {
+    background: var(--colors-blue600);
+}
+
+.unseenKey {
+    border: 2px solid var(--colors-yellow700);
+}
+
+.curveKey {
+    display: inline-block;
+    width: 16px;
+    height: 0;
+    border-block-start: 3px solid var(--colors-blue800);
+}
+
+.slider {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 8px;
+}
+
+.slider label {
+    color: var(--colors-grey900);
+}
+
+.slider input {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    accent-color: var(--colors-blue600);
+}
+
+.slider output {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--colors-grey900);
+}
+
+.toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.misses {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(60px, 1fr) auto;
+    align-items: center;
+    gap: 6px 8px;
+}
+
+.track {
+    height: 10px;
+    border-radius: 2px;
+    background: var(--colors-grey200);
+    overflow: hidden;
+}
+
+.trainingBar,
+.unseenBar {
+    display: block;
+    height: 100%;
+}
+
+.trainingBar {
+    background: var(--colors-blue600);
+}
+
+.unseenBar {
+    background: var(--colors-yellow700);
+}
+
+.misses strong {
+    font-variant-numeric: tabular-nums;
+    color: var(--colors-grey900);
+    white-space: nowrap;
+}
+
+.verdict {
+    margin: 0;
+    line-height: 1.5;
+    color: var(--colors-grey900);
+}
+
+.visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

@@ -3,6 +3,7 @@ import { Button, CircularLoader } from '@dhis2/ui';
 import { Card } from '@dhis2-chap/ui';
 import { useNavigate } from 'react-router-dom';
 import { ChapErrorNotice } from '../../components/ChapErrorNotice';
+import { LearnLink } from '@/components/Learn';
 import { describeDataset, getRunModelName, type GuidedProgress } from './useGuidedProgress';
 import { describeBacktestParameters, type GuidedSetupSummary } from './guidedStatus';
 import { SetupFlow, StageTag } from './SetupFlow';
@@ -94,7 +95,11 @@ export const OverviewPage = ({ progress }: { progress: GuidedProgress }) => {
             </Card>
             <Card className={styles.card}>
                 <div>
-                    <h3 className={styles.title}>{i18n.t('From data to predictions')}</h3>
+                    <h3 className={styles.title}>
+                        {i18n.t('From data to predictions')}
+                        {' '}
+                        <LearnLink article="how-chap-works" variant="icon" />
+                    </h3>
                     <p className={styles.description}>
                         {i18n.t('Three steps take a setup to a prediction setup. The tag on each setup above says which step it is waiting at.')}
                     </p>

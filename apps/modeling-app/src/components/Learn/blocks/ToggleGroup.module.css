@@ -1,0 +1,40 @@
+.group,
+.options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.label {
+    font-size: 13px;
+    color: var(--colors-grey700);
+    margin-inline-end: 4px;
+}
+
+.option {
+    font: inherit;
+    font-size: 13px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--colors-grey400);
+    background: var(--colors-white);
+    color: var(--colors-grey900);
+    cursor: pointer;
+}
+
+.option:hover {
+    background: var(--colors-grey100);
+}
+
+.option:focus-visible {
+    outline: 2px solid var(--colors-blue600);
+    outline-offset: 1px;
+}
+
+.chosen,
+.chosen:hover {
+    border-color: var(--colors-blue600);
+    background: var(--colors-blue050);
+    color: var(--colors-blue800);
+}

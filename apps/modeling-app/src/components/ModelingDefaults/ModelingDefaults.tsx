@@ -12,10 +12,9 @@ import { sortMetricIds } from '../PageContent/EvaluationDetails/EvaluationMetric
 import { ChapErrorNotice } from '../ChapErrorNotice';
 import { NavigationConfirmModal } from '../NavigationConfirmModal/NavigationConfirmModal';
 import { useNavigationBlocker } from '../../hooks/useNavigationBlocker';
+import { LearnLink } from '@/components/Learn';
 import { BacktestDefaultsFields } from './BacktestDefaultsFields';
 import styles from './ModelingDefaults.module.css';
-
-const CUSTOM_METRICS_GUIDE_URL = 'https://chap.dhis2.org/chap-modeling-platform/contributor/creating_custom_metrics/';
 
 const settingsSchema = z.object({
     metricSortOrder: z.array(z.string()),
@@ -102,13 +101,15 @@ const DefaultsForm = ({ data }: { data: Awaited<ReturnType<typeof loadDefaults>>
         <FormProvider {...form}>
             <form className={styles.form} onSubmit={handleSubmit(values => save.mutate(values))}>
                 <section className={styles.section}>
-                    <h3>{i18n.t('Metrics')}</h3>
+                    <h3>
+                        {i18n.t('Metrics')}
+                        {' '}
+                        <LearnLink article="metrics" variant="icon" />
+                    </h3>
                     <p className={styles.description}>
                         {i18n.t('The default metrics are shown first on benchmarks and evaluations, and rank models in the order listed.')}
                         {' '}
-                        <a className={styles.link} href={CUSTOM_METRICS_GUIDE_URL} target="_blank" rel="noopener noreferrer">
-                            {i18n.t('Learn how to add custom metrics')}
-                        </a>
+                        <LearnLink article="extend-chap-core" section="extend-chap-core/steps" label={i18n.t('Learn how to add custom metrics')} />
                     </p>
                     <Controller
                         name="selectedMetrics"
@@ -136,7 +137,11 @@ const DefaultsForm = ({ data }: { data: Awaited<ReturnType<typeof loadDefaults>>
                     />
                 </section>
                 <section className={styles.section}>
-                    <h3>{i18n.t('Baseline')}</h3>
+                    <h3>
+                        {i18n.t('Baseline')}
+                        {' '}
+                        <LearnLink article="baseline-models" variant="icon" />
+                    </h3>
                     <Controller
                         name="defaultBaselineModel"
                         control={control}

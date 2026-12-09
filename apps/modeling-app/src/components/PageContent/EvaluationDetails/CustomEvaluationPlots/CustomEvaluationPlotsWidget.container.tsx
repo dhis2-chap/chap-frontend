@@ -8,6 +8,7 @@ import {
     Tooltip,
 } from '@dhis2/ui';
 import i18n from '@dhis2/d2-i18n';
+import { LearnLink } from '@/components/Learn';
 import styles from './CustomEvaluationPlotsWidget.module.css';
 import { CustomEvaluationPlotsWidgetComponent } from './CustomEvaluationPlotsWidget.component';
 import { useCustomEvaluationPlotTypes } from './hooks/useCustomEvaluationPlotTypes';
@@ -39,6 +40,7 @@ const WidgetWrapper = ({
             header={(
                 <div className={styles.header}>
                     <span>{i18n.t('Evaluation plots')}</span>
+                    <LearnLink article="reading-evaluation-results" variant="icon" />
                     <Tooltip
                         content={i18n.t(
                             'Evaluation plots are configured system-wide and defined by system administrators / model developers. If you experience issues, please contact your system administrator.',

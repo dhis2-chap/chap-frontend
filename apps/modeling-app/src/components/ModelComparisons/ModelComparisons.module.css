@@ -2,6 +2,19 @@
     inline-size: 100%;
 }
 
+/* Spaced as a field label is, two pixels above the field. */
+.labelRow {
+    display: flex;
+    align-items: center;
+    gap: var(--spacers-dp4);
+    margin-block-end: 2px;
+}
+
+/* Keeps the label row one text line high. */
+.learnIcon {
+    margin-block: -2px;
+}
+
 .comparison {
     display: block;
     color: var(--colors-grey600);

@@ -1,0 +1,102 @@
+/* Below this width the panel covers the page, so the page keeps its full width. */
+@value m-wide: (min-width: 1024px);
+
+.panel {
+    grid-area: panel;
+    display: flex;
+    flex-direction: column;
+    background: var(--colors-grey050);
+    border-inline-start: 1px solid var(--colors-grey400);
+    box-shadow: -2px 0 8px rgba(33, 41, 52, 0.08);
+    position: fixed;
+    inset: 0;
+    /* Covers the page and the app's own layers, such as the header bar, while the panel is an overlay. */
+    z-index: 3001;
+}
+
+@media m-wide {
+    .panel {
+        position: relative;
+        inline-size: min(480px, 40vw);
+        min-inline-size: 360px;
+        block-size: 100%;
+        min-block-size: 0;
+    }
+
+    /*
+     * A @dhis2/ui modal is centred in a full-width layer, so the panel would cover its right side (the close button
+     * and the Cancel and Save buttons). While the panel is open, the modal's layer ends where the panel starts, and
+     * the modal is centred in the space that is left. The width is the panel's width from the rule above.
+     * This relies on the class names of the @dhis2/ui 10 Layer (layer, translucent, backdrop); check it when
+     * upgrading @dhis2/ui.
+     */
+    :global(body):has(.panel) :global(div.layer.translucent),
+    :global(body):has(.panel) :global(div.layer.translucent > div.backdrop) {
+        min-inline-size: 0;
+        inline-size: calc(100vw - max(360px, min(480px, 40vw)));
+    }
+
+    :global(body):has(.panel) :global(div.layer.translucent aside[role='dialog']) {
+        max-inline-size: calc(100vw - max(360px, min(480px, 40vw)) - 128px);
+    }
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px 6px;
+    background: var(--colors-white);
+}
+
+.headings {
+    min-inline-size: 0;
+}
+
+.topic {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--colors-grey700);
+    margin: 0 0 2px;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--colors-grey900);
+    margin: 0;
+}
+
+.title:focus {
+    outline: none;
+}
+
+.toolbar {
+    display: flex;
+    gap: 16px;
+    padding: 4px 16px 10px;
+    background: var(--colors-white);
+    border-block-end: 1px solid var(--colors-grey300);
+    font-size: 13px;
+}
+
+.toolbarLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--colors-blue700) !important;
+}
+
+.toolbarLink:hover {
+    text-decoration: underline !important;
+}
+
+.body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+}

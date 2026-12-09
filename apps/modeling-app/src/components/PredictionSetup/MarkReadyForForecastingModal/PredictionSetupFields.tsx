@@ -15,6 +15,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { isAlertPoliciesUnavailable, useAlertPolicies } from '@/hooks/useAlertPolicies';
 import { getChapErrorMessage } from '@/utils/chapErrors';
+import { FieldLabel } from '@/components/FieldLabel';
+import { LearnLink } from '@/components/Learn';
 import { DataItemSelect } from '../../PageContent/PredictionImport/QuantileMappingForm/DataItemSelect';
 import {
     ALERT_KEY,
@@ -102,19 +104,26 @@ type SignalPolicySelectProps = {
     value: string;
     onChange: (value: string) => void;
     onCreateSignalPolicy?: () => void;
+    /** Shows a Learn icon link next to the label, for places with no other link to signal policies. */
+    withLearnLink?: boolean;
 };
 
-export const SignalPolicySelect = ({ value, onChange, onCreateSignalPolicy }: SignalPolicySelectProps) => {
+export const SignalPolicySelect = ({ value, onChange, onCreateSignalPolicy, withLearnLink = false }: SignalPolicySelectProps) => {
     const { data: alertPolicies, error, isLoading: alertPoliciesLoading } = useAlertPolicies();
     // Signals are optional: a Chap Core without signal policies reads as one that has none yet.
     const alertPoliciesError = isAlertPoliciesUnavailable(error) ? null : error;
     const hasNoAlertPolicies = !alertPoliciesLoading && !alertPoliciesError && !alertPolicies?.length;
+    const label = i18n.t('Signal policy');
 
     return (
-        <>
+        <div className={styles.alertPolicySelect}>
+            {withLearnLink && (
+                <FieldLabel label={label}>
+                    <LearnLink article="signal-policies" variant="icon" />
+                </FieldLabel>
+            )}
             <SingleSelectField
-                className={styles.alertPolicySelect}
-                label={i18n.t('Signal policy')}
+                label={withLearnLink ? undefined : label}
                 helpText={hasNoAlertPolicies
                     ? i18n.t('No signal policies exist yet. Create one under Signal policies to raise signals from this setup.')
                     : i18n.t('Every prediction run automatically raises pending signals with this policy, for review before release. Leave empty to run predictions without signals.')}
@@ -142,7 +151,7 @@ export const SignalPolicySelect = ({ value, onChange, onCreateSignalPolicy }: Si
                     </Button>
                 </div>
             )}
-        </>
+        </div>
     );
 };
 
@@ -248,15 +257,28 @@ export const PredictionSetupFields = ({ form }: FieldProps) => (
         <Controller
             name="alert_policy_id"
             control={form.control}
-            render={({ field }) => <SignalPolicySelect value={field.value} onChange={field.onChange} />}
+            render={({ field }) => <SignalPolicySelect value={field.value} onChange={field.onChange} withLearnLink />}
         />
         <NoticeBox
             className={styles.configurationNotice}
         >
-            {i18n.t('You can change this configuration at any point.')}
+            {i18n.t('Only the name, the signal policy and the default import mapping can be changed, now or later with Edit setup. The model, locations, data sources and periods stay as the evaluation tested them.')}
+            {' '}
+            <LearnLink
+                article="prediction-setups"
+                section="prediction-setups/what-it-keeps"
+                label={i18n.t('What a prediction setup keeps')}
+            />
         </NoticeBox>
 
         <section className={styles.section}>
+            <p className={styles.importMappingLearnLine}>
+                <LearnLink
+                    article="importing-predictions"
+                    section="importing-predictions/default-import-mapping"
+                    label={i18n.t('What the default import mapping does')}
+                />
+            </p>
             <ImportMappingFields form={form} />
         </section>
     </div>

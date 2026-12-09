@@ -5,6 +5,30 @@
     block-size: 16px;
 }
 
+/* The same size as the plain icon, so headers do not move when a metric has an article. */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 16px;
+    block-size: 16px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+}
+
+.button:hover svg,
+.button:focus-visible svg {
+    color: var(--colors-blue700);
+}
+
+.button:focus-visible {
+    outline: 2px solid var(--colors-blue600);
+    outline-offset: 1px;
+}
+
 .paragraph {
     margin: 0;
 }

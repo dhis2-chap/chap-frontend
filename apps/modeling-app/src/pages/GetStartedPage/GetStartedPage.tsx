@@ -2,6 +2,7 @@ import styles from './GetStartedPage.module.css';
 import { Button } from '@dhis2/ui';
 import i18n from '@dhis2/d2-i18n';
 import { useNavigate } from 'react-router-dom';
+import { LearnLink } from '@/components/Learn';
 
 const EmptyStateIcon = () => (
     <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -42,19 +43,15 @@ export const GetStartedPage = () => {
                 <div className={styles.text}>
                     <p>{i18n.t('To get started, create a route that points to a running Chap server.')}</p>
                     <p>{i18n.t('Route and servers are configured on the settings page.')}</p>
-                    <a
-                        href="https://github.com/dhis2-chap/chap-core/wiki"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.link}
-                    >
-                        {i18n.t('Learn more about Modeling and Chap')}
-                    </a>
+                    <p className={styles.links}>
+                        <LearnLink article="run-chap-core" label={i18n.t('How to run a Chap server')} />
+                        <LearnLink article="chap-connection" section="chap-connection/route" label={i18n.t('How to connect the app to Chap')} />
+                    </p>
                 </div>
 
                 <div className={styles.actions}>
-                    <Button primary onClick={() => navigate('/guides')}>
-                        {i18n.t('View guides')}
+                    <Button primary onClick={() => navigate('/learn')}>
+                        {i18n.t('Learn how Chap works')}
                     </Button>
                     <Button onClick={() => navigate('/settings')}>
                         {i18n.t('Configure settings')}

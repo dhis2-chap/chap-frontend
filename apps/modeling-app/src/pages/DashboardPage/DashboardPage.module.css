@@ -131,6 +131,26 @@
     text-decoration: underline;
 }
 
+.learnLine {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin: 24px 0 0;
+    color: var(--colors-grey700);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.learnIndexLink {
+    color: var(--colors-blue700);
+}
+
+.learnIndexLink:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 @media (max-width: 768px) {
     .widgetGrid {
         gap: 12px;
