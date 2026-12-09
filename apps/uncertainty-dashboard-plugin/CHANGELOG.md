@@ -1,5 +1,12 @@
 # @dhis2-chap/uncertainty-dashboard-plugin
 
+## 0.3.14
+
+### Patch Changes
+
+-   @dhis2-chap/ui@7.8.0
+-   @dhis2-chap/core@7.8.0
+
 ## 0.3.13
 
 ### Patch Changes
