@@ -10,17 +10,15 @@ export const SignalsPage = () => {
     const [creating, setCreating] = useState(false);
     const { isAvailable, isLoading } = useIsFeatureAvailable(Features.SIGNAL_POLICIES);
 
-    if (isLoading) {
-        return <CircularLoader />;
-    }
-
-    if (!isAvailable) {
+    if (isLoading || !isAvailable) {
         return (
             <>
                 <PageHeader pageTitle={i18n.t('Signal policies')} />
-                <NoticeBox title={i18n.t('Signal policies unavailable')}>
-                    {i18n.t('This Chap server does not support signal policies. Update Chap Core to use them.')}
-                </NoticeBox>
+                {isLoading ? <CircularLoader /> : (
+                    <NoticeBox title={i18n.t('Signal policies unavailable')}>
+                        {i18n.t('This Chap server does not support signal policies. Update Chap Core to use them.')}
+                    </NoticeBox>
+                )}
             </>
         );
     }

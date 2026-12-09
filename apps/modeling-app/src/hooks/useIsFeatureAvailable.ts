@@ -16,7 +16,7 @@ export const FEATURE_MIN_VERSIONS = {
     predictionAlerts: '2.5.0',
     // Chap records the alert policy each prediction ran with from 2.6.0.
     predictionAlertPolicy: '2.6.0',
-    // Signal policies are listed from 2.4.0, but their output codes, which the Signal policies page sets and edits, come in 2.6.0.
+    // Chap stores the output codes the Signal policies page edits from 2.6.0.
     signalPolicies: '2.6.0',
     jobDiagnostics: '2.6.0',
     // Chap 2.7.0 still answers 409 for jobs that did not fail.

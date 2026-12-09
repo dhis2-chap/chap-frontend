@@ -32,7 +32,7 @@ export const ForecastCheck = ({ run }: { run: LeaderboardBacktestRead }) => {
                 <div>
                     <p className={styles.checkQuestion}>{i18n.t('What it predicted, and what happened')}</p>
                     <p className={styles.muted}>
-                        {i18n.t('Move the slider to pick a point in the past. The chart shows what the model predicted from there, up to {{count}} periods ahead, and the orange line shows what happened.', { count: run.nPeriods })}
+                        {i18n.t('What the model predicted from the chosen split period, up to {{count}} periods ahead. The orange line shows what happened.', { count: run.nPeriods })}
                     </p>
                 </div>
                 <SingleSelect dense selected={orgUnitId} onChange={({ selected }) => setOrgUnitId(selected)} dataTest="guided-forecast-location">
@@ -52,6 +52,7 @@ export const ForecastCheck = ({ run }: { run: LeaderboardBacktestRead }) => {
                     selectedSplitPeriod={splitPeriod}
                     onChange={setSplitPeriod}
                     periods={forecast?.periods}
+                    splitPeriodLength={run.nPeriods}
                 />
             )}
         </div>
