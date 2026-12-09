@@ -1,5 +1,12 @@
 # @dhis2-chap/early-warning-app
 
+## 0.2.8
+
+### Patch Changes
+
+-   @dhis2-chap/ui@7.8.0
+-   @dhis2-chap/core@7.8.0
+
 ## 0.2.7
 
 ### Patch Changes

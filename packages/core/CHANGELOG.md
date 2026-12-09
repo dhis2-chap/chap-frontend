@@ -1,5 +1,7 @@
 # @dhis2-chap/core
 
+## 7.8.0
+
 ## 7.7.0
 
 ### Patch Changes

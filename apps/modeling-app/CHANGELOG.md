@@ -1,5 +1,19 @@
 # @dhis2-chap/modeling-app
 
+## 7.8.0
+
+### Minor Changes
+
+-   8189099: Add in-app learning material [CLIM-1685]: a Learn section with short, translatable articles on every concept in the app, from datasets and backtests to metrics, predictions and signals, with interactive examples and a glossary, plus step-by-step guides for running Chap Core, adding models and extending Chap Core. Question mark links on the app's pages open the article next to the page you are on.
+
+### Patch Changes
+
+-   c605881: Show the forecasts in the decision support setup with the evaluation result chart from the evaluation page, one split period at a time and for all locations or one, instead of stitching all splits into one line that mixed forecast horizons.
+-   ad4361f: Update Vega, Highcharts and React Router to fix known security issues, and accept only numeric prediction ids in the URL.
+-   c605881: Show the Signal policies page and its menu link only with Chap Core 2.6.0 or later, which stores the output codes the page sets and edits.
+    -   @dhis2-chap/ui@7.8.0
+    -   @dhis2-chap/core@7.8.0
+
 ## 7.7.0
 
 ### Minor Changes
