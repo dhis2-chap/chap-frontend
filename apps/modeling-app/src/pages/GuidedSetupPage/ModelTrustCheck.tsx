@@ -4,7 +4,7 @@ import i18n from '@dhis2/d2-i18n';
 import { IconCheckmarkCircle16, IconWarning16 } from '@dhis2/ui';
 import type { BacktestSpecificationRead, LeaderboardBacktestRead, MetricInfo } from '@dhis2-chap/ui';
 import { getComparisonValue, getReferenceModels, getSelectedReference, referenceName } from '../../components/ModelComparisons/referenceModels';
-import { ForecastCheck } from './ForecastCheck';
+import { ModelExecutionResultWidget } from '../../components/PageContent/EvaluationDetails/ModelExecutionResultWidget';
 import styles from './GuidedSetupPage.module.css';
 
 type Status = 'good' | 'caution' | 'bad';
@@ -121,7 +121,9 @@ export const ModelTrustCheck = ({ specification, run, metric }: Props) => {
                     />
                 )}
             </div>
-            <ForecastCheck run={run} />
+            <div data-test="guided-forecast-check">
+                <ModelExecutionResultWidget backtest={run} />
+            </div>
         </div>
     );
 };

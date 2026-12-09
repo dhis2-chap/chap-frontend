@@ -159,7 +159,7 @@ export const explanations = {
                             i18n.t('<b>Does it beat a simple baseline?</b> The model\'s score compared with the default baseline model, on the metric the models are ranked by. Until the baselines have run, it says Not compared yet.'),
                         ),
                         rich(
-                            i18n.t('<b>What it predicted, and what happened.</b> The forecasts of the backtest for one location, with the 80% band and the reported numbers, so you can see where it went wrong.'),
+                            i18n.t('<b>Evaluation result.</b> What the model predicted from each split period, for all locations or one, next to the reported numbers, so you can see where it went wrong.'),
                         ),
                     ]}
                 />
