@@ -141,6 +141,7 @@ export const ModelExecutionResultWidgetComponent = ({
                             selectedSplitPeriod={selectedSplitPeriod ?? splitPeriods[0]}
                             onChange={setSelectedSplitPeriod}
                             periods={periods}
+                            splitPeriodLength={backtest.nPeriods}
                         />
                     </div>
                 </div>

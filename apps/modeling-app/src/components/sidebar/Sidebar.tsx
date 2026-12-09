@@ -83,6 +83,7 @@ export const Sidebar = ({
     const [collapsed, setCollapsed] = useState(false);
     const [isReportBugDialogOpen, setIsReportBugDialogOpen] = useState(false);
     const { isAvailable: isBenchmarksAvailable } = useIsFeatureAvailable(Features.BENCHMARKS);
+    const { isAvailable: isSignalPoliciesAvailable } = useIsFeatureAvailable(Features.SIGNAL_POLICIES);
     const newReleases = useNewReleases();
     const { enabled: isGuidedSetupEnabled } = useExperimentalFeature(FEATURES.GUIDED_SETUP);
 
@@ -122,7 +123,7 @@ export const Sidebar = ({
                             ]}
                         />
                         <SidebarNavLink to="/predictions" label={i18n.t('Predict')} />
-                        <SidebarNavLink to="/signals" label={i18n.t('Signal policies')} />
+                        {isSignalPoliciesAvailable && <SidebarNavLink to="/signals" label={i18n.t('Signal policies')} />}
                         <SidebarNavLink to="/models" label={i18n.t('Models')} />
                         <SidebarNavLink to="/jobs" label={i18n.t('Jobs')} />
                         {isBenchmarksAvailable && isGuidedSetupEnabled && (

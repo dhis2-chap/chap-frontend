@@ -16,6 +16,8 @@ export const FEATURE_MIN_VERSIONS = {
     predictionAlerts: '2.5.0',
     // Chap records the alert policy each prediction ran with from 2.6.0.
     predictionAlertPolicy: '2.6.0',
+    // Chap stores the output codes the Signal policies page edits from 2.6.0.
+    signalPolicies: '2.6.0',
     jobDiagnostics: '2.6.0',
     // Chap 2.7.0 still answers 409 for jobs that did not fail.
     completedJobDiagnostics: '2.8.0',
@@ -43,6 +45,7 @@ export const Features = {
     BACKTEST_TARGET_COLUMN: 'backtestTargetColumn',
     PREDICTION_ALERTS: 'predictionAlerts',
     PREDICTION_ALERT_POLICY: 'predictionAlertPolicy',
+    SIGNAL_POLICIES: 'signalPolicies',
     JOB_DIAGNOSTICS: 'jobDiagnostics',
     COMPLETED_JOB_DIAGNOSTICS: 'completedJobDiagnostics',
     DATASET_TARGET_COLUMN: 'datasetTargetColumn',
