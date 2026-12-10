@@ -75,7 +75,10 @@ const MetricRow = ({ metricId, score, info, reference, run }: MetricRowProps) =>
 export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics }: Props) => {
     const [expanded, setExpanded] = useState(false);
     const subset = useMetricSubset(evaluationId);
-    const shownMetrics = subset.metrics ?? metrics;
+    /* A metric Chap Core does not score per org unit and period, like org unit ranking, shows as not available for a subset. */
+    const shownMetrics = subset.metrics
+        ? Object.fromEntries(Object.keys(metrics ?? {}).map(metricId => [metricId, subset.metrics?.[metricId] ?? NaN]))
+        : metrics;
     // Include archived and comparison models so every evaluation gets its comparisons.
     const specification = useBacktestSpecification(specificationId ?? 0, true, true);
     const { references, reference, select } = useReferenceModel(specification.data);
@@ -115,7 +118,7 @@ export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics
             noncollapsible
         >
             <div className={styles.content}>
-                {visibleIds.length === 0 && !subset.metrics ? (
+                {visibleIds.length === 0 ? (
                     <p className={styles.intro}>
                         {i18n.t('No metrics available for this evaluation.')}
                     </p>
@@ -143,11 +146,6 @@ export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics
                                 reference={reference}
                                 onSelect={select}
                             />
-                        )}
-                        {subset.metrics && visibleIds.length === 0 && (
-                            <p className={styles.intro}>
-                                {i18n.t('No scores for the selected organisation units and forecast periods.')}
-                            </p>
                         )}
                         <div className={styles.rows}>
                             {shownIds.map(metricId => (

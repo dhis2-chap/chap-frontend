@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-10T11:06:26.439Z\n"
-"PO-Revision-Date: 2026-12-10T11:06:26.439Z\n"
+"POT-Creation-Date: 2026-12-10T11:12:56.554Z\n"
+"PO-Revision-Date: 2026-12-10T11:12:56.555Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -18230,9 +18230,6 @@ msgstr "Filter by organisation unit or period"
 
 msgid "Could not load comparisons"
 msgstr "Could not load comparisons"
-
-msgid "No scores for the selected organisation units and forecast periods."
-msgstr "No scores for the selected organisation units and forecast periods."
 
 msgid "Show fewer metrics"
 msgstr "Show fewer metrics"
