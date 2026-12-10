@@ -24,6 +24,9 @@ vi.mock('@dhis2/ui', () => ({
         createElement('span', null, createElement('span', { role: 'tooltip' }, content), children),
 }));
 
+// The org unit names for the subset filter come from DHIS2, which these static renders do not have.
+vi.mock('@/hooks/useOrgUnitsById', () => ({ useOrgUnitsById: () => ({}) }));
+
 // Learning links open a side panel through the router, which these static renders do not have.
 vi.mock('@/components/Learn', () => ({
     LearnLink: () => null,

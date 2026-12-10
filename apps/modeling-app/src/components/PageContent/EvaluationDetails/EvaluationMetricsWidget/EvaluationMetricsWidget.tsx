@@ -20,6 +20,7 @@ import {
     prettifyMetricId,
     sortMetricIds,
 } from './metricCatalog';
+import { MetricSubsetFilter, useMetricSubset } from './MetricSubsetFilter';
 import styles from './EvaluationMetricsWidget.module.css';
 
 type Props = {
@@ -73,6 +74,11 @@ const MetricRow = ({ metricId, score, info, reference, run }: MetricRowProps) =>
 
 export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics }: Props) => {
     const [expanded, setExpanded] = useState(false);
+    const subset = useMetricSubset(evaluationId);
+    /* A metric Chap Core does not score per org unit and period, like org unit ranking, shows as not available for a subset. */
+    const shownMetrics = subset.metrics
+        ? Object.fromEntries(Object.keys(metrics ?? {}).map(metricId => [metricId, subset.metrics?.[metricId] ?? NaN]))
+        : metrics;
     // Include archived and comparison models so every evaluation gets its comparisons.
     const specification = useBacktestSpecification(specificationId ?? 0, true, true);
     const { references, reference, select } = useReferenceModel(specification.data);
@@ -91,7 +97,7 @@ export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics
     const metricInfoById = new Map(metricCatalog?.map(info => [info.id, info]));
 
     const visibleIds = sortMetricIds(
-        Object.keys(metrics ?? {}).filter(metricId => !HIDDEN_METRIC_IDS.includes(metricId)),
+        Object.keys(shownMetrics ?? {}).filter(metricId => !HIDDEN_METRIC_IDS.includes(metricId)),
         metricCatalog,
     );
     const defaultIds = getDefaultMetricIds(visibleIds, metricCatalog);
@@ -119,12 +125,21 @@ export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics
                 ) : (
                     <>
                         <p className={styles.intro}>
-                            {i18n.t('Scores aggregated across all evaluation splits and organisation units.')}
+                            {subset.metrics
+                                ? i18n.t('Scores aggregated across the selected organisation units and forecast periods.')
+                                : i18n.t('Scores aggregated across all evaluation splits and organisation units.')}
                         </p>
+                        <Button small secondary onClick={subset.toggle} dataTest="metric-subset-toggle">
+                            {subset.isOpen
+                                ? i18n.t('Show all organisation units and periods')
+                                : i18n.t('Filter by organisation unit or period')}
+                        </Button>
+                        {subset.isOpen && <MetricSubsetFilter subset={subset} />}
                         {specification.isError && (
                             <ChapErrorNotice error={specification.error} title={i18n.t('Could not load comparisons')} />
                         )}
-                        {specification.data?.baselines !== undefined && !isReferenceRun && (
+                        {/* Comparisons with a reference model cover every org unit and period, so a subset hides them. */}
+                        {specification.data?.baselines !== undefined && !isReferenceRun && !subset.metrics && (
                             <ReferenceModelSelector
                                 showLearnLink
                                 references={references}
@@ -138,8 +153,8 @@ export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics
                                     key={metricId}
                                     metricId={metricId}
                                     info={metricInfoById.get(metricId)}
-                                    score={(metrics ?? {})[metricId]}
-                                    reference={reference}
+                                    score={(shownMetrics ?? {})[metricId]}
+                                    reference={subset.metrics ? undefined : reference}
                                     run={run}
                                 />
                             ))}

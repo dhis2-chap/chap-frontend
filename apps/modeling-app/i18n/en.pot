@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-09T15:17:10.741Z\n"
-"PO-Revision-Date: 2026-12-09T15:17:10.742Z\n"
+"POT-Creation-Date: 2026-12-10T11:12:56.554Z\n"
+"PO-Revision-Date: 2026-12-10T11:12:56.555Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -18212,8 +18212,21 @@ msgstr "target {{target}}"
 msgid "No metrics available for this evaluation."
 msgstr "No metrics available for this evaluation."
 
+msgid ""
+"Scores aggregated across the selected organisation units and forecast "
+"periods."
+msgstr ""
+"Scores aggregated across the selected organisation units and forecast "
+"periods."
+
 msgid "Scores aggregated across all evaluation splits and organisation units."
 msgstr "Scores aggregated across all evaluation splits and organisation units."
+
+msgid "Show all organisation units and periods"
+msgstr "Show all organisation units and periods"
+
+msgid "Filter by organisation unit or period"
+msgstr "Filter by organisation unit or period"
 
 msgid "Could not load comparisons"
 msgstr "Could not load comparisons"
@@ -18223,6 +18236,18 @@ msgstr "Show fewer metrics"
 
 msgid "Show all metrics"
 msgstr "Show all metrics"
+
+msgid "Could not load the scores per organisation unit and period"
+msgstr "Could not load the scores per organisation unit and period"
+
+msgid "All organisation units"
+msgstr "All organisation units"
+
+msgid "All periods"
+msgstr "All periods"
+
+msgid "No periods match your search"
+msgstr "No periods match your search"
 
 msgid ""
 "Relative improvement over {{reference}}. +20% means 20% better than it, "
