@@ -1,9 +1,12 @@
 import {
+    comparePeriodIds,
     DEFAULT_DHIS2_CALENDAR,
     DEFAULT_DHIS2_LOCALE,
+    getFixedPeriodByDate,
     getLastNPeriodIds,
     getNextPeriodIds,
     getPeriodsInRange,
+    getTodayInCalendar,
     sortPeriodIds,
     toDhis2FixedPeriodType,
 } from '@dhis2-chap/core';
@@ -73,6 +76,32 @@ type BuildClearDataValuesOptions = BuildClearPeriodIdsOptions & {
     orgUnitIds: string[];
     endemicThresholdId?: string;
     endemicThresholdPeriodIds?: string[];
+    /**
+     * The latest period DHIS2 accepts values for, by data element. Periods
+     * after it are left out of the clear: DHIS2 rejects them as conflicts, and
+     * no value can be stored there anyway.
+     */
+    latestOpenPeriodIdByDataElement?: Map<string, string>;
+};
+
+export type DataElementDataSets = {
+    id: string;
+    dataSetElements?: Array<{
+        dataSet?: {
+            periodType?: string | null;
+            openFuturePeriods?: number | null;
+        } | null;
+    }> | null;
+};
+
+type LatestOpenPeriodOptions = {
+    dataElements: DataElementDataSets[];
+    periodType: string | null | undefined;
+    calendar?: Dhis2Calendar;
+    locale?: string;
+    timeZone?: string;
+    /** Today, as a date in the calendar. Defaults to the current date. */
+    date?: string;
 };
 
 const mapQuantileToKey = (quantile: number): QuantileKey | null => QUANTILE_MAP[quantile] ?? null;
@@ -223,6 +252,62 @@ export const buildClearPeriodIds = ({
     }).map(period => period.id);
 };
 
+/**
+ * Mirrors DHIS2's DataElement.getLatestOpenFuturePeriod: the largest
+ * openFuturePeriods of the data element's data sets, counted from the period
+ * before the current one, so 0 means the current period is closed. Only data
+ * sets with the prediction's period type are used; a data element without
+ * such a data set gets no limit.
+ */
+export const getLatestOpenPeriodIdByDataElement = ({
+    dataElements,
+    periodType,
+    calendar = DEFAULT_DHIS2_CALENDAR,
+    locale = DEFAULT_DHIS2_LOCALE,
+    timeZone,
+    date,
+}: LatestOpenPeriodOptions): Map<string, string> => {
+    const dhis2PeriodType = toDhis2FixedPeriodType(periodType);
+    const latestOpenPeriodIds = new Map<string, string>();
+
+    if (!dhis2PeriodType) {
+        return latestOpenPeriodIds;
+    }
+
+    const periodEngineOptions = { calendar, locale };
+    const currentPeriodId = getFixedPeriodByDate({
+        periodType: dhis2PeriodType,
+        date: date ?? getTodayInCalendar({ calendar, timeZone }),
+        ...periodEngineOptions,
+    }).id;
+    const previousPeriodId = getLastNPeriodIds({
+        periodId: currentPeriodId,
+        count: 2,
+        ...periodEngineOptions,
+    })[0] ?? currentPeriodId;
+
+    dataElements.forEach(({ id, dataSetElements }) => {
+        const openFuturePeriods = (dataSetElements ?? [])
+            .map(({ dataSet }) => dataSet)
+            .filter(dataSet => toDhis2FixedPeriodType(dataSet?.periodType) === dhis2PeriodType)
+            .map(dataSet => dataSet?.openFuturePeriods ?? 0);
+
+        if (!openFuturePeriods.length) {
+            return;
+        }
+
+        const count = Math.max(...openFuturePeriods);
+        latestOpenPeriodIds.set(
+            id,
+            count > 0
+                ? getNextPeriodIds({ periodId: previousPeriodId, count, ...periodEngineOptions }).at(-1) ?? previousPeriodId
+                : previousPeriodId,
+        );
+    });
+
+    return latestOpenPeriodIds;
+};
+
 export const buildClearDataValues = ({
     dataElementIds,
     orgUnitIds,
@@ -232,6 +317,7 @@ export const buildClearDataValues = ({
     periodType,
     calendar,
     locale,
+    latestOpenPeriodIdByDataElement,
 }: BuildClearDataValuesOptions): PredictionClearDataValue[] => {
     const clearPeriodIds = buildClearPeriodIds({
         forecastPeriodIds,
@@ -253,9 +339,18 @@ export const buildClearDataValues = ({
     const selectedOrgUnitIds = deduplicateIds(orgUnitIds);
 
     return selectedDataElementIds.flatMap((dataElement) => {
-        const periodIds = dataElement === endemicThresholdId
+        const windowPeriodIds = dataElement === endemicThresholdId
             ? thresholdClearPeriodIds
             : clearPeriodIds;
+        const latestOpenPeriodId = latestOpenPeriodIdByDataElement?.get(dataElement);
+        const periodIds = latestOpenPeriodId
+            ? windowPeriodIds.filter(period => comparePeriodIds({
+                    a: period,
+                    b: latestOpenPeriodId,
+                    calendar: calendar ?? DEFAULT_DHIS2_CALENDAR,
+                    locale,
+                }) <= 0)
+            : windowPeriodIds;
 
         return selectedOrgUnitIds.flatMap(orgUnit => (
             periodIds.map(period => ({

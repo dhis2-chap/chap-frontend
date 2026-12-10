@@ -4,6 +4,7 @@ import {
     buildClearDataValues,
     buildClearPeriodIds,
     getEndemicThresholdPeriodIds,
+    getLatestOpenPeriodIdByDataElement,
     getSelectedOutputDataElementIds,
     transformEndemicThresholdsToDataValues,
     transformPredictionEntriesToDataValues,
@@ -146,6 +147,51 @@ describe('predictionImportDataValues', () => {
             orgUnit: 'ou-a',
             period: '202505',
         });
+    });
+
+    it('leaves periods after the latest open period out of the clear', () => {
+        const dataValues = buildClearDataValues({
+            dataElementIds: ['de-a', 'de-b'],
+            orgUnitIds: ['ou-a'],
+            forecastPeriodIds: ['202605'],
+            periodType: 'MONTH',
+            latestOpenPeriodIdByDataElement: new Map([['de-a', '202607']]),
+        });
+
+        const deAPeriods = dataValues.filter(({ dataElement }) => dataElement === 'de-a').map(({ period }) => period);
+        expect(deAPeriods[0]).toBe('202505');
+        expect(deAPeriods.at(-1)).toBe('202607');
+        expect(deAPeriods).toHaveLength(15);
+        expect(dataValues.filter(({ dataElement }) => dataElement === 'de-b')).toHaveLength(25);
+    });
+
+    it('finds the latest open period from the data sets\' open future periods', () => {
+        const latest = getLatestOpenPeriodIdByDataElement({
+            dataElements: [
+                {
+                    id: 'de-weekly',
+                    dataSetElements: [
+                        { dataSet: { periodType: 'Weekly', openFuturePeriods: 15 } },
+                        { dataSet: { periodType: 'Weekly', openFuturePeriods: 4 } },
+                        { dataSet: { periodType: 'Monthly', openFuturePeriods: 60 } },
+                    ],
+                },
+                {
+                    id: 'de-closed',
+                    dataSetElements: [{ dataSet: { periodType: 'Weekly', openFuturePeriods: 0 } }],
+                },
+                { id: 'de-monthly-only', dataSetElements: [{ dataSet: { periodType: 'Monthly', openFuturePeriods: 3 } }] },
+                { id: 'de-no-data-set', dataSetElements: [] },
+            ],
+            periodType: 'WEEK',
+            date: '2026-12-10',
+        });
+
+        // 2026-12-10 is in 2026W50; DHIS2 counts from the period before it.
+        expect(latest.get('de-weekly')).toBe('2027W11');
+        expect(latest.get('de-closed')).toBe('2026W49');
+        expect(latest.has('de-monthly-only')).toBe(false);
+        expect(latest.has('de-no-data-set')).toBe(false);
     });
 
     it('collects deduplicated endemic threshold period ids including periods without values', () => {
