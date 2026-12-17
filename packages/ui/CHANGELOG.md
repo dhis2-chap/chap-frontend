@@ -1,5 +1,11 @@
 # @dhis2-chap/ui
 
+## 7.9.0
+
+### Patch Changes
+
+-   @dhis2-chap/core@7.9.0
+
 ## 7.8.0
 
 ### Patch Changes
