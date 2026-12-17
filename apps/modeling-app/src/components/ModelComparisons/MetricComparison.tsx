@@ -1,21 +1,20 @@
 import cx from 'classnames';
 import i18n from '@dhis2/d2-i18n';
 import { Tooltip } from '@dhis2/ui';
-import type { LeaderboardBacktestRead, MetricInfo, ReferenceModelResult } from '@dhis2-chap/ui';
+import type { MetricInfo, ReferenceModelResult } from '@dhis2-chap/ui';
 import { formatComparison, formatScore, getComparisonGuidance } from '../PageContent/EvaluationDetails/EvaluationMetricsWidget/metricCatalog';
-import { getComparisonValue, referenceName } from './referenceModels';
+import { referenceName } from './referenceModels';
 import styles from './ModelComparisons.module.css';
 
 type Props = {
-    metricId: string;
     metric?: MetricInfo;
     reference?: ReferenceModelResult;
-    run?: LeaderboardBacktestRead;
+    /* Positive means better than the reference. */
+    value?: number;
+    referenceScore?: number;
 };
 
-export const MetricComparison = ({ metricId, metric, reference, run }: Props) => {
-    const value = getComparisonValue(run, reference, metricId);
-    const referenceScore = reference?.aggregateMetrics?.[metricId];
+export const MetricComparison = ({ metric, reference, value, referenceScore }: Props) => {
     if (!reference || value === undefined || referenceScore == null) return null;
 
     return (

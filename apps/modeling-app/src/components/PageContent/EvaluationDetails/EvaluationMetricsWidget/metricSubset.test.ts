@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { aggregateMetricCells, getMetricCellOptions, parseMetricCells } from './metricSubset';
+import type { MetricInfo } from '@dhis2-chap/ui';
+import { aggregateMetricCells, compareScores, getMetricCellOptions, parseMetricCells } from './metricSubset';
 
 /* The shape of GET /v1/crud/metric/csv, with one cell Chap Core could not score. */
 const CSV = `metric_id,location,time_period,horizon_distance,metric
@@ -30,5 +31,17 @@ describe('metric subsets', () => {
         expect(getMetricCellOptions(cells)).toEqual({ orgUnitIds: ['ouA', 'ouB'], periodIds: ['202301', '202302'] });
         expect(getMetricCellOptions(parseMetricCells('metric_id,location,time_period,metric\nmae,ou,2023W10,1\nmae,ou,2023W9,1')).periodIds)
             .toEqual(['2023W9', '2023W10']);
+    });
+
+    it('compares with a reference model the way Chap Core does, positive meaning better', () => {
+        const metric = (comparisonOp: string, optimizationDirection?: string, target?: number, targetBehavior?: string) =>
+            ({ id: 'm', displayName: 'M', sortOrder: 0, isSelected: true, comparisonOp, optimizationDirection, target, targetBehavior }) as MetricInfo;
+        expect(compareScores(30, 40, metric('skill_ratio', 'minimize'))).toBeCloseTo(0.25);
+        expect(compareScores(30, 20, metric('skill_ratio', 'maximize'))).toBeCloseTo(0.5);
+        expect(compareScores(30, 0, metric('skill_ratio', 'minimize'))).toBeUndefined();
+        expect(compareScores(30, 40, metric('difference', 'minimize'))).toBe(10);
+        expect(compareScores(0.6, 0.5, metric('target_distance', undefined, 0.8, 'closest'))).toBeCloseTo(0.1);
+        expect(compareScores(0.9, 0.7, metric('target_distance', undefined, 0.8, 'at_least'))).toBeCloseTo(0.1);
+        expect(compareScores(30, undefined, metric('skill_ratio', 'minimize'))).toBeUndefined();
     });
 });

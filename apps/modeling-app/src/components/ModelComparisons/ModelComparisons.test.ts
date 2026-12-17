@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest';
 import type { BacktestSpecificationRead, LeaderboardBacktestRead, MetricInfo, ReferenceModelResult } from '@dhis2-chap/ui';
 import { MetricComparison } from './MetricComparison';
 import { ReferenceModelSelector } from './ReferenceModelSelector';
-import { getReferenceModels, getSelectedReference } from './referenceModels';
+import { getComparisonValue, getReferenceModels, getSelectedReference } from './referenceModels';
 
 vi.mock('@/components/Learn', () => ({
     LearnLink: () => null,
@@ -25,7 +25,7 @@ const metric = { id: 'crps', comparisonOp: 'skill_ratio', comparisonDescription:
 const run = { id: 42, datasetId: 1, modelId: 'model', dataset: { id: 1, name: 'Dataset' }, configuredModel: null, specificationId: 8, aggregateMetrics: { crps: 1.93 }, comparisons: [{ configuredModelId: 59, values: { crps: 0.76 } }] } as LeaderboardBacktestRead;
 
 const render = (props: Partial<Parameters<typeof MetricComparison>[0]>) =>
-    renderToStaticMarkup(createElement(MetricComparison, { metricId: 'crps', metric, reference: baseline, run, ...props }));
+    renderToStaticMarkup(createElement(MetricComparison, { metric, reference: baseline, value: 0.76, referenceScore: 8.07, ...props }));
 
 it('shows a skill ratio as a percentage and other comparisons in the metric units', () => {
     expect(render({})).toContain('title="Relative improvement over Global median. +20% means 20% better than it, -20% means 20% worse."');
@@ -34,10 +34,16 @@ it('shows a skill ratio as a percentage and other comparisons in the metric unit
 });
 
 it('renders nothing without a comparison value', () => {
-    expect(render({ run: { ...run, comparisons: [{ configuredModelId: 59, values: { crps: null } }] } })).toBe('');
-    expect(render({ run: { ...run, comparisons: [] } })).toBe('');
-    expect(render({ reference: comparison })).toBe('');
+    expect(render({ value: undefined })).toBe('');
+    expect(render({ referenceScore: undefined })).toBe('');
     expect(render({ reference: undefined })).toBe('');
+});
+
+it('reads the comparison Chap Core made with the selected reference', () => {
+    expect(getComparisonValue(run, baseline, 'crps')).toBe(0.76);
+    expect(getComparisonValue({ ...run, comparisons: [{ configuredModelId: 59, values: { crps: null } }] }, baseline, 'crps')).toBeUndefined();
+    expect(getComparisonValue({ ...run, comparisons: [] }, baseline, 'crps')).toBeUndefined();
+    expect(getComparisonValue(run, comparison, 'crps')).toBeUndefined();
 });
 
 it('explains a baseline that has not produced scores', () => {

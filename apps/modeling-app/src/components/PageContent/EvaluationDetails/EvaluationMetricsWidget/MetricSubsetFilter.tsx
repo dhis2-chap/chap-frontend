@@ -8,23 +8,32 @@ import { useOrgUnitsById } from '@/hooks/useOrgUnitsById';
 import { aggregateMetricCells, getMetricCellOptions, parseMetricCells } from './metricSubset';
 import styles from './EvaluationMetricsWidget.module.css';
 
-/* The scores of every forecast are loaded only once the filter is opened, since Chap Core computes them on request. */
-export const useMetricSubset = (evaluationId: number) => {
+export const useMetricCells = (evaluationId: number | undefined, enabled: boolean) => useQuery({
+    queryKey: ['evaluation-metric-cells', evaluationId],
+    queryFn: async () => parseMetricCells(await MetricsService.getMetricsCsvV1CrudMetricCsvGet(evaluationId!)),
+    enabled: enabled && evaluationId != null,
+    staleTime: Infinity,
+    retry: 0,
+    refetchOnWindowFocus: false,
+});
+
+/* The scores of every forecast are loaded only once the filter is opened, since Chap Core computes them on request.
+   The reference model's are loaded too, so a subset is compared with the same subset of its forecasts. */
+export const useMetricSubset = (evaluationId: number, referenceEvaluationId?: number) => {
     const [isOpen, setIsOpen] = useState(false);
     const [orgUnitIds, setOrgUnitIds] = useState<string[]>([]);
     const [periodIds, setPeriodIds] = useState<string[]>([]);
-    const cells = useQuery({
-        queryKey: ['evaluation-metric-cells', evaluationId],
-        queryFn: async () => parseMetricCells(await MetricsService.getMetricsCsvV1CrudMetricCsvGet(evaluationId)),
-        enabled: isOpen,
-        staleTime: Infinity,
-        retry: 0,
-        refetchOnWindowFocus: false,
-    });
-    const metrics = useMemo(() => {
-        if (!isOpen || !cells.data || (orgUnitIds.length === 0 && periodIds.length === 0)) return undefined;
-        return aggregateMetricCells(cells.data, orgUnitIds, periodIds);
-    }, [isOpen, cells.data, orgUnitIds, periodIds]);
+    const cells = useMetricCells(evaluationId, isOpen);
+    const referenceCells = useMetricCells(referenceEvaluationId, isOpen);
+    const isFiltered = isOpen && (orgUnitIds.length > 0 || periodIds.length > 0);
+    const metrics = useMemo(
+        () => (isFiltered && cells.data ? aggregateMetricCells(cells.data, orgUnitIds, periodIds) : undefined),
+        [isFiltered, cells.data, orgUnitIds, periodIds],
+    );
+    const referenceMetrics = useMemo(
+        () => (isFiltered && referenceCells.data ? aggregateMetricCells(referenceCells.data, orgUnitIds, periodIds) : undefined),
+        [isFiltered, referenceCells.data, orgUnitIds, periodIds],
+    );
 
     const toggle = () => {
         setIsOpen(!isOpen);
@@ -32,7 +41,7 @@ export const useMetricSubset = (evaluationId: number) => {
         setPeriodIds([]);
     };
 
-    return { isOpen, toggle, cells, orgUnitIds, setOrgUnitIds, periodIds, setPeriodIds, metrics };
+    return { isOpen, toggle, cells, referenceCells, orgUnitIds, setOrgUnitIds, periodIds, setPeriodIds, metrics, referenceMetrics };
 };
 
 type Props = {

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import cx from 'classnames';
 import i18n from '@dhis2/d2-i18n';
 import { useQuery } from '@tanstack/react-query';
-import { LeaderboardBacktestRead, MetricInfo, ReferenceModelResult, TargetBehavior, VisualizationsService, Widget } from '@dhis2-chap/ui';
+import { MetricInfo, ReferenceModelResult, TargetBehavior, VisualizationsService, Widget } from '@dhis2-chap/ui';
 import { Button } from '@dhis2/ui';
 import { useBacktestSpecification } from '@/pages/BenchmarksPage/useBacktestSpecification';
 import { ChapErrorNotice } from '@/components/ChapErrorNotice';
@@ -10,7 +10,7 @@ import { LearnLink } from '@/components/Learn';
 import { MetricInfoIcon } from '@/components/MetricInfoIcon/MetricInfoIcon';
 import { ReferenceModelSelector } from '@/components/ModelComparisons/ReferenceModelSelector';
 import { MetricComparison } from '@/components/ModelComparisons/MetricComparison';
-import { useReferenceModel } from '@/components/ModelComparisons/referenceModels';
+import { getComparisonValue, referenceName, useReferenceModel } from '@/components/ModelComparisons/referenceModels';
 import {
     HEADLINE_METRIC_IDS,
     HIDDEN_METRIC_IDS,
@@ -20,6 +20,7 @@ import {
     prettifyMetricId,
     sortMetricIds,
 } from './metricCatalog';
+import { compareScores } from './metricSubset';
 import { MetricSubsetFilter, useMetricSubset } from './MetricSubsetFilter';
 import styles from './EvaluationMetricsWidget.module.css';
 
@@ -39,10 +40,11 @@ type MetricRowProps = {
     score: number;
     info?: MetricInfo;
     reference?: ReferenceModelResult;
-    run?: LeaderboardBacktestRead;
+    comparison?: number;
+    referenceScore?: number;
 };
 
-const MetricRow = ({ metricId, score, info, reference, run }: MetricRowProps) => {
+const MetricRow = ({ metricId, score, info, reference, comparison, referenceScore }: MetricRowProps) => {
     const target = info?.target;
     const label = info?.displayName?.trim() || prettifyMetricId(metricId);
     /* The tolerance is an absolute distance, so a zero target on a raw-unit metric like peak value difference would flag a miss of 0.15 cases. */
@@ -66,7 +68,7 @@ const MetricRow = ({ metricId, score, info, reference, run }: MetricRowProps) =>
                         {i18n.t('target {{target}}', { target: formatTarget(target) })}
                     </span>
                 )}
-                <MetricComparison metricId={metricId} metric={info} reference={reference} run={run} />
+                <MetricComparison metric={info} reference={reference} value={comparison} referenceScore={referenceScore} />
             </span>
         </div>
     );
@@ -74,14 +76,14 @@ const MetricRow = ({ metricId, score, info, reference, run }: MetricRowProps) =>
 
 export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics }: Props) => {
     const [expanded, setExpanded] = useState(false);
-    const subset = useMetricSubset(evaluationId);
+    // Include archived and comparison models so every evaluation gets its comparisons.
+    const specification = useBacktestSpecification(specificationId ?? 0, true, true);
+    const { references, reference, select } = useReferenceModel(specification.data);
+    const subset = useMetricSubset(evaluationId, reference?.backtestId ?? undefined);
     /* A metric Chap Core does not score per org unit and period, like org unit ranking, shows as not available for a subset. */
     const shownMetrics = subset.metrics
         ? Object.fromEntries(Object.keys(metrics ?? {}).map(metricId => [metricId, subset.metrics?.[metricId] ?? NaN]))
         : metrics;
-    // Include archived and comparison models so every evaluation gets its comparisons.
-    const specification = useBacktestSpecification(specificationId ?? 0, true, true);
-    const { references, reference, select } = useReferenceModel(specification.data);
     const run = specification.data?.backtests.find(item => item.id === evaluationId);
     // Chap Core lists reference runs under baselines, not backtests, so a reference model's own evaluation has nothing to compare with.
     const isReferenceRun = references.some(item => item.backtestId === evaluationId);
@@ -105,6 +107,14 @@ export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics
     const collapsedIds = defaultIds.length > 0 ? defaultIds : visibleIds.slice(0, HEADLINE_METRIC_IDS.length);
     const shownIds = expanded ? visibleIds : collapsedIds;
     const hiddenCount = visibleIds.length - shownIds.length;
+    /* Chap Core compares the whole evaluation; a subset is compared here with the same subset of the reference model's forecasts. */
+    const getComparison = (metricId: string) => {
+        if (!subset.metrics) {
+            return { comparison: getComparisonValue(run, reference, metricId), referenceScore: reference?.aggregateMetrics?.[metricId] };
+        }
+        const referenceScore = subset.referenceMetrics?.[metricId];
+        return { comparison: compareScores(subset.metrics[metricId], referenceScore, metricInfoById.get(metricId)), referenceScore };
+    };
 
     return (
         <Widget
@@ -138,13 +148,18 @@ export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics
                         {specification.isError && (
                             <ChapErrorNotice error={specification.error} title={i18n.t('Could not load comparisons')} />
                         )}
-                        {/* Comparisons with a reference model cover every org unit and period, so a subset hides them. */}
-                        {specification.data?.baselines !== undefined && !isReferenceRun && !subset.metrics && (
+                        {specification.data?.baselines !== undefined && !isReferenceRun && (
                             <ReferenceModelSelector
                                 showLearnLink
                                 references={references}
                                 reference={reference}
                                 onSelect={select}
+                            />
+                        )}
+                        {subset.referenceCells.isError && reference && (
+                            <ChapErrorNotice
+                                error={subset.referenceCells.error as Error}
+                                title={i18n.t('Could not load the scores of {{reference}} per organisation unit and period', { reference: referenceName(reference), interpolation: { escapeValue: false } })}
                             />
                         )}
                         <div className={styles.rows}>
@@ -154,8 +169,8 @@ export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics
                                     metricId={metricId}
                                     info={metricInfoById.get(metricId)}
                                     score={(shownMetrics ?? {})[metricId]}
-                                    reference={subset.metrics ? undefined : reference}
-                                    run={run}
+                                    reference={reference}
+                                    {...getComparison(metricId)}
                                 />
                             ))}
                         </div>

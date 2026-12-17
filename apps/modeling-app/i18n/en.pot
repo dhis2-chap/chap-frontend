@@ -18231,6 +18231,9 @@ msgstr "Filter by organisation unit or period"
 msgid "Could not load comparisons"
 msgstr "Could not load comparisons"
 
+msgid "Could not load the scores of {{reference}} per organisation unit and period"
+msgstr "Could not load the scores of {{reference}} per organisation unit and period"
+
 msgid "Show fewer metrics"
 msgstr "Show fewer metrics"
 

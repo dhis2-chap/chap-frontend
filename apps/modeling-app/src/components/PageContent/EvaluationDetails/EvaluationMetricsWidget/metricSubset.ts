@@ -1,3 +1,5 @@
+import type { MetricInfo } from '@dhis2-chap/ui';
+
 /* One row of Chap Core's metric export: a metric's score for one forecast of one org unit and period. */
 export type MetricCell = {
     metricId: string;
@@ -53,4 +55,24 @@ export const aggregateMetricCells = (cells: MetricCell[], orgUnitIds: string[], 
         const mean = sum / count;
         return [metricId, ROOT_MEAN_SQUARE_METRIC_IDS.includes(metricId) ? Math.sqrt(mean) : mean];
     }));
+};
+
+const distanceToTarget = (score: number, target: number, behavior: MetricInfo['targetBehavior']) => (
+    behavior === 'at_least' ? Math.max(target - score, 0) : Math.abs(score - target)
+);
+
+/* A score compared with a reference model's score, with the metric's comparison operator as Chap Core defines it. Positive is better; undefined without a comparison. */
+export const compareScores = (score: number | undefined, referenceScore: number | undefined, metric?: MetricInfo) => {
+    if (score === undefined || referenceScore === undefined || !Number.isFinite(score) || !Number.isFinite(referenceScore) || !metric) return undefined;
+    const minimize = metric.optimizationDirection === 'minimize';
+    const maximize = metric.optimizationDirection === 'maximize';
+    let value: number | undefined;
+    if (metric.comparisonOp === 'skill_ratio' && referenceScore !== 0) {
+        value = minimize ? 1 - score / referenceScore : maximize ? score / referenceScore - 1 : undefined;
+    } else if (metric.comparisonOp === 'difference') {
+        value = minimize ? referenceScore - score : maximize ? score - referenceScore : undefined;
+    } else if (metric.comparisonOp === 'target_distance' && metric.target != null) {
+        value = distanceToTarget(referenceScore, metric.target, metric.targetBehavior) - distanceToTarget(score, metric.target, metric.targetBehavior);
+    }
+    return value !== undefined && Number.isFinite(value) ? value : undefined;
 };
