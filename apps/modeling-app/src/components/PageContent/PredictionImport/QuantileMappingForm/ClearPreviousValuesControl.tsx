@@ -1,5 +1,5 @@
 import i18n from '@dhis2/d2-i18n';
-import { Checkbox } from '@dhis2/ui';
+import { CheckboxField } from '@dhis2/ui';
 import { ConditionalTooltip } from '@/components/ConditionalTooltip';
 import styles from './QuantileMappingForm.module.css';
 
@@ -22,8 +22,9 @@ export const ClearPreviousValuesControl = ({
             content={i18n.t('Requires data value delete authority.')}
         >
             <span className={styles.clearPreviousValuesTooltipTarget}>
-                <Checkbox
+                <CheckboxField
                     label={i18n.t('Clear previous values')}
+                    helpText={i18n.t('Importing already replaces the values for the forecast periods. Clearing also deletes values left by earlier runs, from a year before to a year after the forecast.')}
                     name="clearPreviousValues"
                     checked={checked}
                     onChange={onChange}
