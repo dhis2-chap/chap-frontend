@@ -24,3 +24,19 @@
     min-inline-size: 0;
     inline-size: 100%;
 }
+
+.body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.6rem;
+}
+
+.body > .comparionBoxSideBySide {
+    flex: 1 1 640px;
+    inline-size: auto;
+    min-inline-size: 0;
+}
+
+.aside {
+    flex: 0 1 260px;
+}

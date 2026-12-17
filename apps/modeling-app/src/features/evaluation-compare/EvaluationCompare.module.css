@@ -154,8 +154,7 @@
     margin-block-end: 0;
 }
 
+/* Inside another page the slider sticks to the bottom of the window only while the comparison is in view. */
 .inline .footerSlider {
-    position: static;
-    inline-size: 100%;
-    min-inline-size: 0;
+    position: sticky;
 }

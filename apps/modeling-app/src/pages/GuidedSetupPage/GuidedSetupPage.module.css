@@ -173,6 +173,11 @@ a.stepperLink:hover {
     padding: var(--spacers-dp24);
 }
 
+/* overflow: hidden on the card keeps sticky content, like the split period slider, from sticking to the window; clip does not. */
+.card.stickyContent {
+    overflow: clip;
+}
+
 .sectionHeader {
     display: flex;
     align-items: flex-start;

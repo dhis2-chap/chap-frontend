@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-17T09:56:18.730Z\n"
-"PO-Revision-Date: 2026-12-17T09:56:18.731Z\n"
+"POT-Creation-Date: 2026-12-17T10:16:18.067Z\n"
+"PO-Revision-Date: 2026-12-17T10:16:18.068Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -16986,6 +16986,18 @@ msgstr ""
 "How chap-core is built, and how to add a metric, an evaluation plot or a "
 "threshold strategy."
 
+msgid "Left"
+msgstr "Left"
+
+msgid "Right"
+msgstr "Right"
+
+msgid "Better score of the two"
+msgstr "Better score of the two"
+
+msgid "All splits"
+msgstr "All splits"
+
 msgid "Compare with"
 msgstr "Compare with"
 
@@ -18212,17 +18224,45 @@ msgstr "target {{target}}"
 msgid "No metrics available for this evaluation."
 msgstr "No metrics available for this evaluation."
 
+msgid ""
+"Scores aggregated across the selected organisation units and forecast "
+"periods."
+msgstr ""
+"Scores aggregated across the selected organisation units and forecast "
+"periods."
+
 msgid "Scores aggregated across all evaluation splits and organisation units."
 msgstr "Scores aggregated across all evaluation splits and organisation units."
 
+msgid "Show all organisation units and periods"
+msgstr "Show all organisation units and periods"
+
+msgid "Filter by organisation unit or period"
+msgstr "Filter by organisation unit or period"
+
 msgid "Could not load comparisons"
 msgstr "Could not load comparisons"
+
+msgid "Could not load the scores of {{reference}} per organisation unit and period"
+msgstr "Could not load the scores of {{reference}} per organisation unit and period"
 
 msgid "Show fewer metrics"
 msgstr "Show fewer metrics"
 
 msgid "Show all metrics"
 msgstr "Show all metrics"
+
+msgid "Could not load the scores per organisation unit and period"
+msgstr "Could not load the scores per organisation unit and period"
+
+msgid "All organisation units"
+msgstr "All organisation units"
+
+msgid "All periods"
+msgstr "All periods"
+
+msgid "No periods match your search"
+msgstr "No periods match your search"
 
 msgid ""
 "Relative improvement over {{reference}}. +20% means 20% better than it, "
