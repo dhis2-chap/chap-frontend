@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-17T08:58:43.281Z\n"
-"PO-Revision-Date: 2026-12-17T08:58:43.281Z\n"
+"POT-Creation-Date: 2026-12-17T09:42:09.037Z\n"
+"PO-Revision-Date: 2026-12-17T09:42:09.038Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -16995,12 +16995,6 @@ msgstr "Right"
 msgid "Better score of the two"
 msgstr "Better score of the two"
 
-msgid "Could not load the scores per organisation unit and period"
-msgstr "Could not load the scores per organisation unit and period"
-
-msgid "Split shown"
-msgstr "Split shown"
-
 msgid "All splits"
 msgstr "All splits"
 
@@ -18257,6 +18251,9 @@ msgstr "Show fewer metrics"
 
 msgid "Show all metrics"
 msgstr "Show all metrics"
+
+msgid "Could not load the scores per organisation unit and period"
+msgstr "Could not load the scores per organisation unit and period"
 
 msgid "All organisation units"
 msgstr "All organisation units"

@@ -81,12 +81,22 @@ export const compareScores = (score: number | undefined, referenceScore: number 
     return value !== undefined && Number.isFinite(value) ? value : undefined;
 };
 
-/* Two evaluations scored over the same org units and the forecast periods both have, so neither is scored on forecasts the other lacks. */
-export const aggregateSameForecasts = (cells: MetricCell[], otherCells: MetricCell[], orgUnitIds: string[]) => {
+export const groupByOrgUnit = (cells: MetricCell[]) => {
+    const groups = new Map<string, MetricCell[]>();
+    cells.forEach((cell) => {
+        const group = groups.get(cell.orgUnit);
+        if (group) group.push(cell);
+        else groups.set(cell.orgUnit, [cell]);
+    });
+    return groups;
+};
+
+/* Two evaluations scored over only the periods both forecast, so neither is scored on forecasts the other lacks. */
+export const aggregateSameForecasts = (cells: MetricCell[], otherCells: MetricCell[]) => {
     const otherPeriods = new Set(otherCells.map(cell => cell.period));
     const periodIds = getMetricCellOptions(cells).periodIds.filter(periodId => otherPeriods.has(periodId));
     if (periodIds.length === 0) return [{}, {}];
-    return [aggregateMetricCells(cells, orgUnitIds, periodIds), aggregateMetricCells(otherCells, orgUnitIds, periodIds)];
+    return [aggregateMetricCells(cells, [], periodIds), aggregateMetricCells(otherCells, [], periodIds)];
 };
 
 /* The forecasts made at one split: the split period at horizon 1, the period after it at horizon 2, and so on. */

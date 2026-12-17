@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MetricInfo } from '@dhis2-chap/ui';
-import { aggregateMetricCells, aggregateSameForecasts, compareScores, getSplitCells, getMetricCellOptions, parseMetricCells } from './metricSubset';
+import { aggregateMetricCells, aggregateSameForecasts, compareScores, getSplitCells, getMetricCellOptions, groupByOrgUnit, parseMetricCells } from './metricSubset';
 
 /* The shape of GET /v1/crud/metric/csv, with one cell Chap Core could not score. */
 const CSV = `metric_id,location,time_period,horizon_distance,metric
@@ -45,11 +45,11 @@ describe('metric subsets', () => {
         expect(compareScores(30, undefined, metric('skill_ratio', 'minimize'))).toBeUndefined();
     });
 
-    it('scores two evaluations on the same org units and only the periods both forecast', () => {
+    it('scores two evaluations of an org unit on only the periods both forecast', () => {
         const other = parseMetricCells('metric_id,location,time_period,metric\nmae,ouA,202301,10\nmae,ouA,202303,20\nmae,ouB,202301,30');
-        expect(aggregateSameForecasts(cells, other, ['ouA'])).toEqual([{ mae: 2, rmse: 3 }, { mae: 10 }]);
-        expect(aggregateSameForecasts(cells, other, [])).toEqual([{ mae: 4, rmse: Math.sqrt(12.5) }, { mae: 20 }]);
-        expect(aggregateSameForecasts(cells, parseMetricCells('metric_id,location,time_period,metric\nmae,ouA,202305,1'), [])).toEqual([{}, {}]);
+        expect(aggregateSameForecasts(groupByOrgUnit(cells).get('ouA')!, groupByOrgUnit(other).get('ouA')!)).toEqual([{ mae: 2, rmse: 3 }, { mae: 10 }]);
+        expect(aggregateSameForecasts(cells, other)).toEqual([{ mae: 4, rmse: Math.sqrt(12.5) }, { mae: 20 }]);
+        expect(aggregateSameForecasts(cells, parseMetricCells('metric_id,location,time_period,metric\nmae,ouA,202305,1'))).toEqual([{}, {}]);
     });
 
     it('keeps the forecasts made at one split, matching each horizon to its period', () => {

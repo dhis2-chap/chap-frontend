@@ -1,24 +1,14 @@
 import { useMemo, useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
-import { useQuery } from '@tanstack/react-query';
 import { CircularLoader, MultiSelectField, MultiSelectOption } from '@dhis2/ui';
-import { getPeriodNameFromId, MetricsService } from '@dhis2-chap/ui';
+import { getPeriodNameFromId } from '@dhis2-chap/ui';
 import { ChapErrorNotice } from '@/components/ChapErrorNotice';
 import { useOrgUnitsById } from '@/hooks/useOrgUnitsById';
-import { aggregateMetricCells, getMetricCellOptions, parseMetricCells } from './metricSubset';
+import { aggregateMetricCells, getMetricCellOptions } from './metricSubset';
+import { useMetricCells } from './useMetricData';
 import styles from './EvaluationMetricsWidget.module.css';
 
-export const useMetricCells = (evaluationId: number | undefined, enabled: boolean) => useQuery({
-    queryKey: ['evaluation-metric-cells', evaluationId],
-    queryFn: async () => parseMetricCells(await MetricsService.getMetricsCsvV1CrudMetricCsvGet(evaluationId!)),
-    enabled: enabled && evaluationId != null,
-    staleTime: Infinity,
-    retry: 0,
-    refetchOnWindowFocus: false,
-});
-
-/* The scores of every forecast are loaded only once the filter is opened, since Chap Core computes them on request.
-   The reference model's are loaded too, so a subset is compared with the same subset of its forecasts. */
+/* Loads the scores of every forecast once the filter is opened, the reference model's too, to compare the same subset. */
 export const useMetricSubset = (evaluationId: number, referenceEvaluationId?: number) => {
     const [isOpen, setIsOpen] = useState(false);
     const [orgUnitIds, setOrgUnitIds] = useState<string[]>([]);

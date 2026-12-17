@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import cx from 'classnames';
 import i18n from '@dhis2/d2-i18n';
-import { useQuery } from '@tanstack/react-query';
-import { MetricInfo, ReferenceModelResult, TargetBehavior, VisualizationsService, Widget } from '@dhis2-chap/ui';
+import { MetricInfo, ReferenceModelResult, TargetBehavior, Widget } from '@dhis2-chap/ui';
 import { Button } from '@dhis2/ui';
 import { useBacktestSpecification } from '@/pages/BenchmarksPage/useBacktestSpecification';
 import { ChapErrorNotice } from '@/components/ChapErrorNotice';
@@ -22,6 +21,7 @@ import {
 } from './metricCatalog';
 import { compareScores } from './metricSubset';
 import { MetricSubsetFilter, useMetricSubset } from './MetricSubsetFilter';
+import { useMetricCatalog } from './useMetricData';
 import styles from './EvaluationMetricsWidget.module.css';
 
 type Props = {
@@ -87,14 +87,10 @@ export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics
     const run = specification.data?.backtests.find(item => item.id === evaluationId);
     // Chap Core lists reference runs under baselines, not backtests, so a reference model's own evaluation has nothing to compare with.
     const isReferenceRun = references.some(item => item.backtestId === evaluationId);
-    const { data: fallbackCatalog } = useQuery({
-        queryKey: ['evaluation-metric-catalog', evaluationId],
-        queryFn: () => VisualizationsService.getAvailableMetricsV1VisualizationMetricsBacktestIdGet(evaluationId),
-        enabled: Object.keys(metrics ?? {}).length > 0 && !specification.isInitialLoading && !specification.data?.metrics,
-        staleTime: 5 * 60 * 1000,
-        retry: 0,
-        refetchOnWindowFocus: false,
-    });
+    const { data: fallbackCatalog } = useMetricCatalog(
+        evaluationId,
+        Object.keys(metrics ?? {}).length > 0 && !specification.isInitialLoading && !specification.data?.metrics,
+    );
     const metricCatalog = specification.data?.metrics ?? fallbackCatalog;
     const metricInfoById = new Map(metricCatalog?.map(info => [info.id, info]));
 

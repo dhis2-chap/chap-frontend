@@ -29,6 +29,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ID_MAIN_LAYOUT } from '../../components/layout/Layout';
 import { shouldIgnoreHotkey } from './shouldIgnoreHotkey';
 import { OrgUnitScores, useComparedScores } from '../../components/ModelComparisons/OrgUnitScores';
+import { ChapErrorNotice } from '../../components/ChapErrorNotice';
 
 const MAX_SELECTED_ORG_UNITS = 10;
 
@@ -308,6 +309,9 @@ export const EvaluationCompare = ({ runs, inline = false }: { runs?: BacktestRea
                     {error.message}
                 </NoticeBox>
             )}
+            {scores.error && (
+                <ChapErrorNotice error={scores.error} title={i18n.t('Could not load the scores per organisation unit and period')} />
+            )}
             <div>
                 {combined.viewData.length > 0 && (
                     <ComparisonPlotList
@@ -322,7 +326,7 @@ export const EvaluationCompare = ({ runs, inline = false }: { runs?: BacktestRea
                     />
                 )}
             </div>
-            {/* After the plots, so that inline it can stick to the bottom of the window while the plots are in view. */}
+            {/* After the plots, so that inline it sticks to the bottom of the window while they are in view. */}
             {splitPeriods.length > 0 && periods.length > 0 && (
                 <div className={css.footerSlider}>
                     <SplitPeriodSlider

@@ -2,9 +2,8 @@ import { ReactNode, useCallback, useMemo, useState } from 'react';
 import cx from 'classnames';
 import i18n from '@dhis2/d2-i18n';
 import { Button, Checkbox, DataTable, DataTableBody, DataTableCell, DataTableColumnHeader, DataTableHead, DataTableRow, MenuItem, NoticeBox, SingleSelect, Tag, Tooltip, colors } from '@dhis2/ui';
-import { LeaderboardBacktestRead, BacktestSpecificationRead, VisualizationsService } from '@dhis2-chap/ui';
+import { LeaderboardBacktestRead, BacktestSpecificationRead } from '@dhis2-chap/ui';
 import { createColumnHelper, flexRender, getCoreRowModel, getSortedRowModel, SortingState, useReactTable } from '@tanstack/react-table';
-import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { saveAs } from 'file-saver';
 import { LearnLink } from '@/components/Learn';
@@ -13,6 +12,7 @@ import { useModels } from '../../hooks/useModels';
 import { getConfiguredModelName, isTunedConfiguration } from '../../utils/configuredModelName';
 import { benchmarkCsv, getBestRunIds, getMetricIds, metricSortKey } from './benchmarkUtils';
 import { formatComparison, getDefaultMetricIds, prettifyMetricId } from '../../components/PageContent/EvaluationDetails/EvaluationMetricsWidget/metricCatalog';
+import { useMetricCatalog } from '../../components/PageContent/EvaluationDetails/EvaluationMetricsWidget/useMetricData';
 import { MetricInfoIcon } from '../../components/MetricInfoIcon/MetricInfoIcon';
 import { getComparison, referenceLabel, referenceName, useReferenceModel } from '../../components/ModelComparisons/referenceModels';
 import { SelectionBiasSummary } from '../../components/SelectionBias/SelectionBiasSummary';
@@ -34,7 +34,7 @@ type Props = {
     title?: string;
     /* Shown in each row before View evaluation. Keep it stable between renders. */
     rowAction?: (run: LeaderboardBacktestRead) => ReactNode;
-    /* Opens the comparison of a run with the reference model or another run, where the table is shown, next to View evaluation. */
+    /* Opens the comparison of a run with the reference model or another run, where the table is shown. */
     onCompare?: (evaluationId: number, comparisonId?: number) => void;
     /* Marks the runs a prediction setup uses: a tag by the model name and a coloured row. */
     markInUse?: boolean;
@@ -65,12 +65,7 @@ export const BenchmarkTable = ({ specification, options, actions, title, rowActi
     const { backtests } = specification;
     const evaluationId = backtests[0]?.id;
     // Chap Core 2.6 lists the configured metrics with the specification; older versions need the catalog.
-    const catalog = useQuery({
-        queryKey: ['evaluation-metric-catalog', evaluationId],
-        queryFn: () => VisualizationsService.getAvailableMetricsV1VisualizationMetricsBacktestIdGet(evaluationId!),
-        enabled: evaluationId != null && !specification.metrics,
-        staleTime: 5 * 60 * 1000,
-    });
+    const catalog = useMetricCatalog(evaluationId, !specification.metrics);
     const metrics = specification.metrics ?? catalog.data;
     const [showAllMetrics, setShowAllMetrics] = useState(false);
     const allMetricIds = useMemo(() => getMetricIds(backtests, metrics), [backtests, metrics]);

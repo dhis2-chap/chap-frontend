@@ -9,7 +9,7 @@ interface ComparisonPlotProps {
     maxY?: number;
     zoomRange?: ZoomRange | null;
     onZoomChange?: (range: ZoomRange | null) => void;
-    /* Shown beside the plots, such as the org unit's scores. A stable function keeps the memoised plots from re-rendering. */
+    /* Shown beside the plots, such as the org unit's scores. */
     renderAside?: (orgUnitId: string) => ReactNode;
 }
 
