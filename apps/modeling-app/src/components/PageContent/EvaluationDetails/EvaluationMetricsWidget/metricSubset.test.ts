@@ -27,9 +27,9 @@ describe('metric subsets', () => {
         expect(aggregateMetricCells(cells, ['ouB'], ['202302'])).toEqual({});
     });
 
-    it('offers the org units and periods in chronological order, leaving out unscored cells', () => {
+    it('offers the org units and canonical periods in chronological order, leaving out unscored cells', () => {
         expect(getMetricCellOptions(cells)).toEqual({ orgUnitIds: ['ouA', 'ouB'], periodIds: ['202301', '202302'] });
-        expect(getMetricCellOptions(parseMetricCells('metric_id,location,time_period,metric\nmae,ou,2023W10,1\nmae,ou,2023W9,1')).periodIds)
+        expect(getMetricCellOptions(parseMetricCells('metric_id,location,time_period,metric\nmae,ou,2023W10,1\nmae,ou,2023W09,1')).periodIds)
             .toEqual(['2023W9', '2023W10']);
     });
 
@@ -45,10 +45,9 @@ describe('metric subsets', () => {
         expect(compareScores(30, undefined, metric('skill_ratio', 'minimize'))).toBeUndefined();
     });
 
-    it('scores two evaluations of an org unit on only the periods both forecast', () => {
-        const other = parseMetricCells('metric_id,location,time_period,metric\nmae,ouA,202301,10\nmae,ouA,202303,20\nmae,ouB,202301,30');
-        expect(aggregateSameForecasts(groupByOrgUnit(cells).get('ouA')!, groupByOrgUnit(other).get('ouA')!)).toEqual([{ mae: 2, rmse: 3 }, { mae: 10 }]);
-        expect(aggregateSameForecasts(cells, other)).toEqual([{ mae: 4, rmse: Math.sqrt(12.5) }, { mae: 20 }]);
+    it('scores two evaluations on only the forecasts both made, by metric, period and horizon', () => {
+        const other = parseMetricCells('metric_id,location,time_period,horizon_distance,metric\nmae,ouA,202301,1,10\nmae,ouA,202302,2,20');
+        expect(aggregateSameForecasts(groupByOrgUnit(cells).get('ouA')!, other)).toEqual([{ mae: 2 }, { mae: 10 }]);
         expect(aggregateSameForecasts(cells, parseMetricCells('metric_id,location,time_period,metric\nmae,ouA,202305,1'))).toEqual([{}, {}]);
     });
 

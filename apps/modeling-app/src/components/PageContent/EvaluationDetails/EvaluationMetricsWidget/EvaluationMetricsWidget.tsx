@@ -9,7 +9,7 @@ import { LearnLink } from '@/components/Learn';
 import { MetricInfoIcon } from '@/components/MetricInfoIcon/MetricInfoIcon';
 import { ReferenceModelSelector } from '@/components/ModelComparisons/ReferenceModelSelector';
 import { MetricComparison } from '@/components/ModelComparisons/MetricComparison';
-import { getComparisonValue, referenceName, useReferenceModel } from '@/components/ModelComparisons/referenceModels';
+import { getComparison, getComparisonValue, referenceName, useReferenceModel } from '@/components/ModelComparisons/referenceModels';
 import {
     HEADLINE_METRIC_IDS,
     HIDDEN_METRIC_IDS,
@@ -79,12 +79,13 @@ export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics
     // Include archived and comparison models so every evaluation gets its comparisons.
     const specification = useBacktestSpecification(specificationId ?? 0, true, true);
     const { references, reference, select } = useReferenceModel(specification.data);
-    const subset = useMetricSubset(evaluationId, reference?.backtestId ?? undefined);
+    const run = specification.data?.backtests.find(item => item.id === evaluationId);
+    /* A subset is compared only where Chap Core compares the whole evaluation, which leaves out the run's own model. */
+    const subset = useMetricSubset(evaluationId, getComparison(run, reference) ? reference?.backtestId ?? undefined : undefined);
     /* A metric Chap Core does not score per org unit and period, like org unit ranking, shows as not available for a subset. */
     const shownMetrics = subset.metrics
         ? Object.fromEntries(Object.keys(metrics ?? {}).map(metricId => [metricId, subset.metrics?.[metricId] ?? NaN]))
         : metrics;
-    const run = specification.data?.backtests.find(item => item.id === evaluationId);
     // Chap Core lists reference runs under baselines, not backtests, so a reference model's own evaluation has nothing to compare with.
     const isReferenceRun = references.some(item => item.backtestId === evaluationId);
     const { data: fallbackCatalog } = useMetricCatalog(
@@ -104,7 +105,7 @@ export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics
     const shownIds = expanded ? visibleIds : collapsedIds;
     const hiddenCount = visibleIds.length - shownIds.length;
     /* Chap Core compares the whole evaluation; a subset is compared here with the same subset of the reference model's forecasts. */
-    const getComparison = (metricId: string) => {
+    const getMetricComparison = (metricId: string) => {
         if (!subset.metrics) {
             return { comparison: getComparisonValue(run, reference, metricId), referenceScore: reference?.aggregateMetrics?.[metricId] };
         }
@@ -166,7 +167,7 @@ export const EvaluationMetricsWidget = ({ evaluationId, specificationId, metrics
                                     info={metricInfoById.get(metricId)}
                                     score={(shownMetrics ?? {})[metricId]}
                                     reference={reference}
-                                    {...getComparison(metricId)}
+                                    {...getMetricComparison(metricId)}
                                 />
                             ))}
                         </div>

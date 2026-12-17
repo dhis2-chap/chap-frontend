@@ -1,3 +1,4 @@
+import { canonicalizePeriodId } from '@dhis2-chap/core';
 import type { MetricInfo } from '@dhis2-chap/ui';
 
 /* One row of Chap Core's metric export: a metric's score for one forecast of one org unit and period. */
@@ -31,7 +32,8 @@ export const parseMetricCells = (csv: string): MetricCell[] => {
         const value = fields[valueIndex] ? Number(fields[valueIndex]) : NaN;
         if (!Number.isFinite(value)) return [];
         const horizon = horizonIndex === -1 ? undefined : Number(fields[horizonIndex]);
-        return [{ metricId: fields[metricIndex], orgUnit: fields[orgUnitIndex], period: fields[periodIndex], horizon, value }];
+        /* Canonical, so zero-padded weeks match the period engine's ids. */
+        return [{ metricId: fields[metricIndex], orgUnit: fields[orgUnitIndex], period: canonicalizePeriodId(fields[periodIndex]), horizon, value }];
     });
 };
 
@@ -91,12 +93,16 @@ export const groupByOrgUnit = (cells: MetricCell[]) => {
     return groups;
 };
 
-/* Two evaluations scored over only the periods both forecast, so neither is scored on forecasts the other lacks. */
+const forecastKey = (cell: MetricCell) => `${cell.metricId}|${cell.period}|${cell.horizon}`;
+
+/* Two evaluations scored over only the forecasts both made, by period and horizon, so neither is scored on forecasts the other lacks. */
 export const aggregateSameForecasts = (cells: MetricCell[], otherCells: MetricCell[]) => {
-    const otherPeriods = new Set(otherCells.map(cell => cell.period));
-    const periodIds = getMetricCellOptions(cells).periodIds.filter(periodId => otherPeriods.has(periodId));
-    if (periodIds.length === 0) return [{}, {}];
-    return [aggregateMetricCells(cells, [], periodIds), aggregateMetricCells(otherCells, [], periodIds)];
+    const keys = new Set(cells.map(forecastKey));
+    const otherKeys = new Set(otherCells.map(forecastKey));
+    return [
+        aggregateMetricCells(cells.filter(cell => otherKeys.has(forecastKey(cell))), [], []),
+        aggregateMetricCells(otherCells.filter(cell => keys.has(forecastKey(cell))), [], []),
+    ];
 };
 
 /* The forecasts made at one split: the split period at horizon 1, the period after it at horizon 2, and so on. */

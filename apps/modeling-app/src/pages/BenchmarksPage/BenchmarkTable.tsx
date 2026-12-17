@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { saveAs } from 'file-saver';
 import { LearnLink } from '@/components/Learn';
 import { TableActionButton } from '../../components/TableActionButton';
+import { useGuidedReturnQuery } from '../../components/BackToGuidedSetup/BackToGuidedSetup';
 import { useModels } from '../../hooks/useModels';
 import { getConfiguredModelName, isTunedConfiguration } from '../../utils/configuredModelName';
 import { benchmarkCsv, getBestRunIds, getMetricIds, metricSortKey } from './benchmarkUtils';
@@ -54,8 +55,9 @@ const finite = (value: number | null | undefined) => typeof value === 'number' &
 
 const ViewEvaluationButton = ({ evaluationId }: { evaluationId: number }) => {
     const navigate = useNavigate();
+    const returnQuery = useGuidedReturnQuery();
     return (
-        <TableActionButton dataTest={`view-evaluation-${evaluationId}`} onClick={() => navigate(`/evaluate/${evaluationId}`)}>
+        <TableActionButton dataTest={`view-evaluation-${evaluationId}`} onClick={() => navigate(`/evaluate/${evaluationId}${returnQuery}`)}>
             {i18n.t('View evaluation')}
         </TableActionButton>
     );

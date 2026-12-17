@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import cx from 'classnames';
 import i18n from '@dhis2/d2-i18n';
 import { CircularLoader } from '@dhis2/ui';
-import { DEFAULT_DHIS2_CALENDAR, getNextPeriodIds } from '@dhis2-chap/core';
+import { canonicalizePeriodId, DEFAULT_DHIS2_CALENDAR, getNextPeriodIds } from '@dhis2-chap/core';
 import { getPeriodNameFromId } from '@dhis2-chap/ui';
 import type { BacktestRead, MetricInfo } from '@dhis2-chap/ui';
 import { MetricInfoIcon } from '@/components/MetricInfoIcon/MetricInfoIcon';
@@ -24,8 +24,9 @@ type ComparedCells = { base: MetricCell[]; comparison: MetricCell[] };
 /* The periods forecast at a split, the split period first. Undefined when the period engine cannot read the period. */
 const getForecastPeriods = (splitPeriod: string, maxHorizon: number) => {
     if (maxHorizon === 0) return undefined;
+    const periodId = canonicalizePeriodId(splitPeriod);
     try {
-        return [splitPeriod, ...getNextPeriodIds({ periodId: splitPeriod, count: maxHorizon - 1, calendar: DEFAULT_DHIS2_CALENDAR })];
+        return [periodId, ...getNextPeriodIds({ periodId, count: maxHorizon - 1, calendar: DEFAULT_DHIS2_CALENDAR })];
     } catch {
         return undefined;
     }
