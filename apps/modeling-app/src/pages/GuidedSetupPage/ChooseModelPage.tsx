@@ -1,3 +1,4 @@
+import cx from 'classnames';
 import { useCallback } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import { Button, NoticeBox, Radio } from '@dhis2/ui';
@@ -91,7 +92,7 @@ export const ChooseModelPage = () => {
             )}
             <form className={styles.form} onSubmit={confirm} noValidate>
                 {specification && (
-                    <Card className={styles.card}>
+                    <Card className={cx(styles.card, styles.stickyContent)}>
                         {/* The whole table, so the choice is made with every score in view. The selection bias under it is about the best model, whichever one is chosen. */}
                         <GuidedBenchmarkTable
                             specification={specification}
