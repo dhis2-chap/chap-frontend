@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { ReactNode, useCallback } from 'react';
 import { EvaluationPerOrgUnit } from '../../../interfaces/Evaluation';
 import { ComparisonPlot } from '../ComparisonPlot/ComparisonPlot';
 import { ZoomRange } from '../ResultPlot/ResultPlot';
@@ -13,6 +13,8 @@ interface ComparisonPlotListProps {
     maxYByOrgUnitId?: Record<string, number>;
     zoomRange?: ZoomRange | null;
     onZoomChange?: (range: ZoomRange | null) => void;
+    /* Shown beside each org unit's plots. Keep it stable between renders. */
+    renderAside?: (orgUnitId: string) => ReactNode;
 }
 
 const VIRTUOSO_STYLE = { height: '100%' } as const;
@@ -26,6 +28,7 @@ export const ComparisonPlotList = React.memo(function ComparisonPlotList({
     maxYByOrgUnitId,
     zoomRange,
     onZoomChange,
+    renderAside,
 }: ComparisonPlotListProps) {
     const renderItem = useCallback((index: number) => {
         const orgUnitsData = evaluationPerOrgUnits[index];
@@ -41,9 +44,10 @@ export const ComparisonPlotList = React.memo(function ComparisonPlotList({
                 maxY={maxYByOrgUnitId?.[orgUnitsData.orgUnitId]}
                 zoomRange={zoomRange}
                 onZoomChange={onZoomChange}
+                renderAside={renderAside}
             />
         );
-    }, [evaluationPerOrgUnits, maxYByOrgUnitId, nameLabel, zoomRange, onZoomChange]);
+    }, [evaluationPerOrgUnits, maxYByOrgUnitId, nameLabel, zoomRange, onZoomChange, renderAside]);
 
     const computeItemKey = useCallback(
         (index: number) => evaluationPerOrgUnits[index]?.orgUnitId ?? index,
@@ -66,6 +70,7 @@ export const ComparisonPlotList = React.memo(function ComparisonPlotList({
                             maxY={maxYByOrgUnitId?.[orgUnitsData.orgUnitId]}
                             zoomRange={zoomRange}
                             onZoomChange={onZoomChange}
+                            renderAside={renderAside}
                         />
                     );
                 })}

@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-10T11:12:56.554Z\n"
-"PO-Revision-Date: 2026-12-10T11:12:56.555Z\n"
+"POT-Creation-Date: 2026-12-17T08:58:43.281Z\n"
+"PO-Revision-Date: 2026-12-17T08:58:43.281Z\n"
 
 msgid "Evaluations"
 msgstr "Evaluations"
@@ -16986,6 +16986,24 @@ msgstr ""
 "How chap-core is built, and how to add a metric, an evaluation plot or a "
 "threshold strategy."
 
+msgid "Left"
+msgstr "Left"
+
+msgid "Right"
+msgstr "Right"
+
+msgid "Better score of the two"
+msgstr "Better score of the two"
+
+msgid "Could not load the scores per organisation unit and period"
+msgstr "Could not load the scores per organisation unit and period"
+
+msgid "Split shown"
+msgstr "Split shown"
+
+msgid "All splits"
+msgstr "All splits"
+
 msgid "Compare with"
 msgstr "Compare with"
 
@@ -18239,9 +18257,6 @@ msgstr "Show fewer metrics"
 
 msgid "Show all metrics"
 msgstr "Show all metrics"
-
-msgid "Could not load the scores per organisation unit and period"
-msgstr "Could not load the scores per organisation unit and period"
 
 msgid "All organisation units"
 msgstr "All organisation units"

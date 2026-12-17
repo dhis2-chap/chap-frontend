@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MetricInfo } from '@dhis2-chap/ui';
-import { aggregateMetricCells, compareScores, getMetricCellOptions, parseMetricCells } from './metricSubset';
+import { aggregateMetricCells, aggregateSameForecasts, compareScores, getSplitCells, getMetricCellOptions, parseMetricCells } from './metricSubset';
 
 /* The shape of GET /v1/crud/metric/csv, with one cell Chap Core could not score. */
 const CSV = `metric_id,location,time_period,horizon_distance,metric
@@ -43,5 +43,18 @@ describe('metric subsets', () => {
         expect(compareScores(0.6, 0.5, metric('target_distance', undefined, 0.8, 'closest'))).toBeCloseTo(0.1);
         expect(compareScores(0.9, 0.7, metric('target_distance', undefined, 0.8, 'at_least'))).toBeCloseTo(0.1);
         expect(compareScores(30, undefined, metric('skill_ratio', 'minimize'))).toBeUndefined();
+    });
+
+    it('scores two evaluations on the same org units and only the periods both forecast', () => {
+        const other = parseMetricCells('metric_id,location,time_period,metric\nmae,ouA,202301,10\nmae,ouA,202303,20\nmae,ouB,202301,30');
+        expect(aggregateSameForecasts(cells, other, ['ouA'])).toEqual([{ mae: 2, rmse: 3 }, { mae: 10 }]);
+        expect(aggregateSameForecasts(cells, other, [])).toEqual([{ mae: 4, rmse: Math.sqrt(12.5) }, { mae: 20 }]);
+        expect(aggregateSameForecasts(cells, parseMetricCells('metric_id,location,time_period,metric\nmae,ouA,202305,1'), [])).toEqual([{}, {}]);
+    });
+
+    it('keeps the forecasts made at one split, matching each horizon to its period', () => {
+        const splitCells = parseMetricCells('metric_id,location,time_period,horizon_distance,metric\nmae,ou,202301,1,1\nmae,ou,202302,1,2\nmae,ou,202302,2,3\nmae,ou,202303,2,4\nmae,ou,202303,3,5');
+        expect(getSplitCells(splitCells, ['202301', '202302', '202303']).map(cell => cell.value)).toEqual([1, 3, 5]);
+        expect(getSplitCells(parseMetricCells('metric_id,location,time_period,metric\nmae,ou,202301,1'), ['202301'])).toEqual([]);
     });
 });

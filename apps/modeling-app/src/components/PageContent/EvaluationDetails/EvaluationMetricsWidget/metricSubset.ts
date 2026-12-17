@@ -5,6 +5,8 @@ export type MetricCell = {
     metricId: string;
     orgUnit: string;
     period: string;
+    /* How many periods ahead the forecast was made: 1 for the split period itself. */
+    horizon?: number;
     value: number;
 };
 
@@ -19,6 +21,7 @@ export const parseMetricCells = (csv: string): MetricCell[] => {
     const columns = header.split(',');
     const [metricIndex, orgUnitIndex, periodIndex, valueIndex] = ['metric_id', 'location', 'time_period', 'metric']
         .map(name => columns.indexOf(name));
+    const horizonIndex = columns.indexOf('horizon_distance');
     if ([metricIndex, orgUnitIndex, periodIndex, valueIndex].includes(-1)) {
         throw new Error(`Unexpected metric export columns: ${header}`);
     }
@@ -27,7 +30,8 @@ export const parseMetricCells = (csv: string): MetricCell[] => {
         const fields = line.split(',');
         const value = fields[valueIndex] ? Number(fields[valueIndex]) : NaN;
         if (!Number.isFinite(value)) return [];
-        return [{ metricId: fields[metricIndex], orgUnit: fields[orgUnitIndex], period: fields[periodIndex], value }];
+        const horizon = horizonIndex === -1 ? undefined : Number(fields[horizonIndex]);
+        return [{ metricId: fields[metricIndex], orgUnit: fields[orgUnitIndex], period: fields[periodIndex], horizon, value }];
     });
 };
 
@@ -76,3 +80,15 @@ export const compareScores = (score: number | undefined, referenceScore: number 
     }
     return value !== undefined && Number.isFinite(value) ? value : undefined;
 };
+
+/* Two evaluations scored over the same org units and the forecast periods both have, so neither is scored on forecasts the other lacks. */
+export const aggregateSameForecasts = (cells: MetricCell[], otherCells: MetricCell[], orgUnitIds: string[]) => {
+    const otherPeriods = new Set(otherCells.map(cell => cell.period));
+    const periodIds = getMetricCellOptions(cells).periodIds.filter(periodId => otherPeriods.has(periodId));
+    if (periodIds.length === 0) return [{}, {}];
+    return [aggregateMetricCells(cells, orgUnitIds, periodIds), aggregateMetricCells(otherCells, orgUnitIds, periodIds)];
+};
+
+/* The forecasts made at one split: the split period at horizon 1, the period after it at horizon 2, and so on. */
+export const getSplitCells = (cells: MetricCell[], forecastPeriods: string[]) =>
+    cells.filter(cell => cell.horizon !== undefined && forecastPeriods[cell.horizon - 1] === cell.period);

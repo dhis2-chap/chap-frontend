@@ -173,6 +173,11 @@ a.stepperLink:hover {
     padding: var(--spacers-dp24);
 }
 
+/* The card clips its corners with overflow: hidden, which keeps sticky content, like the forecast comparison's split period slider, from sticking to the window. clip clips the same without that. */
+.card.stickyContent {
+    overflow: clip;
+}
+
 .sectionHeader {
     display: flex;
     align-items: flex-start;

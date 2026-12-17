@@ -1,3 +1,4 @@
+import cx from 'classnames';
 import { useState } from 'react';
 import i18n from '@dhis2/d2-i18n';
 import { Button, ButtonStrip, CircularLoader, NoticeBox } from '@dhis2/ui';
@@ -313,7 +314,7 @@ export const EvaluatePage = () => {
                     </NoticeBox>
                 </Card>
             ) : specification && (
-                <Card className={styles.card}>
+                <Card className={cx(styles.card, styles.stickyContent)}>
                     {runningJobs.length > 0 && (
                         <div className={styles.row}>
                             <BenchmarkRunsIndicator specification={specification} runningJobs={runningJobs} />

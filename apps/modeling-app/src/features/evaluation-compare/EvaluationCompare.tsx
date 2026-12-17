@@ -28,6 +28,7 @@ import { SplitPeriodSlider } from './SplitPeriodSlider';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ID_MAIN_LAYOUT } from '../../components/layout/Layout';
 import { shouldIgnoreHotkey } from './shouldIgnoreHotkey';
+import { OrgUnitScores, useComparedScores } from '../../components/ModelComparisons/OrgUnitScores';
 
 const MAX_SELECTED_ORG_UNITS = 10;
 
@@ -168,6 +169,12 @@ export const EvaluationCompare = ({ runs, inline = false }: { runs?: BacktestRea
         });
     }, [setSelectedSplitPoint, startSplitPeriodTransition]);
 
+    const scores = useComparedScores(baseEvaluation, comparisonEvaluation, deferredSelectedSplitPeriod);
+    const renderScores = useCallback(
+        (orgUnitId: string) => <OrgUnitScores scores={scores} orgUnitId={orgUnitId} />,
+        [scores],
+    );
+
     const customScrollParent = scrollerRef.current;
     const virtuosoProps = useMemo(
         () => ({ customScrollParent }),
@@ -301,16 +308,6 @@ export const EvaluationCompare = ({ runs, inline = false }: { runs?: BacktestRea
                     {error.message}
                 </NoticeBox>
             )}
-            {splitPeriods.length > 0 && periods.length > 0 && (
-                <div className={css.footerSlider}>
-                    <SplitPeriodSlider
-                        splitPeriods={splitPeriods}
-                        selectedSplitPeriod={selectedSplitPeriod}
-                        onChange={handleSplitPointChange}
-                        periods={periods}
-                    />
-                </div>
-            )}
             <div>
                 {combined.viewData.length > 0 && (
                     <ComparisonPlotList
@@ -321,9 +318,21 @@ export const EvaluationCompare = ({ runs, inline = false }: { runs?: BacktestRea
                         nameLabel={i18n.t('Evaluation')}
                         zoomRange={zoomRange}
                         onZoomChange={setZoomRange}
+                        renderAside={comparisonEvaluation ? renderScores : undefined}
                     />
                 )}
             </div>
+            {/* After the plots, so that inline it can stick to the bottom of the window while the plots are in view. */}
+            {splitPeriods.length > 0 && periods.length > 0 && (
+                <div className={css.footerSlider}>
+                    <SplitPeriodSlider
+                        splitPeriods={splitPeriods}
+                        selectedSplitPeriod={selectedSplitPeriod}
+                        onChange={handleSplitPointChange}
+                        periods={periods}
+                    />
+                </div>
+            )}
             {selectedEvaluations.length === 0 && <EmptySelection />}
         </div>
     );
