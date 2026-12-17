@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assertDataValueSetImportAccepted } from './dataValueSetImportSummary';
+import { assertDataValueSetImportAccepted, getImportSummaryFromError } from './dataValueSetImportSummary';
 
 describe('assertDataValueSetImportAccepted', () => {
     it('accepts ignored values when DHIS2 reports no conflicts or rejected indexes', () => {
@@ -57,5 +57,30 @@ describe('assertDataValueSetImportAccepted', () => {
         }, { allowIgnored: false })).toThrow(
             'DHIS2 rejected one or more data values.',
         );
+    });
+
+    it('accepts only closed future period conflicts when ignored values are allowed', () => {
+        const conflict = (errorCode: string) => ({ object: '2027W30', value: 'Conflict', errorCode });
+
+        expect(() => assertDataValueSetImportAccepted({
+            response: { status: 'WARNING', conflicts: [conflict('E7641')], rejectedIndexes: [0] },
+        }, { allowIgnored: true })).not.toThrow();
+        expect(() => assertDataValueSetImportAccepted({
+            response: { status: 'WARNING', conflicts: [conflict('E7641'), conflict('E7640')] },
+        }, { allowIgnored: true })).toThrow('DHIS2 reported conflicts while importing data values.');
+    });
+});
+
+describe('getImportSummaryFromError', () => {
+    it('returns the import summary of a 409 response and nothing for other errors', () => {
+        const details = {
+            httpStatusCode: 409,
+            status: 'WARNING',
+            response: { responseType: 'ImportSummary', status: 'WARNING', conflicts: [] },
+        };
+
+        expect(getImportSummaryFromError({ type: 'access', details })).toBe(details);
+        expect(getImportSummaryFromError({ type: 'access', details: { httpStatusCode: 403 } })).toBeUndefined();
+        expect(getImportSummaryFromError(new Error('Network error'))).toBeUndefined();
     });
 });

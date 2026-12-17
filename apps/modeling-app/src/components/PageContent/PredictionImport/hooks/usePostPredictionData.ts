@@ -23,7 +23,10 @@ import {
     type PredictionDataValue,
     type QuantileMapping,
 } from '../utils/predictionImportDataValues';
-import { assertDataValueSetImportAccepted } from '../utils/dataValueSetImportSummary';
+import {
+    assertDataValueSetImportAccepted,
+    getImportSummaryFromError,
+} from '../utils/dataValueSetImportSummary';
 import { useDhis2PeriodSettings } from '@/hooks/useDhis2PeriodSettings';
 
 type PostPredictionDataVariables = {
@@ -108,14 +111,25 @@ export const usePostPredictionData = ({ onSuccess, onError }: UsePostPredictionD
     const mutateDataValueSet = async (
         dataValues: Array<PredictionDataValue | PredictionClearDataValue>,
         params?: Record<string, string | boolean>,
-    ) => dataEngine.mutate({
-        resource: 'dataValueSets',
-        type: 'create' as const,
-        params,
-        data: {
-            dataValues,
-        },
-    });
+    ): Promise<unknown> => {
+        try {
+            return await dataEngine.mutate({
+                resource: 'dataValueSets',
+                type: 'create' as const,
+                params,
+                data: {
+                    dataValues,
+                },
+            });
+        } catch (error) {
+            // Let assertDataValueSetImportAccepted judge 409 import summaries.
+            const importSummary = getImportSummaryFromError(error);
+            if (importSummary) {
+                return importSummary;
+            }
+            throw error;
+        }
+    };
 
     const runProgressStep = async <T>(
         step: PredictionImportProgressStep,
