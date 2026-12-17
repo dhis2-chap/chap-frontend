@@ -34,7 +34,7 @@ type Props = {
     title?: string;
     /* Shown in each row before View evaluation. Keep it stable between renders. */
     rowAction?: (run: LeaderboardBacktestRead) => ReactNode;
-    /* Opens the comparison of a run with the reference model or another run, where the table is shown. */
+    /* Opens the comparison of a run with the reference model or another run, where the table is shown, next to View evaluation. */
     onCompare?: (evaluationId: number, comparisonId?: number) => void;
     /* Marks the runs a prediction setup uses: a tag by the model name and a coloured row. */
     markInUse?: boolean;
@@ -172,11 +172,12 @@ export const BenchmarkTable = ({ specification, options, actions, title, rowActi
             cell: ({ row }) => (
                 <div className={styles.actions}>
                     {rowAction?.(row.original)}
-                    {onCompare ? (
+                    {onCompare && (
                         <TableActionButton onClick={() => onCompare(row.original.id, getComparisonId(row.original.id))}>
                             {i18n.t('Compare forecasts')}
                         </TableActionButton>
-                    ) : <ViewEvaluationButton evaluationId={row.original.id} />}
+                    )}
+                    <ViewEvaluationButton evaluationId={row.original.id} />
                 </div>
             ),
         }),
