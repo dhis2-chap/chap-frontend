@@ -1,14 +1,7 @@
 import { useMemo } from 'react';
+import cx from 'classnames';
 import i18n from '@dhis2/d2-i18n';
-import {
-    CircularLoader,
-    DataTable,
-    DataTableBody,
-    DataTableCell,
-    DataTableColumnHeader,
-    DataTableHead,
-    DataTableRow,
-} from '@dhis2/ui';
+import { CircularLoader } from '@dhis2/ui';
 import { DEFAULT_DHIS2_CALENDAR, getNextPeriodIds } from '@dhis2-chap/core';
 import { getPeriodNameFromId } from '@dhis2-chap/ui';
 import type { BacktestRead, MetricInfo } from '@dhis2-chap/ui';
@@ -84,40 +77,43 @@ const ScoresTable = ({ title, cells, metricIds, metricInfoById }: ScoresTablePro
     const [baseScores, comparisonScores] = useMemo(() => aggregateSameForecasts(cells.base, cells.comparison), [cells]);
 
     return (
-        <DataTable>
-            <DataTableHead>
-                <DataTableRow>
-                    <DataTableColumnHeader>{title}</DataTableColumnHeader>
-                    <DataTableColumnHeader>{i18n.t('Left')}</DataTableColumnHeader>
-                    <DataTableColumnHeader>{i18n.t('Right')}</DataTableColumnHeader>
-                </DataTableRow>
-            </DataTableHead>
-            <DataTableBody>
+        <table className={styles.orgUnitScores}>
+            <thead>
+                <tr>
+                    <th>{title}</th>
+                    <th>{i18n.t('Left')}</th>
+                    <th>{i18n.t('Right')}</th>
+                </tr>
+            </thead>
+            <tbody>
                 {metricIds.map((metricId) => {
                     const info = metricInfoById.get(metricId);
                     const base = baseScores[metricId];
                     const comparison = comparisonScores[metricId];
                     const difference = compareScores(base, comparison, info);
                     const score = (value: number | undefined, best: boolean) => (value === undefined ? '–' : (
-                        <span className={best ? benchmarkStyles.best : undefined} title={best ? i18n.t('Better score of the two') : undefined}>
+                        <span
+                            className={cx({ [benchmarkStyles.best]: best, [styles.bestScore]: best })}
+                            title={best ? i18n.t('Better score of the two') : undefined}
+                        >
                             {formatScore(value, info?.unit)}
                         </span>
                     ));
                     return (
-                        <DataTableRow key={metricId}>
-                            <DataTableCell>
+                        <tr key={metricId}>
+                            <td>
                                 <span className={styles.metricName}>
                                     {info?.displayName?.trim() || prettifyMetricId(metricId)}
                                     <MetricInfoIcon metric={info} />
                                 </span>
-                            </DataTableCell>
-                            <DataTableCell className={benchmarkStyles.number}>{score(base, difference !== undefined && difference >= 0)}</DataTableCell>
-                            <DataTableCell className={benchmarkStyles.number}>{score(comparison, difference !== undefined && difference <= 0)}</DataTableCell>
-                        </DataTableRow>
+                            </td>
+                            <td>{score(base, difference !== undefined && difference >= 0)}</td>
+                            <td>{score(comparison, difference !== undefined && difference <= 0)}</td>
+                        </tr>
                     );
                 })}
-            </DataTableBody>
-        </DataTable>
+            </tbody>
+        </table>
     );
 };
 
@@ -144,7 +140,7 @@ export const OrgUnitScores = ({ scores, orgUnitId }: Props) => {
     if (metricIds.length === 0) return null;
 
     return (
-        <div className={styles.orgUnitScores}>
+        <div className={styles.orgUnitScoresPanel}>
             {split && splitPeriod && <ScoresTable title={getPeriodNameFromId(splitPeriod)} cells={split} metricIds={metricIds} metricInfoById={metricInfoById} />}
             <ScoresTable title={i18n.t('All splits')} cells={all} metricIds={metricIds} metricInfoById={metricInfoById} />
         </div>

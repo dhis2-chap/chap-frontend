@@ -32,7 +32,45 @@
     color: var(--colors-red800);
 }
 
+/* Narrow enough to sit beside an org unit's two plots. */
 .orgUnitScores {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.orgUnitScores th,
+.orgUnitScores td {
+    padding: var(--spacers-dp4);
+    white-space: nowrap;
+    border-block-end: 1px solid var(--colors-grey300);
+    text-align: end;
+}
+
+.orgUnitScores th {
+    color: var(--colors-grey700);
+    font-weight: 400;
+}
+
+.orgUnitScores th:first-child,
+.orgUnitScores td:first-child {
+    text-align: start;
+    padding-inline-start: 0;
+    white-space: normal;
+}
+
+.orgUnitScores th:first-child {
+    color: var(--colors-grey900);
+    font-weight: 600;
+}
+
+/* The benchmark box offsets its padding at the start of a column; these columns are aligned to the end. */
+.orgUnitScores .bestScore {
+    margin-inline: 0 calc(-1 * var(--spacers-dp4));
+}
+
+.orgUnitScoresPanel {
     display: flex;
     flex-direction: column;
     gap: var(--spacers-dp16);
