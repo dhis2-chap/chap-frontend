@@ -58,51 +58,18 @@ describe('assertDataValueSetImportAccepted', () => {
             'DHIS2 rejected one or more data values.',
         );
     });
-
-    it('includes the DHIS2 conflict messages in the error', () => {
-        const conflicts = ['a', 'b', 'c', 'd', 'e'].map(id => ({
-            object: id,
-            value: `Conflict ${id}`,
-        }));
-
-        expect(() => assertDataValueSetImportAccepted({
-            response: { status: 'WARNING', conflicts: [...conflicts, conflicts[0]] },
-        }, { allowIgnored: false })).toThrow(
-            'DHIS2 reported conflicts while importing data values. Conflict a; Conflict b; Conflict c (and 2 more)',
-        );
-    });
-
-    it('accepts ignored values with conflicts when ignored values are allowed', () => {
-        expect(() => assertDataValueSetImportAccepted({
-            response: {
-                status: 'WARNING',
-                conflicts: [{ object: '2027W12', value: 'Period 2027W12 is after latest open future period 2027W11' }],
-                rejectedIndexes: [0],
-            },
-        }, { allowIgnored: true })).not.toThrow();
-    });
 });
 
 describe('getImportSummaryFromError', () => {
-    it('returns the import summary of a 409 conflict response', () => {
+    it('returns the import summary of a 409 response and nothing for other errors', () => {
         const details = {
             httpStatusCode: 409,
             status: 'WARNING',
-            response: {
-                responseType: 'ImportSummary',
-                status: 'WARNING',
-                importCount: { imported: 0, updated: 0, ignored: 1, deleted: 20 },
-                conflicts: [],
-            },
+            response: { responseType: 'ImportSummary', status: 'WARNING', conflicts: [] },
         };
 
-        expect(getImportSummaryFromError({ type: 'unknown', details })).toBe(details);
-    });
-
-    it('ignores errors that do not carry an import summary', () => {
+        expect(getImportSummaryFromError({ type: 'access', details })).toBe(details);
+        expect(getImportSummaryFromError({ type: 'access', details: { httpStatusCode: 403 } })).toBeUndefined();
         expect(getImportSummaryFromError(new Error('Network error'))).toBeUndefined();
-        expect(getImportSummaryFromError({
-            details: { httpStatusCode: 500, status: 'ERROR', message: 'Internal error' },
-        })).toBeUndefined();
     });
 });

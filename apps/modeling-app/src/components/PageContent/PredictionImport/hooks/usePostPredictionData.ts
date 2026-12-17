@@ -14,13 +14,11 @@ import {
     buildClearDataValues,
     deduplicateIds,
     getEndemicThresholdPeriodIds,
-    getLatestOpenPeriodIdByDataElement,
     getSelectedOutputDataElementIds,
     STANDARD_QUANTILES,
     transformEndemicThresholdsToDataValues,
     transformOutbreakIndicatorsToDataValues,
     transformPredictionEntriesToDataValues,
-    type DataElementDataSets,
     type PredictionClearDataValue,
     type PredictionDataValue,
     type QuantileMapping,
@@ -110,8 +108,6 @@ export const usePostPredictionData = ({ onSuccess, onError }: UsePostPredictionD
     );
     const { show: showSuccessAlert } = useAlert(i18n.t('Prediction data posted successfully'), { success: true });
 
-    // DHIS2 answers an import with conflicts with HTTP 409, even when it only
-    // ignored values. Return that import summary so the caller can judge it.
     const mutateDataValueSet = async (
         dataValues: Array<PredictionDataValue | PredictionClearDataValue>,
         params?: Record<string, string | boolean>,
@@ -126,44 +122,12 @@ export const usePostPredictionData = ({ onSuccess, onError }: UsePostPredictionD
                 },
             });
         } catch (error) {
+            // Let assertDataValueSetImportAccepted judge 409 import summaries.
             const importSummary = getImportSummaryFromError(error);
             if (importSummary) {
                 return importSummary;
             }
             throw error;
-        }
-    };
-
-    const getLatestOpenPeriodIds = async (dataElementIds: string[], periodType: string | null | undefined) => {
-        if (!dataElementIds.length) {
-            return new Map<string, string>();
-        }
-
-        try {
-            const response = await dataEngine.query({
-                dataElements: {
-                    resource: 'dataElements',
-                    params: {
-                        filter: `id:in:[${dataElementIds.join(',')}]`,
-                        fields: 'id,dataSetElements[dataSet[periodType,openFuturePeriods]]',
-                        paging: false,
-                    },
-                },
-            });
-            const { dataElements } = response.dataElements as { dataElements: DataElementDataSets[] };
-
-            return getLatestOpenPeriodIdByDataElement({
-                dataElements,
-                periodType,
-                calendar: periodSettings.calendar,
-                locale: periodSettings.locale,
-                timeZone: periodSettings.timeZone,
-            });
-        } catch (error) {
-            // Without the limit the clear still works: DHIS2 ignores periods
-            // past it, which the clear steps accept.
-            console.warn('Could not read open future periods for the output data elements', error);
-            return new Map<string, string>();
         }
     };
 
@@ -261,10 +225,8 @@ export const usePostPredictionData = ({ onSuccess, onError }: UsePostPredictionD
                 const clearDataValues = await runProgressStep(
                     'validateClear',
                     async () => {
-                        const dataElementIds = getSelectedOutputDataElementIds(quantileMapping);
-                        const periodType = prediction.dataset?.periodType;
                         const clearDataValues = buildClearDataValues({
-                            dataElementIds,
+                            dataElementIds: getSelectedOutputDataElementIds(quantileMapping),
                             orgUnitIds: getOrgUnitIdsForClear(
                                 prediction,
                                 fallbackOrgUnitIds,
@@ -273,13 +235,9 @@ export const usePostPredictionData = ({ onSuccess, onError }: UsePostPredictionD
                             forecastPeriodIds: getForecastPeriodIds(prediction, predictionEntries),
                             endemicThresholdId: quantileMapping.endemicThresholdId,
                             endemicThresholdPeriodIds: getEndemicThresholdPeriodIds(thresholdMap),
-                            periodType,
+                            periodType: prediction.dataset?.periodType,
                             calendar: periodSettings.calendar,
                             locale: periodSettings.locale,
-                            latestOpenPeriodIdByDataElement: await getLatestOpenPeriodIds(
-                                dataElementIds,
-                                periodType,
-                            ),
                         });
 
                         if (clearDataValues.length) {
