@@ -1,5 +1,19 @@
 # @dhis2-chap/modeling-app
 
+## 7.9.0
+
+### Minor Changes
+
+-   19c184f: Show each location's scores for the left and right evaluation beside its plots on the Compare evaluations page, for the split period shown and over all split periods. In the decision support setup the split period slider stays in view while scrolling through the plots.
+-   19c184f: Filter the Evaluation metrics widget by organisation units and forecast periods, with the comparison to a baseline or comparison model over the same subset.
+
+### Patch Changes
+
+-   19c184f: Open a model's evaluation from the evaluation table in the decision support setup
+-   e953584: Fix importing predictions with "clear previous values" failing when the clear window reaches past the data set's open future periods. DHIS2 answers with HTTP 409 when it ignores those values; the app now checks that import summary instead of failing. The "Clear previous values" option now explains what it clears.
+    -   @dhis2-chap/ui@7.9.0
+    -   @dhis2-chap/core@7.9.0
+
 ## 7.8.0
 
 ### Minor Changes
