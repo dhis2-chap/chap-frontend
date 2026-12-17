@@ -58,6 +58,17 @@ describe('assertDataValueSetImportAccepted', () => {
             'DHIS2 rejected one or more data values.',
         );
     });
+
+    it('accepts only closed future period conflicts when ignored values are allowed', () => {
+        const conflict = (errorCode: string) => ({ object: '2027W30', value: 'Conflict', errorCode });
+
+        expect(() => assertDataValueSetImportAccepted({
+            response: { status: 'WARNING', conflicts: [conflict('E7641')], rejectedIndexes: [0] },
+        }, { allowIgnored: true })).not.toThrow();
+        expect(() => assertDataValueSetImportAccepted({
+            response: { status: 'WARNING', conflicts: [conflict('E7641'), conflict('E7640')] },
+        }, { allowIgnored: true })).toThrow('DHIS2 reported conflicts while importing data values.');
+    });
 });
 
 describe('getImportSummaryFromError', () => {

@@ -10,9 +10,19 @@ const getResponseRecord = (result: unknown): Record<string, unknown> | undefined
     return isRecord(result.response) ? result.response : result;
 };
 
-const hasConflicts = (response: Record<string, unknown> | undefined): boolean => {
+// Period after the latest open future period: no value can be stored there.
+const isClosedFuturePeriodConflict = (conflict: unknown) => (
+    isRecord(conflict) && conflict.errorCode === 'E7641'
+);
+
+const hasConflicts = (
+    response: Record<string, unknown> | undefined,
+    allowIgnored: boolean,
+): boolean => {
     const conflicts = response?.conflicts ?? response?.importConflicts;
-    return Array.isArray(conflicts) && conflicts.length > 0;
+    return Array.isArray(conflicts) && conflicts.some(conflict => (
+        !allowIgnored || !isClosedFuturePeriodConflict(conflict)
+    ));
 };
 
 const hasRejectedIndexes = (response: Record<string, unknown> | undefined): boolean => (
@@ -45,7 +55,7 @@ export const assertDataValueSetImportAccepted = (
         throw new Error('DHIS2 rejected the data value import.');
     }
 
-    if (!allowIgnored && hasConflicts(response)) {
+    if (hasConflicts(response, allowIgnored)) {
         throw new Error('DHIS2 reported conflicts while importing data values.');
     }
 
