@@ -13,16 +13,16 @@
 # Philip Larsen Donnelly, 2026
 # Yayra Gomado <ygomado@hispwca.org>, 2026
 # Cyrille Kabrane, 2026
+# Edvin Stava, 2026
 # Esther Tokouli, 2026
 # Viktor Varland <viktor@dhis2.org>, 2026
-# Edvin Stava, 2026
 # 
 msgid ""
 msgstr ""
 "Project-Id-Version: i18next-conv\n"
-"POT-Creation-Date: 2026-12-09T15:17:10.741Z\n"
+"POT-Creation-Date: 2026-12-17T10:16:18.067Z\n"
 "PO-Revision-Date: 2025-12-03 08:49+0000\n"
-"Last-Translator: Edvin Stava, 2026\n"
+"Last-Translator: Viktor Varland <viktor@dhis2.org>, 2026\n"
 "Language-Team: French (https://app.transifex.com/hisp-uio/teams/100509/fr/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
@@ -711,7 +711,7 @@ msgid "Learn about {{topic}}"
 msgstr "En savoir plus sur {{topic}}"
 
 msgid "Open as a page"
-msgstr "Ouvrir en pleine page"
+msgstr "Ouvrir comme une page"
 
 msgid "All learning material"
 msgstr "Tous les supports de formation"
@@ -18160,6 +18160,18 @@ msgstr ""
 "Comment chap-core est structuré, et comment y ajouter une métrique, un "
 "graphique d'évaluation ou une stratégie de seuil."
 
+msgid "Left"
+msgstr "Gauche"
+
+msgid "Right"
+msgstr ""
+
+msgid "Better score of the two"
+msgstr ""
+
+msgid "All splits"
+msgstr ""
+
 msgid "Compare with"
 msgstr "Comparer avec"
 
@@ -19488,19 +19500,46 @@ msgstr "cible {{target}}"
 msgid "No metrics available for this evaluation."
 msgstr "Aucune métrique disponible pour cette évaluation."
 
+msgid ""
+"Scores aggregated across the selected organisation units and forecast "
+"periods."
+msgstr ""
+
 msgid "Scores aggregated across all evaluation splits and organisation units."
 msgstr ""
 "Scores agrégés sur l'ensemble des répartitions de l'évaluation et des unités"
 " d'organisation."
 
+msgid "Show all organisation units and periods"
+msgstr ""
+
+msgid "Filter by organisation unit or period"
+msgstr ""
+
 msgid "Could not load comparisons"
 msgstr "Impossible de charger les comparaisons"
+
+msgid ""
+"Could not load the scores of {{reference}} per organisation unit and period"
+msgstr ""
 
 msgid "Show fewer metrics"
 msgstr "Afficher moins de métriques"
 
 msgid "Show all metrics"
 msgstr "Afficher toutes les métriques"
+
+msgid "Could not load the scores per organisation unit and period"
+msgstr ""
+
+msgid "All organisation units"
+msgstr ""
+
+msgid "All periods"
+msgstr ""
+
+msgid "No periods match your search"
+msgstr ""
 
 msgid ""
 "Relative improvement over {{reference}}. +20% means 20% better than it, -20%"
@@ -19989,6 +20028,12 @@ msgstr "Nécessite l'autorisation de supprimer des valeurs de données."
 
 msgid "Clear previous values"
 msgstr "Effacer les valeurs précédentes"
+
+msgid ""
+"Importing already replaces the values for the forecast periods. Clearing "
+"also deletes values left by earlier runs, from a year before to a year after"
+" the forecast."
+msgstr ""
 
 msgid "Loading"
 msgstr "Chargement"
