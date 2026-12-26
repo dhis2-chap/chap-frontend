@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: i18next-conv\n"
-"POT-Creation-Date: 2026-12-09T15:17:10.741Z\n"
+"POT-Creation-Date: 2026-12-17T10:16:18.067Z\n"
 "PO-Revision-Date: 2025-12-03 08:49+0000\n"
 "Last-Translator: Khurshid Ibatov <x.ibatov@dtsj.uz>, 2026\n"
 "Language-Team: Uzbek (Cyrillic) (https://app.transifex.com/hisp-uio/teams/100509/uz@Cyrl/)\n"
@@ -13283,6 +13283,18 @@ msgid ""
 "threshold strategy."
 msgstr ""
 
+msgid "Left"
+msgstr "Чап"
+
+msgid "Right"
+msgstr "Ўнг"
+
+msgid "Better score of the two"
+msgstr ""
+
+msgid "All splits"
+msgstr ""
+
 msgid "Compare with"
 msgstr ""
 
@@ -14422,16 +14434,43 @@ msgstr ""
 msgid "No metrics available for this evaluation."
 msgstr ""
 
+msgid ""
+"Scores aggregated across the selected organisation units and forecast "
+"periods."
+msgstr ""
+
 msgid "Scores aggregated across all evaluation splits and organisation units."
 msgstr ""
 
+msgid "Show all organisation units and periods"
+msgstr ""
+
+msgid "Filter by organisation unit or period"
+msgstr ""
+
 msgid "Could not load comparisons"
+msgstr ""
+
+msgid ""
+"Could not load the scores of {{reference}} per organisation unit and period"
 msgstr ""
 
 msgid "Show fewer metrics"
 msgstr ""
 
 msgid "Show all metrics"
+msgstr ""
+
+msgid "Could not load the scores per organisation unit and period"
+msgstr ""
+
+msgid "All organisation units"
+msgstr ""
+
+msgid "All periods"
+msgstr ""
+
+msgid "No periods match your search"
 msgstr ""
 
 msgid ""
@@ -14859,6 +14898,12 @@ msgid "Requires data value delete authority."
 msgstr ""
 
 msgid "Clear previous values"
+msgstr ""
+
+msgid ""
+"Importing already replaces the values for the forecast periods. Clearing "
+"also deletes values left by earlier runs, from a year before to a year after"
+" the forecast."
 msgstr ""
 
 msgid "Loading"

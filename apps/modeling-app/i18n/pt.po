@@ -11,15 +11,15 @@
 # Ge Joao <gsimango@saudigitus.org>, 2026
 # David Júnior <davidjr.mondlane@gmail.com>, 2026
 # Philip Larsen Donnelly, 2026
-# Viktor Varland <viktor@dhis2.org>, 2026
 # Edvin Stava, 2026
+# Viktor Varland <viktor@dhis2.org>, 2026
 # 
 msgid ""
 msgstr ""
 "Project-Id-Version: i18next-conv\n"
-"POT-Creation-Date: 2026-12-09T15:17:10.741Z\n"
+"POT-Creation-Date: 2026-12-17T10:16:18.067Z\n"
 "PO-Revision-Date: 2025-12-03 08:49+0000\n"
-"Last-Translator: Edvin Stava, 2026\n"
+"Last-Translator: Viktor Varland <viktor@dhis2.org>, 2026\n"
 "Language-Team: Portuguese (https://app.transifex.com/hisp-uio/teams/100509/pt/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
@@ -17628,6 +17628,18 @@ msgstr ""
 "Como está organizado o chap-core e como adicionar uma métrica, um gráfico de"
 " avaliação ou uma estratégia de limiar."
 
+msgid "Left"
+msgstr "Esquerda"
+
+msgid "Right"
+msgstr "Direita"
+
+msgid "Better score of the two"
+msgstr ""
+
+msgid "All splits"
+msgstr ""
+
 msgid "Compare with"
 msgstr "Comparar com"
 
@@ -18940,19 +18952,46 @@ msgstr "alvo {{target}}"
 msgid "No metrics available for this evaluation."
 msgstr "Não há métricas disponíveis para esta avaliação."
 
+msgid ""
+"Scores aggregated across the selected organisation units and forecast "
+"periods."
+msgstr ""
+
 msgid "Scores aggregated across all evaluation splits and organisation units."
 msgstr ""
 "Pontuações agregadas em todas as divisões da avaliação e unidades "
 "organizacionais."
 
+msgid "Show all organisation units and periods"
+msgstr ""
+
+msgid "Filter by organisation unit or period"
+msgstr ""
+
 msgid "Could not load comparisons"
 msgstr "Não foi possível carregar as comparações"
+
+msgid ""
+"Could not load the scores of {{reference}} per organisation unit and period"
+msgstr ""
 
 msgid "Show fewer metrics"
 msgstr "Mostrar menos métricas"
 
 msgid "Show all metrics"
 msgstr "Mostrar todas as métricas"
+
+msgid "Could not load the scores per organisation unit and period"
+msgstr ""
+
+msgid "All organisation units"
+msgstr ""
+
+msgid "All periods"
+msgstr ""
+
+msgid "No periods match your search"
+msgstr ""
 
 msgid ""
 "Relative improvement over {{reference}}. +20% means 20% better than it, -20%"
@@ -19433,6 +19472,12 @@ msgstr "Requer a autoridade para apagar valores de dados."
 
 msgid "Clear previous values"
 msgstr "Limpar valores anteriores"
+
+msgid ""
+"Importing already replaces the values for the forecast periods. Clearing "
+"also deletes values left by earlier runs, from a year before to a year after"
+" the forecast."
+msgstr ""
 
 msgid "Loading"
 msgstr "A carregar"
